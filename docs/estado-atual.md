@@ -8,6 +8,8 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Fase 0: concluída.** Escopo, regras de produto e lista de tipos congelados em `docs/`.
 - **Próxima etapa: Fase 1** — direção visual e design system (melhor modelo possível). Skills: `frontend-design`, depois `impeccable` (`init`, `shape`).
 - **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação e skills.
+- **Modelo de dados aprovado** (2026-12-07): `docs/modelo-de-dados.md` sem pontos abertos — variantes de idioma sem duplicação, Cola de Bolso por tópico, `revisoes` como cache e Prova Inteira por dia de prova.
+- **Repositório git criado** com remote `https://github.com/SetteDev/AppEnem.git`; commits locais ainda não enviados.
 
 ## O que existe
 - `AGENTS.md` — regras sempre ativas, ponto de entrada para qualquer agente.
@@ -17,6 +19,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - `docs/modelo-de-dados.md` — modelo lógico, **proposta aguardando aprovação**.
 - `.qoder/skills/` — 14 skills; Caveman reduzido a `caveman`, `caveman-help`, `caveman-review`, `caveman-commit`; `mobile-app-design-standards` entrou no lugar de `web-design-guidelines` (auditoria de contraste, alvo de toque e acessibilidade).
 - `skills-lock.json` — registro do skills.sh (grilling).
+- `.gitignore` e `.gitattributes` — o segundo trava LF nos scripts, senão o bash quebra no Windows.
 
 ## Ambiente de build (2026-12-07)
 - JDK 21 (Temurin), já instalado — 329 MB.
@@ -30,7 +33,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - Conferir as skills marcadas "A verificar" na tabela de `documentacao.md`.
 
 ## Antes da Fase 2.2 (casca)
-- Aprovar `docs/modelo-de-dados.md` e resolver os 4 pontos abertos no fim dele (`questao_id`, granularidade da Cola de Bolso, `revisoes` como cache ou recálculo, tempo e numeração da Prova Inteira).
+- `docs/modelo-de-dados.md` aprovado em 2026-12-07, sem pontos abertos.
 - A casca só começa com os tipos aprovados; se um tipo mudar depois, a casca é atualizada antes de qualquer tela nova.
 
 ## Fora da primeira versão utilizável
