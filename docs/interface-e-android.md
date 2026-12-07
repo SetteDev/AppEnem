@@ -29,7 +29,7 @@ Decidido em 2026-12-07: como o dono e o agente veem o resultado como um app, e n
 2. **No fim de cada etapa — APK de debug:** `npx cap sync android` + build do Gradle + instalar no aparelho. É o app completo, para verificação maior.
 
 **Para o agente (validação visual antes de dar uma etapa por concluída):**
-- Instalar o APK de debug e tirar print: `adb exec-out screencap -p > tela.png`, depois **ler a imagem** e corrigir problema de layout/interface encontrado.
+- Instalar o APK de debug e tirar print: `adb exec-out screencap -p > tela.png`, depois **ler a imagem** e corrigir problema de layout/interface encontrado. O script `tools/checar-aparelho.sh` salva um print de teste em `%TEMP%\checar-aparelho.png`.
 - Estrutura da tela em views nativas (posições e tamanhos em dp): `adb shell uiautomator dump`.
 - Testar o botão voltar: `adb shell input keyevent 4`.
 - Erros: `adb logcat` (WebView e Android).

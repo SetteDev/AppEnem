@@ -37,9 +37,10 @@ echo "densidade: $(adb shell wm density | tr -d '\r')"
 
 echo
 echo "== teste de print =="
-tmp=/tmp/checar-aparelho.png
+tmp="${TEMP:-/tmp}/checar-aparelho.png"
 if adb exec-out screencap -p > "$tmp" 2>/dev/null; then
-  echo "print salvo em $tmp ($(du -h "$tmp" | cut -f1))"
+  caminho=$(cygpath -w "$tmp" 2>/dev/null || echo "$tmp")
+  echo "print salvo em: $caminho ($(du -h "$tmp" | cut -f1))"
 else
   echo "falhou ao tirar print"
 fi
