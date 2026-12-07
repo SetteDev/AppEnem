@@ -9,6 +9,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Próxima etapa: Fase 1** — direção visual e design system (melhor modelo possível). Skills: `frontend-design`, depois `impeccable` (`init`, `shape`).
 - **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação e skills.
 - **Modelo de dados aprovado** (2026-12-07): `docs/modelo-de-dados.md` sem pontos abertos — variantes de idioma sem duplicação, Cola de Bolso por tópico, `revisoes` como cache e Prova Inteira por dia de prova.
+- **Aparelho de teste conectado** (2026-12-07): moto g35 5G, Android 15, 1080×2400, densidade 400 (≈432×960 dp), serial `ZF525CJN7L`. Print confirmado em `%TEMP%\checar-aparelho.png`.
 - **Repositório git criado** com remote `https://github.com/SetteDev/AppEnem.git`; commits locais ainda não enviados.
 
 ## O que existe
