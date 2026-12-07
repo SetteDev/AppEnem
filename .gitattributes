@@ -1,0 +1,3 @@
+# Scripts precisam de LF, senao o bash falha com $'\r'
+*.sh text eol=lf
+*.py text eol=lf
