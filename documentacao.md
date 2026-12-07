@@ -1,0 +1,74 @@
+# App ENEM — Registro de Decisões
+
+Complementa o documento "Planejamento: App Android de Organização de Estudos (ENEM)". Onde houver conflito com o PDF, vale este registro.
+
+Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de processo e o índice. As decisões detalhadas ficam em `docs/`, um arquivo por assunto. Ao trabalhar numa fase, leia este arquivo e os arquivos indicados para aquela fase em `docs/fases.md`.
+
+## Índice de arquivos
+
+| Assunto | Arquivo | O que tem |
+| :--- | :--- | :--- |
+| Dados e acervo | `docs/dados-e-acervo.md` | O que é dado pessoal e o que é acervo; fonte das questões, anos, ordem, idiomas, versões do pacote, anuladas, taxonomia, armazenamento offline |
+| Modelo de dados | `docs/modelo-de-dados.md` | Modelo lógico: entidades, campos, chaves e relações. Origem dos tipos do repositório e do schema do Supabase |
+| Sessões | `docs/sessoes.md` | Tentativas, rascunho, conclusão, abandono, filtros, Prova Inteira |
+| Vingança de Erros | `docs/vinganca-de-erros.md` | Carências, intervalos, marcações de erro, Chute Certo, Modo Sobrevivência |
+| Contas e sincronização | `docs/contas-e-sync.md` | Login, troca de aparelho, exclusão, sincronização, backup, separação por conta |
+| IA e redação | `docs/ia-e-redacao.md` | Configuração dos modelos, chamadas, falhas, Esqueleto Guiado, Redação Completa, notas |
+| Interface e Android | `docs/interface-e-android.md` | Casca visual, botão voltar, área segura, teclado, notificações, haptics |
+| Exportação | `docs/exportacao-obsidian.md` | Exportação para o Obsidian |
+| Plano de fases | `docs/fases.md` | Fases 0 a 11, ferramentas, custo e qual arquivo ler em cada fase |
+| Estado atual | `docs/estado-atual.md` | Onde o trabalho parou, o que existe e a próxima etapa. Ler no início e atualizar ao fim de cada etapa |
+| Pendências | `docs/pendencias.md` | Itens em aberto que não bloqueiam |
+
+## Escopo
+- Uso fechado: o dono do projeto e poucas pessoas conhecidas. As contas são criadas manualmente pelo dono; não há cadastro público.
+- Foco no ENEM 2027.
+- Distribuição por APK.
+- **Login:** o app entregue exige login para abrir. Durante o desenvolvimento, o app abre sem login, para a casca e os testes não dependerem do Auth.
+- Sem MVP formal e sem prazo. Construção incremental, em duas trilhas:
+  - Trilha de back-end, na ordem: pipeline de dados → questões offline → erros e revisão → redação → banca de IAs.
+  - Trilha visual (casca), em paralelo e antes do pipeline: app navegável com dados falsos, para validar interface e feedback tátil (ver `docs/interface-e-android.md`).
+- **Primeira versão utilizável:** questões offline, sessões, Prova Inteira e Vingança de Erros. Redação e banca de IAs entram em fase posterior.
+- **Fase 0 concluída:** a lista de tipos do repositório está congelada a partir dos arquivos de `docs/`. A Fase 1 e a Fase 2 podem começar.
+
+## Regra de checkpoint de skills
+1. **Aviso antes da etapa:** ao iniciar, planejar ou revisar qualquer etapa das Fases 1, 2, 5, 6, 7, 8, 9, 10 ou 11, o assistente deve informar antes qual skill e qual comando exato devem ser acionados naquela etapa.
+2. **Prompts para o agente gratuito:** todo prompt de execução gerado para o agente de código gratuito começa com a instrução obrigatória de ler e aplicar as skills correspondentes à etapa. Se alguma skill não existir no ambiente do agente, ele deve avisar antes de seguir.
+3. **Tabela oficial:** a tabela abaixo é a referência. Status:
+   - **Confirmada:** verificada no texto oficial da skill ou em fonte pública.
+   - **A verificar:** ainda não confirmada no ambiente do dono do projeto. Deve ser checada antes do uso.
+   - **A criar:** skill que o dono do projeto ainda vai escrever.
+
+| Etapa | Skill(s) | Ação / comando | Status |
+| :--- | :--- | :--- | :--- |
+| 1.1 | `frontend-design` | Gerar propostas de direção: tokens, wireframe em ASCII e lista de padrões a evitar. Não decide sozinha. | Confirmada |
+| 1.2 a 1.4 | `impeccable` | `/impeccable init` (gera `PRODUCT.md` e `DESIGN.md`) e `/impeccable shape` (descoberta da tarefa e arquitetura de UX). Registrar a plataforma no `PRODUCT.md` de forma deliberada (ver Pendências). | Comandos confirmados; `android.md` a verificar |
+| 2.1 e 2.4 | `capacitor-plugins` (cap-go) | Consultar antes de editar `capacitor.config.ts` e de implementar Haptics. A major do plugin deve ser igual à major do Capacitor. | Confirmada |
+| 2.1 e 2.5 | `safe-area-handling` (cap-go) | Área segura, `viewport-fit=cover` e edge-to-edge do Android 15 e 16. | Confirmada |
+| 2.3 e 2.5 | `capacitor-keyboard` (cap-go) | Teclado em campos longos, cadastro e chats com IA. | Confirmada |
+| 2.3 | `android-design-guidelines` (ehmo) | Usar só as regras: botão voltar, insets, alvo mínimo de 48dp. O código de exemplo é Compose e não se aplica. | Confirmada |
+| 2.3 e 2.4 | `emil-design-eng` | Movimento por `transform` e `opacity`, feedback de toque, hover só com `(hover: hover)`. | Confirmada |
+| 2.3 e 2.4 (listas e re-renderização) | `react-best-practices` (vercel-labs) | Controle de re-renderização e tamanho de bundle. Não cobre virtualização de listas: usar uma biblioteca específica para isso. | Confirmada, com limite |
+| 2.5 | `impeccable` | `/impeccable distill` e `/impeccable quieter` nas telas densas (Estudo, Prova Inteira, Banca de IAs). | A verificar |
+| 5.1, 8.1, 10.1 | `capacitor-plugins` | Filesystem (5.1), HTTP nativo sem CORS (8.1), notificações locais (10.1). | Confirmada |
+| 9.2 | — | Armazenamento seguro das chaves (Keystore). Nenhuma skill encontrada cobre isso: escolher o plugin antes da implementação. | A criar |
+| 11.1 | `ui-ux-polish-mobile` | Revisão final, tela por tela, contra o design system da fase 1. | A criar |
+| 11.1 | `impeccable` | `/impeccable audit` e `/impeccable polish` antes do build final. | A verificar |
+| 11.1 | `mobile-app-design-standards` (awesome-skills) | Auditoria com scripts: contraste, alvo de toque e acessibilidade. Rodar os scripts no Windows antes de confiar no resultado. | Instalada; scripts a verificar no Windows |
+| 2 a 11 (execução) | `caveman` | Reduz verbosidade e o que o agente lê. Desligar (`caveman off <parte>`) quando a saída precisar ser lida por completo, em avisos de segurança e em ações irreversíveis. Não encurta código, comandos, caminhos, erros nem números. | Confirmada (instalada no Qoder); replicar no agente gratuito |
+
+## Regras de execução do agente gratuito
+4. **Relatório ao fim de cada prompt:** todo prompt de execução pede, ao final, um relatório com: skills aplicadas, arquivos alterados, regras checadas e pendências. Sem esse relatório, a tarefa não está concluída.
+5. **Revisão ao fim de cada fase:** o diff da fase é revisado antes de a fase seguinte começar. Nas fases com revisão no melhor modelo, a revisão usa o melhor modelo disponível. Nas demais, é feita pelo dono do projeto a partir do relatório do agente.
+6. **Leitura de documentação:** em cada etapa, ler apenas este arquivo e os arquivos de `docs/` indicados para a fase em `docs/fases.md`. Uma decisão que não estiver em `docs/` não existe: se a etapa exigir uma decisão nova, parar e perguntar ao dono do projeto em vez de inventar.
+
+## Ferramenta de apoio: Caveman
+Uma ferramenta foi instalada para o processo, sem virar skill de etapa:
+
+**Caveman** — instalado como skill de projeto em `.qoder/skills/`: `caveman` (o modo), `caveman-help`, `caveman-commit` e `caveman-review`. Reduz a verbosidade das respostas do agente e encolhe o que ele lê (logs, diffs, JSON, saídas de teste). Não altera código, comandos, caminhos, mensagens de erro, números nem unidades.
+- Usar: em toda etapa executada com agente de código (Fases 2 a 11), para poupar contexto e cota do plano.
+- Não usar/desligar quando: a saída é para leitura completa do dono (decisões, explicações de estudo, relatório de fase), em avisos de segurança e em ações irreversíveis. A concisão nunca pode esconder o motivo.
+- Como usar: ativar com `/caveman` ou "caveman mode"; desligar com "stop caveman" ou "normal mode".
+- Sem os hooks do plugin não há rastreamento de modo: o agente segue a skill, mas `caveman status` responde "(not tracked by this host)". O CLI `caveman` (`status`, `off`, `setup`) não está instalado e não é necessário para o modo funcionar.
+- Limite: as skills do projeto valem só dentro dele. O agente gratuito de outro aplicativo precisa da mesma instalação lá (`npx skills add JuliusBrussee/caveman -a <agente>`, ou o instalador do repositório) — ver `docs/pendencias.md`.
+- Observação: o plugin `caveman` também está ativo no Qoder, no nível de usuário, e duplica estas skills. Se aparecerem duas entradas de `caveman`, desative o plugin e use as do projeto.

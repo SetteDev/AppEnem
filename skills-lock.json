@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "Mobile App Design Standards": {
+      "source": "awesome-skills/mobile-app-design",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "9a64a0cc40f18a385b7200addd1357d6ab3fcf6ea10cbf25f9e327c3b633335a"
+    },
+    "grilling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "computedHash": "ff42d7b511ee9cbfcede0fec6e8e311c1ccc2b9f8c6a0ff3c5800fb53b9d80fa"
+    }
+  }
+}
