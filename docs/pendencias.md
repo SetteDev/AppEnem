@@ -2,7 +2,6 @@
 
 Itens em aberto que não bloqueiam o avanço das fases.
 
-- Identidade visual (paleta, tipografia, tema claro/escuro). Precisa estar decidida antes da casca visual (decidida na Fase 1).
 - Reaplicações e outras aplicações do ENEM: procurar fontes oficiais e incluir em uma versão futura, somente com identificação clara de ano e tipo de aplicação.
 - Apostila de redação (~70 propostas) e texto completo das propostas: incluir em uma versão futura.
 - "Cartões": entidade herdada do planejamento original, sem definição. Saiu da lista congelada de dados pessoais e não está na primeira versão utilizável. Só volta ao modelo quando a feature for descrita.
