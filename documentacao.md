@@ -43,7 +43,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | :--- | :--- | :--- | :--- |
 | 1.1 | `frontend-design` | Gerar propostas de direção: tokens, wireframe em ASCII e lista de padrões a evitar. Não decide sozinha. | Confirmada |
 | 1.0 | `impeccable` | `/impeccable init` — grava `PRODUCT.md` com o contexto do produto (quem usa, tarefa principal, sensação, plataforma). Não escolhe direção visual e não cria `DESIGN.md`. | Comandos confirmados |
-| 1.2 | `impeccable` | `/impeccable new-work` — expande a direção escolhida em `DESIGN.md`, com os tokens. | A verificar no primeiro uso |
+| 1.2 | `impeccable` | `/impeccable new-work` — expande a direção escolhida em `DESIGN.md`, com os tokens. | Confirmada |
 | 1.4 | `impeccable` | `/impeccable shape` por tela — brief de hierarquia e ação principal, sem escolher direção visual nem escrever código. | A verificar no primeiro uso |
 | 2.1 e 2.4 | `capacitor-plugins` (cap-go) | Consultar antes de editar `capacitor.config.ts` e de implementar Haptics. A major do plugin deve ser igual à major do Capacitor. | Confirmada |
 | 2.1 e 2.5 | `safe-area-handling` (cap-go) | Área segura, `viewport-fit=cover` e edge-to-edge do Android 15 e 16. | Confirmada |

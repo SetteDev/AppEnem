@@ -1,16 +1,17 @@
 # Estado atual
 
-Última atualização: 2026-12-08 — Fase 1.1 concluída: direção **Clareira** e refinamento das formas orgânicas aprovados pelo dono.
+Última atualização: 2026-12-08 — Fase 1.2 concluída: **Clareira** expandida em `DESIGN.md`, com tokens e temas claro/escuro.
 
 Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto com `AGENTS.md`, e atualizar ao fim de cada etapa.
 
 ## Onde estamos
 - **Fase 0: concluída.** Escopo, regras de produto e lista de tipos congelados em `docs/`.
 - **Fase 1.0: concluída (2026-12-07).** `/impeccable init` gravou `PRODUCT.md` na raiz. Plataforma registrada como web app na WebView do Capacitor, no Android (schema `web`; detalhe em `## Platform`). Nenhuma direção visual foi escolhida e `DESIGN.md` não foi criado.
-- **Fase 1.1: concluída (2026-12-08).** Com a skill `frontend-design`, o dono escolheu **Clareira** (orgânica e suave) entre as finalistas Clareira e **Eixo**. Caderno de Campanha, Sala de Controle, Pulso, Rota de Estudo e Eixo ficaram de fora. A paleta-base e as tipografias estão registradas abaixo; os tokens finais serão consolidados na Fase 1.2.
+- **Fase 1.1: concluída (2026-12-08).** Com a skill `frontend-design`, o dono escolheu **Clareira** (orgânica e suave) entre as finalistas Clareira e **Eixo**. Caderno de Campanha, Sala de Controle, Pulso, Rota de Estudo e Eixo ficaram de fora. A paleta-base e as tipografias estão registradas abaixo; os tokens finais foram consolidados na Fase 1.2.
 - **Refinamento aprovado (2026-12-08):** organicidade como assinatura, não como padrão universal. No máximo um destaque orgânico por tela; telas densas usam contêineres regulares e alinhados.
-- **Próxima etapa: Fase 1.2** — `/impeccable new-work` para criar `DESIGN.md` e consolidar os tokens. A etapa 1.2 ainda não foi iniciada.
-- **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação, skills e `PRODUCT.md`.
+- **Fase 1.2: concluída (2026-12-08).** Com `/impeccable new-work`, `DESIGN.md` foi criado na raiz com tokens normativos de cores, tipografia, espaçamento, raios e sombras; tema claro e escuro, regras semânticas e contrastes verificados. O comando foi confirmado no ambiente e seu status foi atualizado em `documentacao.md`.
+- **Próxima etapa: Fase 1.3** — definir componentes-base com estados e alvos de toque de no mínimo 48dp. A etapa 1.3 ainda não foi iniciada.
+- **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação, skills, `PRODUCT.md` e `DESIGN.md`.
 - **Decisões confirmadas no init (2026-12-07):** stack web = React + Vite + TypeScript dentro do Capacitor; "App ENEM" é nome de trabalho, pode mudar; sucesso da primeira versão utilizável = uso real no estudo até o ENEM 2027.
 - **Modelo de dados aprovado** (2026-12-07): `docs/modelo-de-dados.md` sem pontos abertos — variantes de idioma sem duplicação, Cola de Bolso por tópico, `revisoes` como cache e Prova Inteira por dia de prova.
 - **Aparelho de teste conectado** (2026-12-07): moto g35 5G, Android 15, 1080×2400, densidade 400 (≈432×960 dp), serial `ZF525CJN7L`. Print confirmado em `%TEMP%\checar-aparelho.png`.
@@ -23,7 +24,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Evitar:** aparência de meditação ou horóscopo, ilustrações literais de natureza, pastel com baixo contraste, Dongle em textos funcionais, transparência sobre questões e arredondamento que faça controles ficarem indistinguíveis.
 - **Wireframes da Fase 1.1:** exploratórios; a hierarquia final de cada tela será definida na Fase 1.4.
 
-### Paleta-base aprovada para consolidação na Fase 1.2
+### Paleta clara de origem (consolidada no `DESIGN.md` da Fase 1.2)
 
 ```css
 --color-bg:             #F6F6F2;
@@ -53,6 +54,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 ## O que existe
 - `AGENTS.md` — regras sempre ativas, ponto de entrada para qualquer agente.
 - `PRODUCT.md` — contexto durável do produto (Impeccable): plataforma, stack, usuários, propósito, funcionamento, restrições e princípios. Não contém direção visual.
+- `DESIGN.md` — sistema visual Clareira: tokens normativos, temas claro/escuro, regras de uso e contrastes verificados. Componentes-base ainda não definidos.
 - `tools/checar-aparelho.sh` — confere se o celular está conectado e autorizado, mostra dados do aparelho e salva um print de teste.
 - `documentacao.md` — índice, tabela de skills e regras de execução.
 - `docs/` — decisões por assunto: dados e acervo, sessões, Vingança de Erros, contas e sync, IA e redação, interface e Android, exportação, fases, pendências.
@@ -68,10 +70,11 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - `ANDROID_HOME` definido; o PATH do usuário aponta para `%LOCALAPPDATA%\Android\Sdk\platform-tools`; adb 37.0.3 verificado por esse caminho.
 - Observação: a plataforma instalada é a `android-37.0`. Se o Capacitor pedir outra (`compileSdk`), o Gradle baixa na Fase 2.1.
 
-## Antes da Fase 1.2
-- Usar a seção **Direção visual escolhida: Clareira** como entrada do `/impeccable new-work`.
-- Conferir o comando `/impeccable new-work` no primeiro uso; seu status na tabela de `documentacao.md` é "A verificar".
-- Criar `DESIGN.md` somente ao iniciar a Fase 1.2, consolidando tokens, tema claro e escuro, espaçamento, raios e sombras.
+## Antes da Fase 1.3
+- Usar `DESIGN.md` como fonte normativa; não reabrir a identidade visual nem criar valores locais de token.
+- Definir somente os componentes-base previstos: botão, card, item de lista, campo, toggle, navegação principal e skeleton, com estados e alvos de toque de no mínimo 48dp.
+- Medir o contraste de qualquer novo par de preenchimento/texto introduzido pelos componentes; os pares já verificados estão registrados em `DESIGN.md`.
+- A etapa 1.3 ainda não foi iniciada.
 
 ## Antes da Fase 2.2 (casca)
 - `docs/modelo-de-dados.md` aprovado em 2026-12-07, sem pontos abertos.
