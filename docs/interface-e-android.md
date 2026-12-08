@@ -20,8 +20,32 @@ Casca visual e comportamento do app no Android.
 - **Área segura e edge-to-edge:** conteúdo sempre com espaçamento para as barras do sistema. Testar com navegação por gestos e com navegação de três botões.
 - **Teclado:** campos longos (redação, cadastro, chat com IA) nunca podem ficar escondidos pelo teclado. Testar no aparelho.
 
-## Verificação visual no desenvolvimento
+## Como usar o Impeccable neste projeto
 
+Decidido em 2026-12-07, a partir da leitura das referências da skill.
+
+**Plataforma:** web app na WebView do Capacitor, no Android. Não é app nativo (Kotlin/Compose) e não é iOS.
+
+**O que aproveitar:** direção (`/impeccable init` e `/impeccable shape`), crítica (`/impeccable critique`) e acabamento visual (`/impeccable polish`). O resultado final é HTML e CSS, e a tela deve parecer tela de app.
+
+**O que não se aplica:** `reference/android.md` — Material 3 nativo, barra de navegação do sistema, gesto de voltar preditivo e verificação de app nativo. Quando conflitar com o que a WebView faz, vale a WebView. Não tentar reproduzir componente nativo em HTML.
+
+**Detalhes técnicos de plataforma** — área segura, teclado virtual e barras do sistema — vêm de `safe-area-handling`, `capacitor-keyboard` e `android-design-guidelines`, não do Impeccable.
+
+**Precedência quando as duas se contradisserem:**
+- Aparência (hierarquia, tipografia, cor, ritmo): vale o Impeccable.
+- Interação (navegação, alvos de toque, estados, toque, teclado, botão voltar): valem `mobile-app-design-standards`, `android-design-guidelines` e `emil-design-eng`.
+
+**Ordem:** `init` → `shape` → `critique` → `polish`.
+
+**No `PRODUCT.md`:** registrar a plataforma exatamente como acima.
+
+**Ressalva:** o fluxo ainda não foi rodado num projeto Capacitor. Revisar este texto depois do primeiro uso, no fim da Fase 1.
+
+### Verificação no aparelho e o `android.md`
+O `android.md` chama de "verificação de app nativo" algo que, para nós, vale só em parte. O nosso APK é um app Android de verdade, e o adb funciona: instalar, tirar print, botão voltar (`keyevent 4`) e `logcat`. Mas o `uiautomator dump` enxerga a **WebView como um nó único**: serve para conferir o contêiner e os insets, não a posição de cada elemento. Geometria por elemento vem do DOM, via `chrome://inspect`.
+
+## Verificação visual no desenvolvimento
 Decidido em 2026-12-07: como o dono e o agente veem o resultado como um app, e não como um site.
 
 **Para o dono:**
@@ -30,13 +54,13 @@ Decidido em 2026-12-07: como o dono e o agente veem o resultado como um app, e n
 
 **Para o agente (validação visual antes de dar uma etapa por concluída):**
 - Instalar o APK de debug e tirar print: `adb exec-out screencap -p > tela.png`, depois **ler a imagem** e corrigir problema de layout/interface encontrado. O script `tools/checar-aparelho.sh` salva um print de teste em `%TEMP%\checar-aparelho.png`.
-- Estrutura da tela em views nativas (posições e tamanhos em dp): `adb shell uiautomator dump`.
+- Contêiner da WebView e insets: `adb shell uiautomator dump` (posição por elemento vem do DOM, não dali).
 - Testar o botão voltar: `adb shell input keyevent 4`.
 - Erros: `adb logcat` (WebView e Android).
 - Depurar a WebView de longe: `chrome://inspect` no Chrome do PC.
 - O navegador embutido do Qoder **não** serve para isso: não tem botão voltar, teclado do Capacitor, haptics nem insets.
 
-**Requisitos:** platform-tools do Android SDK (`adb`) no PATH — hoje não está nesta máquina, instalar na Fase 2.1 —, celular com depuração USB ligada, e JDK/Android Studio para o build de debug (também Fase 2.1).
+**Requisitos:** platform-tools do Android SDK (`adb`) no PATH — já instalado em `%LOCALAPPDATA%\Android\Sdk\platform-tools` —, celular com depuração USB ligada, e JDK/Android Studio para o build de debug.
 
 ### Preparar o celular (uma vez por aparelho)
 Não é automático: são três passos no celular e uma autorização.

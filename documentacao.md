@@ -42,18 +42,18 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Etapa | Skill(s) | Ação / comando | Status |
 | :--- | :--- | :--- | :--- |
 | 1.1 | `frontend-design` | Gerar propostas de direção: tokens, wireframe em ASCII e lista de padrões a evitar. Não decide sozinha. | Confirmada |
-| 1.2 a 1.4 | `impeccable` | `/impeccable init` (gera `PRODUCT.md` e `DESIGN.md`) e `/impeccable shape` (descoberta da tarefa e arquitetura de UX). Registrar a plataforma no `PRODUCT.md` de forma deliberada (ver Pendências). | Comandos confirmados; `android.md` a verificar |
+| 1.2 a 1.4 | `impeccable` | `/impeccable init` (gera `PRODUCT.md` e `DESIGN.md`) e `/impeccable shape` (descoberta da tarefa e arquitetura de UX). Registrar a plataforma no `PRODUCT.md` de forma deliberada. | Comandos confirmados; `android.md` não se aplica (WebView) — ver `docs/interface-e-android.md` |
 | 2.1 e 2.4 | `capacitor-plugins` (cap-go) | Consultar antes de editar `capacitor.config.ts` e de implementar Haptics. A major do plugin deve ser igual à major do Capacitor. | Confirmada |
 | 2.1 e 2.5 | `safe-area-handling` (cap-go) | Área segura, `viewport-fit=cover` e edge-to-edge do Android 15 e 16. | Confirmada |
 | 2.3 e 2.5 | `capacitor-keyboard` (cap-go) | Teclado em campos longos, cadastro e chats com IA. | Confirmada |
 | 2.3 | `android-design-guidelines` (ehmo) | Usar só as regras: botão voltar, insets, alvo mínimo de 48dp. O código de exemplo é Compose e não se aplica. | Confirmada |
 | 2.3 e 2.4 | `emil-design-eng` | Movimento por `transform` e `opacity`, feedback de toque, hover só com `(hover: hover)`. | Confirmada |
 | 2.3 e 2.4 (listas e re-renderização) | `react-best-practices` (vercel-labs) | Controle de re-renderização e tamanho de bundle. Não cobre virtualização de listas: usar uma biblioteca específica para isso. | Confirmada, com limite |
-| 2.5 | `impeccable` | `/impeccable distill` e `/impeccable quieter` nas telas densas (Estudo, Prova Inteira, Banca de IAs). | A verificar |
+| 2.5 | `impeccable` | `/impeccable critique`, `/impeccable distill` e `/impeccable quieter` nas telas densas (Estudo, Prova Inteira, Banca de IAs). | Fluxo a testar no aparelho |
 | 5.1, 8.1, 10.1 | `capacitor-plugins` | Filesystem (5.1), HTTP nativo sem CORS (8.1), notificações locais (10.1). | Confirmada |
 | 9.2 | — | Armazenamento seguro das chaves (Keystore). Nenhuma skill encontrada cobre isso: escolher o plugin antes da implementação. | A criar |
 | 11.1 | `ui-ux-polish-mobile` | Revisão final, tela por tela, contra o design system da fase 1. | A criar |
-| 11.1 | `impeccable` | `/impeccable audit` e `/impeccable polish` antes do build final. | A verificar |
+| 11.1 | `impeccable` | `/impeccable audit` e `/impeccable polish` antes do build final. | A verificar no aparelho |
 | 11.1 | `mobile-app-design-standards` (awesome-skills) | Auditoria com scripts: contraste, alvo de toque e acessibilidade. Rodar os scripts no Windows antes de confiar no resultado. | Instalada; scripts a verificar no Windows |
 | 2 a 11 (execução) | `caveman` | Reduz verbosidade e o que o agente lê. Desligar (`caveman off <parte>`) quando a saída precisar ser lida por completo, em avisos de segurança e em ações irreversíveis. Não encurta código, comandos, caminhos, erros nem números. | Confirmada (instalada no Qoder); replicar no agente gratuito |
 
