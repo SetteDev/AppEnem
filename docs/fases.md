@@ -122,7 +122,7 @@ Ler: `docs/interface-e-android.md`, `docs/exportacao-obsidian.md`, `docs/vinganc
 
 ## Fase 11 — Polimento e distribuição · Modelo bom, com revisão no melhor
 Ler: todos os arquivos de `docs/`.
-- 11.1 Revisão visual completa, tela por tela, contra o design system da fase 1. Skills: `ui-ux-polish-mobile` (a criar), `impeccable` (audit e polish) e a checklist de Android.
+- 11.1 Revisão visual completa, tela por tela, contra o design system da fase 1. Skills: `ui-ux-polish-mobile`, `impeccable` (audit e polish) e a checklist de Android.
 - 11.2 Testes de uso no celular real: offline, rotação, teclado em campos longos, área segura, botão voltar e navegação por gestos e por três botões. Conferir a versão da WebView do aparelho.
 - 11.3 Build final do APK.
 - Revisão visual (11.1): melhor modelo possível.

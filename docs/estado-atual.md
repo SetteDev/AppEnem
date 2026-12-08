@@ -1,6 +1,6 @@
 # Estado atual
 
-Última atualização: 2026-12-08 — Fase 1.2 concluída: **Clareira** expandida em `DESIGN.md`, com tokens e temas claro/escuro.
+Última atualização: 2026-12-08 — Fase 1.2 concluída: **Clareira** expandida em `DESIGN.md`, com tokens e temas claro/escuro; skill `ui-ux-polish-mobile` instalada para a Fase 11.1.
 
 Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto com `AGENTS.md`, e atualizar ao fim de cada etapa.
 
@@ -10,6 +10,8 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Fase 1.1: concluída (2026-12-08).** Com a skill `frontend-design`, o dono escolheu **Clareira** (orgânica e suave) entre as finalistas Clareira e **Eixo**. Caderno de Campanha, Sala de Controle, Pulso, Rota de Estudo e Eixo ficaram de fora. A paleta-base e as tipografias estão registradas abaixo; os tokens finais foram consolidados na Fase 1.2.
 - **Refinamento aprovado (2026-12-08):** organicidade como assinatura, não como padrão universal. No máximo um destaque orgânico por tela; telas densas usam contêineres regulares e alinhados.
 - **Fase 1.2: concluída (2026-12-08).** Com `/impeccable new-work`, `DESIGN.md` foi criado na raiz com tokens normativos de cores, tipografia, espaçamento, raios e sombras; tema claro e escuro, regras semânticas e contrastes verificados. O comando foi confirmado no ambiente e seu status foi atualizado em `documentacao.md`.
+- **Skill de polimento instalada (2026-12-08):** `ui-ux-polish-mobile` foi adicionada em `.qoder/skills/` com preâmbulo de escopo App ENEM, regras de 48dp, navegação, Clareira e verificação no aparelho. Origem/licença permanece em `docs/pendencias.md`.
+- **Referências externas de UI registradas (2026-12-08):** regra 7 de `documentacao.md` manda o agente buscar referências no 21st.dev (via MCP, quando disponível) ou em outros sites quando um componente/padrão não estiver resolvido, apresentar 2 ou 3 opções e adaptar depois da escolha. O MCP é consulta, não fonte de verdade nem dependência do app; a referência nunca substitui Clareira nem `DESIGN.md`.
 - **Próxima etapa: Fase 1.3** — definir componentes-base com estados e alvos de toque de no mínimo 48dp. A etapa 1.3 ainda não foi iniciada.
 - **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação, skills, `PRODUCT.md` e `DESIGN.md`.
 - **Decisões confirmadas no init (2026-12-07):** stack web = React + Vite + TypeScript dentro do Capacitor; "App ENEM" é nome de trabalho, pode mudar; sucesso da primeira versão utilizável = uso real no estudo até o ENEM 2027.
@@ -59,7 +61,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - `documentacao.md` — índice, tabela de skills e regras de execução.
 - `docs/` — decisões por assunto: dados e acervo, sessões, Vingança de Erros, contas e sync, IA e redação, interface e Android, exportação, fases, pendências.
 - `docs/modelo-de-dados.md` — modelo lógico, **proposta aguardando aprovação**.
-- `.qoder/skills/` — 14 skills; Caveman reduzido a `caveman`, `caveman-help`, `caveman-review`, `caveman-commit`; `mobile-app-design-standards` entrou no lugar de `web-design-guidelines` (auditoria de contraste, alvo de toque e acessibilidade).
+- `.qoder/skills/` — 15 skills; `ui-ux-polish-mobile` instalada em 2026-12-08 com escopo App ENEM para a Fase 11.1; Caveman reduzido a `caveman`, `caveman-help`, `caveman-review`, `caveman-commit`; `mobile-app-design-standards` entrou no lugar de `web-design-guidelines` (auditoria de contraste, alvo de toque e acessibilidade).
 - `skills-lock.json` — registro do skills.sh (grilling).
 - `.gitignore` e `.gitattributes` — o segundo trava LF nos scripts, senão o bash quebra no Windows.
 

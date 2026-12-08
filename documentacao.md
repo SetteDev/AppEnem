@@ -54,7 +54,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | 2.5 | `impeccable` | `/impeccable critique`, `/impeccable distill` e `/impeccable quieter` nas telas densas (Estudo, Prova Inteira, Banca de IAs). | Fluxo a testar no aparelho |
 | 5.1, 8.1, 10.1 | `capacitor-plugins` | Filesystem (5.1), HTTP nativo sem CORS (8.1), notificações locais (10.1). | Confirmada |
 | 9.2 | — | Armazenamento seguro das chaves (Keystore). Nenhuma skill encontrada cobre isso: escolher o plugin antes da implementação. | A criar |
-| 11.1 | `ui-ux-polish-mobile` | Revisão final, tela por tela, contra o design system da fase 1. | A criar |
+| 11.1 | `ui-ux-polish-mobile` | Revisão final, tela por tela, contra o design system da fase 1. | Instalada; escopo App ENEM; origem/licença a confirmar |
 | 11.1 | `impeccable` | `/impeccable audit` e `/impeccable polish` antes do build final. | A verificar no aparelho |
 | 11.1 | `mobile-app-design-standards` (awesome-skills) | Auditoria com scripts: contraste, alvo de toque e acessibilidade. Rodar os scripts no Windows antes de confiar no resultado. | Instalada; scripts a verificar no Windows |
 | 2 a 11 (execução) | `caveman` | Reduz verbosidade e o que o agente lê. Desligar (`caveman off <parte>`) quando a saída precisar ser lida por completo, em avisos de segurança e em ações irreversíveis. Não encurta código, comandos, caminhos, erros nem números. | Confirmada (instalada no Qoder); replicar no agente gratuito |
@@ -63,6 +63,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 4. **Relatório ao fim de cada prompt:** todo prompt de execução pede, ao final, um relatório com: skills aplicadas, arquivos alterados, regras checadas e pendências. Sem esse relatório, a tarefa não está concluída.
 5. **Revisão ao fim de cada fase:** o diff da fase é revisado antes de a fase seguinte começar. Nas fases com revisão no melhor modelo, a revisão usa o melhor modelo disponível. Nas demais, é feita pelo dono do projeto a partir do relatório do agente.
 6. **Leitura de documentação:** em cada etapa, ler apenas este arquivo e os arquivos de `docs/` indicados para a fase em `docs/fases.md`. Uma decisão que não estiver em `docs/` não existe: se a etapa exigir uma decisão nova, parar e perguntar ao dono do projeto em vez de inventar.
+7. **Referências externas de UI:** quando uma etapa precisar criar um componente, padrão ou parte visual cuja definição em `DESIGN.md`/`docs/` não bastar, o agente deve buscar referências visuais no 21st.dev (via MCP, quando disponível) ou em outros sites adequados, apresentar 2 ou 3 opções ao dono e só adaptar depois da escolha. A referência serve para forma, composição, estados e comportamento; paleta, tipografia, espaçamento, raios, sombras, densidade e limites visuais continuam vindo de `DESIGN.md` e da direção Clareira. O MCP é ferramenta de consulta, não fonte de verdade nem dependência do app: não instalar pacote no projeto nem copiar a estética de origem. Qualquer escolha que mude o design system entra em `docs/` antes de virar padrão.
 
 ## Ferramenta de apoio: Caveman
 Uma ferramenta foi instalada para o processo, sem virar skill de etapa:

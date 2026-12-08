@@ -6,7 +6,7 @@ Itens em aberto que não bloqueiam o avanço das fases.
 - Apostila de redação (~70 propostas) e texto completo das propostas: incluir em uma versão futura.
 - "Cartões": entidade herdada do planejamento original, sem definição. Saiu da lista congelada de dados pessoais e não está na primeira versão utilizável. Só volta ao modelo quando a feature for descrita.
 - Plugin de armazenamento seguro para as chaves (Keystore), a escolher antes da fase 9.
-- Criar a skill `ui-ux-polish-mobile`, a versão de app da skill de polimento web.
+- Confirmar origem e licença da skill `ui-ux-polish-mobile` antes de redistribuir o conteúdo fora do repositório do projeto.
 - Confirmar o nome exato de `react-best-practices` no ambiente do dono do projeto.
 - Confirmar a licença das skills do cap-go antes de distribuir o APK.
 - Confirmar o evento `backButton` do `@capacitor/app` na versão do projeto.
