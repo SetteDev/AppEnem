@@ -25,12 +25,13 @@ Os nomes concretos dos modelos podem mudar; vale o nível, não o nome.
 
 ## Fase 1 — Direção visual e design system · Melhor modelo possível
 Ler: `docs/interface-e-android.md`, `docs/pendencias.md`.
+- 1.0 `/impeccable init`: gravar o contexto do produto em `PRODUCT.md` (quem usa, tarefa principal, sensação, plataforma = web na WebView do Capacitor). O init não escolhe direção visual e não cria `DESIGN.md`.
 - 1.1 Propor 3 direções de identidade e escolher uma. Skill: `frontend-design`.
-- 1.2 Definir a estrutura dos tokens (cores, tipografia, espaçamento, raios, sombras, tema claro e escuro). Os valores são decididos nesta fase, não antes.
+- 1.2 `/impeccable new-work`: expandir a direção escolhida em `DESIGN.md`, com a estrutura dos tokens (cores, tipografia, espaçamento, raios, sombras, tema claro e escuro). Os valores são decididos aqui, não antes.
 - 1.3 Definir componentes-base (botão, card, item de lista, campo, toggle, navegação principal, skeleton) com estados e alvos de toque de no mínimo 48dp.
-- 1.4 Especificar as telas principais: Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações.
+- 1.4 `/impeccable shape` por tela: brief de hierarquia e ação principal de cada tela (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações). O shape não escolhe direção visual nem escreve código.
 - Modelo: melhor modelo possível.
-- Saída: arquivo de design system (tokens e regras) usado por todas as telas seguintes.
+- Saída: `PRODUCT.md` + `DESIGN.md` (tokens e regras) usados por todas as telas seguintes.
 
 ## Fase 2 — Casca visual · Modelo bom, com revisão no melhor
 Ler: `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.

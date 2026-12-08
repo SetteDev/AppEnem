@@ -26,7 +26,7 @@ Decidido em 2026-12-07, a partir da leitura das referências da skill.
 
 **Plataforma:** web app na WebView do Capacitor, no Android. Não é app nativo (Kotlin/Compose) e não é iOS.
 
-**O que aproveitar:** direção (`/impeccable init` e `/impeccable shape`), crítica (`/impeccable critique`) e acabamento visual (`/impeccable polish`). O resultado final é HTML e CSS, e a tela deve parecer tela de app.
+**O que aproveitar:** contexto do produto (`/impeccable init`), direção visual (`/impeccable new-work`), brief por tela (`/impeccable shape`), crítica (`/impeccable critique`) e acabamento visual (`/impeccable polish`). O resultado final é HTML e CSS, e a tela deve parecer tela de app.
 
 **O que não se aplica:** `reference/android.md` — Material 3 nativo, barra de navegação do sistema, gesto de voltar preditivo e verificação de app nativo. Quando conflitar com o que a WebView faz, vale a WebView. Não tentar reproduzir componente nativo em HTML.
 
@@ -36,7 +36,7 @@ Decidido em 2026-12-07, a partir da leitura das referências da skill.
 - Aparência (hierarquia, tipografia, cor, ritmo): vale o Impeccable.
 - Interação (navegação, alvos de toque, estados, toque, teclado, botão voltar): valem `mobile-app-design-standards`, `android-design-guidelines` e `emil-design-eng`.
 
-**Ordem:** `init` → `shape` → `critique` → `polish`.
+**Ordem:** `init` (PRODUCT.md) → direção com `frontend-design` → `new-work` (DESIGN.md e tokens) → `shape` por tela → `critique` → `polish`. O `critique` e o `polish` precisam de telas construídas, então ficam na Fase 2.5 e na 11.1.
 
 **No `PRODUCT.md`:** registrar a plataforma exatamente como acima.
 
