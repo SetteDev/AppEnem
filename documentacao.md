@@ -17,6 +17,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Interface e Android | `docs/interface-e-android.md` | Casca visual, botão voltar, área segura, teclado, notificações, haptics |
 | Exportação | `docs/exportacao-obsidian.md` | Exportação para o Obsidian |
 | Plano de fases | `docs/fases.md` | Fases 0 a 11, ferramentas, custo e qual arquivo ler em cada fase |
+| Componentes-base | `docs/componentes-base.md` | Botão, card, item de lista, campo, toggle, navegação principal e skeleton: estados e alvo de toque mínimo de 48dp (Fase 1.3) |
 | Estado atual | `docs/estado-atual.md` | Onde o trabalho parou, o que existe e a próxima etapa. Ler no início e atualizar ao fim de cada etapa |
 | Pendências | `docs/pendencias.md` | Itens em aberto que não bloqueiam |
 

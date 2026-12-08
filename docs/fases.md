@@ -34,7 +34,7 @@ Ler: `docs/interface-e-android.md`, `docs/pendencias.md`.
 - Saída: `PRODUCT.md` + `DESIGN.md` (tokens e regras) usados por todas as telas seguintes.
 
 ## Fase 2 — Casca visual · Modelo bom, com revisão no melhor
-Ler: `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
+Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
 - 2.1 Criar o projeto Capacitor e gerar um APK de teste. Conferir `viewport-fit=cover` e a área segura. Fazer isso já aqui, para validar no celular real. Skills: `capacitor-plugins`, `safe-area-handling`.
 - 2.2 Implementar o repositório com interface fixa e dados falsos, com os tipos derivados do modelo de dados.
 - 2.3 Implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`.
