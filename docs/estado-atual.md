@@ -1,6 +1,6 @@
 # Estado atual
 
-Última atualização: 2026-12-08 — Fase 1 concluída: 1.3 definiu componentes-base em `docs/componentes-base.md` (estados e alvo de toque de no mínimo 48dp) e 1.4 aprovou o brief de hierarquia e ação principal de cada tela (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações). Nenhuma linha de código escrita ainda.
+Última atualização: 2026-12-09 — Fase 2.2 concluída: repositório com interface fixa e dados falsos criado em `app/src/data/`, com tipos derivados de `docs/modelo-de-dados.md`; build e lint passam e os tipos estão exportados para a Fase 2.3. Nenhuma UI escrita.
 
 Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto com `AGENTS.md`, e atualizar ao fim de cada etapa.
 
@@ -15,8 +15,18 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Fase 1.3: concluída (2026-12-08).** `docs/componentes-base.md` define os sete componentes-base (botão, card, item de lista, campo, toggle, navegação principal, skeleton) com estados, dimensões, uso de tokens de `DESIGN.md` e alvo de toque mínimo de 48dp. Nenhum código foi escrito: a implementação acontece na casca, a partir da Fase 2.2.
 - **Fase 1.4: concluída (2026-12-08).** `docs/brief-telas.md` registra o brief de hierarquia e ação principal aprovado para as seis telas (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações), incluindo controles de cronômetro (ocultar/pausar com questão bloqueada), marcação sempre pela pessoa no Caderno de Erros, aviso de confirmação antes do envio da redação, seções de Configurações com IA (chat/banca) como subseções e idioma padrão em Preferências. Nenhuma direção visual nova nem código.
 - **Fase 2.1: concluída (2026-12-08).** Projeto React + Vite + TypeScript criado em `app/`, com Capacitor 9.1.1 e APK de debug instalado no moto g35 5G.
-- **Próxima etapa: Fase 2.2** — implementar o repositório com interface fixa e dados falsos, derivando os tipos do modelo de dados aprovado.
-- **Código existente:** casca de teste da Fase 2.1 em `app/`; ainda não há telas, navegação nem repositório da casca.
+- **Fase 2.2: concluída (2026-12-09).** Repositório com interface fixa e dados falsos implementado em `app/src/data/`: `types.ts` (tipos derivados do modelo de dados), `repository.ts` (interface estável), `mock-repository.ts` (dados coerentes da Fase 1) e `index.ts` (tipos exportados para a 2.3). Build, typecheck e oxlint passam. Nenhuma UI escrita e nenhum modelo de dados alterado.
+- **Próxima etapa: Fase 2.3** — implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`.
+- **Código existente:** casca de teste da Fase 2.1 em `app/` e camada de repositório falsa da 2.2 em `app/src/data/`; ainda não há telas nem navegação.
+
+## Fase 2.2 — O que foi feito
+- Criados `app/src/data/types.ts`, `app/src/data/repository.ts`, `app/src/data/mock-repository.ts` e `app/src/data/index.ts`.
+- Tipos derivam de `docs/modelo-de-dados.md`: perfis, sessões, rascunhos, tentativas, marcações de questão, revisões, redações, correções, correções por IA, configs de IA, preferências, fila de sync e o acervo compartilhado (versões, questões, tópicos, cola de bolso, propostas de redação).
+- Interface do repositório com métodos de sessão, rascunho, tentativa (só inserção), marcações, revisões, redação/correção, configs de IA, preferências, acervo, perfil e fila de sync. A UI consome a interface; a implementação falsa é substituível na Fase 5.
+- Dados falsos coerentes com a Fase 1: sessão aberta de estudo com rascunho, revisões vencidas e futura, fila do Caderno de Erros com carências, marcações, uma redação em rascunho e uma corrigida, configs de IA (chat e redação), preferências com idioma padrão `pt` e lembrete `18:00`, 48 questões de acervo falso.
+- Verificação: `npm run build` (tsc + vite) e `npm run lint` (oxlint) sem erros; teste de fumaça em runtime confirmou sessões abertas, revisões vencidas, redações, configs, preferências e questões.
+- Regras: tipos sem divergir do modelo de dados, nenhuma UI escrita, nenhum commit.
+- Pendências: nenhuma.
 
 ## Fase 2.1 — O que foi feito
 - Criado projeto Capacitor com React + Vite + TypeScript em `app/` e plataforma Android adicionada.
@@ -73,7 +83,7 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - `tools/checar-aparelho.sh` — confere se o celular está conectado e autorizado, mostra dados do aparelho e salva um print de teste.
 - `documentacao.md` — índice, tabela de skills e regras de execução.
 - `docs/` — decisões por assunto: dados e acervo, sessões, Vingança de Erros, contas e sync, IA e redação, interface e Android, exportação, componentes-base, brief de telas, fases, pendências.
-- `docs/modelo-de-dados.md` — modelo lógico, **proposta aguardando aprovação**.
+- `docs/modelo-de-dados.md` — modelo lógico aprovado em 2026-12-07, origem dos tipos do repositório da Fase 2.2.
 - `.qoder/skills/` — 15 skills; `ui-ux-polish-mobile` instalada em 2026-12-08 com escopo App ENEM para a Fase 11.1; Caveman reduzido a `caveman`, `caveman-help`, `caveman-review`, `caveman-commit`; `mobile-app-design-standards` entrou no lugar de `web-design-guidelines` (auditoria de contraste, alvo de toque e acessibilidade).
 - `skills-lock.json` — registro do skills.sh (grilling).
 - `.gitignore` e `.gitattributes` — o segundo trava LF nos scripts, senão o bash quebra no Windows.
