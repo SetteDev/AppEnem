@@ -1,0 +1,61 @@
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+
+  --color-bg: #f6f6f2;
+  --color-surface: #fcfcfa;
+  --color-surface-alt: #e4eae6;
+  --color-text: #20332f;
+  --color-text-muted: #596c66;
+  --color-primary: #356f63;
+  --color-border-strong: #71877f;
+  --color-focus: #356f63;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-md: 1rem;
+
+  color: var(--color-text);
+  background: var(--color-bg);
+  color-scheme: light;
+  font-family: 'Karla', system-ui, sans-serif;
+  font-size: 1rem;
+  font-synthesis: none;
+  font-weight: 400;
+  line-height: 1.5rem;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body,
+#root {
+  min-height: 100dvh;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

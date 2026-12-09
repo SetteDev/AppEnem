@@ -14,8 +14,19 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Referências externas de UI registradas (2026-12-08):** regra 7 de `documentacao.md` manda o agente buscar referências no 21st.dev (via MCP, quando disponível) ou em outros sites quando um componente/padrão não estiver resolvido, apresentar 2 ou 3 opções e adaptar depois da escolha. O MCP é consulta, não fonte de verdade nem dependência do app; a referência nunca substitui Clareira nem `DESIGN.md`.
 - **Fase 1.3: concluída (2026-12-08).** `docs/componentes-base.md` define os sete componentes-base (botão, card, item de lista, campo, toggle, navegação principal, skeleton) com estados, dimensões, uso de tokens de `DESIGN.md` e alvo de toque mínimo de 48dp. Nenhum código foi escrito: a implementação acontece na casca, a partir da Fase 2.2.
 - **Fase 1.4: concluída (2026-12-08).** `docs/brief-telas.md` registra o brief de hierarquia e ação principal aprovado para as seis telas (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações), incluindo controles de cronômetro (ocultar/pausar com questão bloqueada), marcação sempre pela pessoa no Caderno de Erros, aviso de confirmação antes do envio da redação, seções de Configurações com IA (chat/banca) como subseções e idioma padrão em Preferências. Nenhuma direção visual nova nem código.
-- **Próxima etapa: Fase 2.1** — criar o projeto Capacitor e gerar um APK de teste (área segura, botão voltar, teclado). A etapa 2.1 ainda não foi iniciada.
-- **Nenhuma linha de código escrita ainda.** O projeto hoje é documentação, skills, `PRODUCT.md`, `DESIGN.md` e `docs/componentes-base.md`.
+- **Fase 2.1: concluída (2026-12-08).** Projeto React + Vite + TypeScript criado em `app/`, com Capacitor 9.1.1 e APK de debug instalado no moto g35 5G.
+- **Próxima etapa: Fase 2.2** — implementar o repositório com interface fixa e dados falsos, derivando os tipos do modelo de dados aprovado.
+- **Código existente:** casca de teste da Fase 2.1 em `app/`; ainda não há telas, navegação nem repositório da casca.
+
+## Fase 2.1 — O que foi feito
+- Criado projeto Capacitor com React + Vite + TypeScript em `app/` e plataforma Android adicionada.
+- `capacitor.config.ts`: `appId com.settedev.appenem`, `appName App ENEM`, `webDir dist`, `SystemBars { insetsHandling: 'css', initialViewportFitValueHint: 'cover', style: 'LIGHT' }`; `server.url` só quando `CAPACITOR_LIVE_RELOAD=true`; `dist/` no build comum, sem legado de barra de status nem `adjustMarginsForEdgeToEdge`.
+- `index.html` com `viewport-fit=cover`; CSS usa variáveis de área segura e tokens Clareira (`color-bg`, `color-surface`, `color-surface-alt`, `color-text`, `color-text-muted`, `color-primary`, `color-border-strong`, `space-*`, `radius-md`); fontes locais do Fontsource (Dongle, Karla).
+- Tela de diagnóstico com retângulo recuado dos insets; valores mostrados: 44 px superior, 24 px inferior, 0 px laterais.
+- Testes no aparelho: navegação por gestos, três botões, `adb shell input keyevent 4`, APK local sem servidor, tela preta inicial por aparelho desligado repetida após acordar.
+- Live reload validado: `adb reverse tcp:5173 tcp:5173`, `server.url http://127.0.0.1:5173` e HMR refletido no aparelho; servidor e tunelamento encerrados.
+- Regras: `viewport-fit=cover`, edge-to-edge Capacitor 9, visualização pelo APK e leitura da imagem, sem commit/push.
+- Pendências: vulnerabilidade alta no `tar` sem correção segura compatível com Capacitor 9.1.1; Dongle não publica peso 600 (usado o 700 por decisão do dono); navegador embutido do Qoder não substitui o aparelho.
 - **Decisões confirmadas no init (2026-12-07):** stack web = React + Vite + TypeScript dentro do Capacitor; "App ENEM" é nome de trabalho, pode mudar; sucesso da primeira versão utilizável = uso real no estudo até o ENEM 2027.
 - **Modelo de dados aprovado** (2026-12-07): `docs/modelo-de-dados.md` sem pontos abertos — variantes de idioma sem duplicação, Cola de Bolso por tópico, `revisoes` como cache e Prova Inteira por dia de prova.
 - **Aparelho de teste conectado** (2026-12-07): moto g35 5G, Android 15, 1080×2400, densidade 400 (≈432×960 dp), serial `ZF525CJN7L`. Print confirmado em `%TEMP%\checar-aparelho.png`.
