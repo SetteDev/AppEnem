@@ -51,6 +51,7 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   color: var(--color-text);
   background: var(--color-bg);
@@ -93,6 +94,11 @@
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  /* WebView do Android pinta um retângulo azul no toque; o feedback real é o :active */
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,

@@ -264,6 +264,8 @@ A forma regular domina. Raios pequenos preservam precisão; raios maiores marcam
 | `radius-organic` | 56/32/48/24 px | Assinatura de um único destaque por tela |
 | `radius-full` | 999 px | Forma totalmente arredondada quando semanticamente adequada |
 
+**The Continuous Curve Rule (decisão do dono, 2026-12-10).** A curvatura contínua padrão do sistema é `corner-shape: superellipse(1.3)`, sempre declarada junto do `border-radius` correspondente, que permanece como fallback automático em WebViews/navegadores sem suporte. Aplicar em containers estruturais e superfícies não circulares com `border-radius >= 16px` — cards principais, painéis de conteúdo, modais, folhas/bottom sheets e indicadores ativos grandes. Não aplicar em pílulas completas ou círculos (`radius-full`: barra flutuante, avatares, toggles) nem em componentes pequenos com raio < 16 px (campos compactos, chips, tags, badges e botões menores). Em containers aninhados com raio >= 16 px em ambos, manter a concentricidade (`raio_interno = raio_externo - padding`) e usar o mesmo expoente nos dois. Usar apenas CSS nativo: sem `clip-path`, overlay SVG ou bibliotecas JS. Quando a superfície tiver contorno próprio, usar `box-shadow: inset 0 0 0 Npx` no lugar de `border` — o arco superelíptico com `border` abre um corte subpixel na junção com a reta (observado e corrigido na casca).
+
 No Início, o bloco de revisões pode carregar `radius-organic`; a sessão em andamento permanece regular. Questões, alternativas, listas, filtros e campos não recebem esse token. A forma orgânica nunca pode fazer um controle deixar de parecer interativo.
 
 **The One Clearing Rule.** No máximo um destaque orgânico por tela. Se houver dúvida entre dois, nenhum recebe a assinatura até a hierarquia ser resolvida.

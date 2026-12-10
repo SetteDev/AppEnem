@@ -1,5 +1,6 @@
 import { findRoute, type RouteId } from '../nav/routes'
 import { Button } from './Button'
+import { GearIcon } from './icons'
 import './Screen.css'
 
 type Props = {
@@ -13,15 +14,16 @@ export function Screen({ routeId, onOpenSheet, onOpenSettings, onSetDirty }: Pro
   const route = findRoute(routeId)
 
   return (
-    <section className="screen screen__enter" aria-labelledby="screen-title">
-      <h1 className="screen__title" id="screen-title">
-        {route.title}
-      </h1>
-
+    <section className="screen" aria-label={route.title}>
       {routeId === 'inicio' ? (
-        <div className="screen__actions screen__actions--shortcuts">
-          <Button variant="secondary" onClick={onOpenSettings}>
-            Configurações
+        <div className="screen__header">
+          <Button
+            variant="secondary"
+            className="screen__settings"
+            aria-label="Configurações"
+            onClick={onOpenSettings}
+          >
+            <GearIcon filled={false} />
           </Button>
         </div>
       ) : null}

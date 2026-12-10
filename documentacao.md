@@ -20,6 +20,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Componentes-base | `docs/componentes-base.md` | Botão, card, item de lista, campo, toggle, navegação principal e skeleton: estados e alvo de toque mínimo de 48dp (Fase 1.3) |
 | Brief de telas | `docs/brief-telas.md` | Hierarquia e ação principal de Início, Estudo, Prova Inteira, Caderno de Erros, Redação e Configurações (Fase 1.4) |
 | Prompts da Fase 2 | `docs/prompts-fase-2.md` | Blocos de execução para o agente, por etapa da casca (2.1 a 2.5), com skills, leitura, verificação no aparelho e modelo sugerido |
+| Registro de telas | `docs/registro-telas.md` | Continuidade entre as subetapas 2.3b a 2.3g em chats separados: erros já corrigidos, referências de código das telas e caminho de cada arquivo (Fase 2.3) |
 | Estado atual | `docs/estado-atual.md` | Onde o trabalho parou, o que existe e a próxima etapa. Ler no início e atualizar ao fim de cada etapa |
 | Pendências | `docs/pendencias.md` | Itens em aberto que não bloqueiam |
 

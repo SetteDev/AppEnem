@@ -3,7 +3,7 @@
   min-height: 100dvh;
   flex-direction: column;
   padding:
-    calc(var(--sat) + var(--space-4))
+    calc(var(--sat) + var(--space-1))
     calc(var(--sar) + var(--space-5))
     0
     calc(var(--sal) + var(--space-5));

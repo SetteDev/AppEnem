@@ -9,7 +9,7 @@ Itens em aberto que não bloqueiam o avanço das fases.
 - Confirmar origem e licença da skill `ui-ux-polish-mobile` antes de redistribuir o conteúdo fora do repositório do projeto.
 - Confirmar o nome exato de `react-best-practices` no ambiente do dono do projeto.
 - Confirmar a licença das skills do cap-go antes de distribuir o APK.
-- Confirmar o evento `backButton` do `@capacitor/app` na versão do projeto.
+- ~~Confirmar o evento `backButton` do `@capacitor/app` na versão do projeto.~~ Confirmado em 2026-12-10 na 2.3a.1: o log temporário `[nav][backButton]` apareceu no logcat nos dois modos de navegação e depois foi removido a pedido do dono (item encerrado, mantido como histórico).
 - Confirmar as skills marcadas como "A verificar" na tabela de skills do `documentacao.md`.
 - `mobile-app-design-standards`: testar os três scripts (`check-contrast.py`, `validate-touch-targets.sh`, `accessibility-audit.sh`) no Windows antes da Fase 11 — relataram precisar de ajuste.
 - Replicar o Caveman no agente gratuito de outro aplicativo: no Qoder ele já está em `.qoder/skills/`; lá, usar `npx skills add JuliusBrussee/caveman -a <agente>` ou o instalador do repositório.

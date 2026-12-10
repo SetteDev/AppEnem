@@ -1,33 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
-import { Dialog } from '@capacitor/dialog'
-import type { RouteId } from './routes'
+import { BAR_ROUTES, type RouteId } from './routes'
 
 export type Navigation = {
   stack: RouteId[]
   current: RouteId
   overlays: string[]
   dirty: boolean
+  pendingExit: boolean
+  closeRequest: number
   navigate: (id: RouteId) => void
   openOverlay: (id: string) => void
   closeOverlay: (id: string) => void
   setUnsavedChanges: (value: boolean) => void
   back: () => boolean
+  requestExit: () => void
+  confirmExit: () => void
+  cancelExit: () => void
 }
+
+const BAR_IDS = new Set<RouteId>(BAR_ROUTES.map((route) => route.id))
 
 export function useNavigation(): Navigation {
   const [stack, setStack] = useState<RouteId[]>(['inicio'])
   const [overlays, setOverlays] = useState<string[]>([])
   const [dirty, setDirty] = useState(false)
+  const [pendingExit, setPendingExit] = useState(false)
+  const [closeRequest, setCloseRequest] = useState(0)
 
-  const stateRef = useRef({ stack, overlays, dirty })
+  // `dirty` fica fora do ref de propósito: a saída não depende mais dele.
+  const stateRef = useRef({ stack, overlays, pendingExit })
 
   useEffect(() => {
-    stateRef.current = { stack, overlays, dirty }
-  }, [stack, overlays, dirty])
+    stateRef.current = { stack, overlays, pendingExit }
+  }, [stack, overlays, pendingExit])
 
   const navigate = useCallback((id: RouteId) => {
+    // Abas são telas-raiz: trocar de aba substitui a tela atual.
+    if (BAR_IDS.has(id)) {
+      setStack((prev) => (prev.length === 1 && prev[0] === id ? prev : [id]))
+      return
+    }
     setStack((prev) => (prev[prev.length - 1] === id ? prev : [...prev, id]))
   }, [])
 
@@ -42,8 +56,8 @@ export function useNavigation(): Navigation {
   const back = useCallback(() => {
     const { overlays: currentOverlays, stack: currentStack } = stateRef.current
     if (currentOverlays.length > 0) {
-      const top = currentOverlays[currentOverlays.length - 1]
-      setOverlays((prev) => prev.filter((entry) => entry !== top))
+      // A sobreposição roda a própria animação de saída e se remove via onClose.
+      setCloseRequest((count) => count + 1)
       return true
     }
     if (currentStack.length > 1) {
@@ -58,17 +72,17 @@ export function useNavigation(): Navigation {
     await CapacitorApp.exitApp()
   }, [])
 
-  const confirmExit = useCallback(async () => {
-    if (!Capacitor.isNativePlatform()) {
-      return window.confirm('Há entrada não salva. Sair mesmo assim?')
-    }
-    const result = await Dialog.confirm({
-      title: 'Sair do app?',
-      message: 'Há entrada não salva. Se sair, ela será perdida.',
-      okButtonTitle: 'Sair',
-      cancelButtonTitle: 'Continuar',
-    })
-    return result.value
+  const requestExit = useCallback(() => {
+    setPendingExit(true)
+  }, [])
+
+  const confirmExit = useCallback(() => {
+    setPendingExit(false)
+    void exitApp()
+  }, [exitApp])
+
+  const cancelExit = useCallback(() => {
+    setPendingExit(false)
   }, [])
 
   useEffect(() => {
@@ -78,17 +92,15 @@ export function useNavigation(): Navigation {
     let cancelled = false
 
     void CapacitorApp.addListener('backButton', () => {
-      if (back()) return
-
-      const confirmAndExit = async () => {
-        if (stateRef.current.dirty) {
-          const leave = await confirmExit()
-          if (!leave) return
-        }
-        void exitApp()
+      const { pendingExit: exitPending } = stateRef.current
+      if (exitPending) {
+        // O diálogo é uma sobreposição: o voltar cancela e fecha, sem sair do app.
+        cancelExit()
+        return
       }
-
-      void confirmAndExit()
+      if (back()) return
+      // Decisão do dono (2026-12-10): diálogo sempre na tela-raiz, com ou sem entrada não salva.
+      requestExit()
     }).then((listener) => {
       if (cancelled) {
         void listener.remove()
@@ -101,17 +113,22 @@ export function useNavigation(): Navigation {
       cancelled = true
       void handle?.remove()
     }
-  }, [back, confirmExit, exitApp])
+  }, [back, cancelExit, requestExit])
 
   return {
     stack,
     current: stack[stack.length - 1],
     overlays,
     dirty,
+    pendingExit,
+    closeRequest,
     navigate,
     openOverlay,
     closeOverlay,
     setUnsavedChanges: setDirty,
     back,
+    requestExit,
+    confirmExit,
+    cancelExit,
   }
 }
