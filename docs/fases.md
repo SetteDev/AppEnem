@@ -37,7 +37,14 @@ Ler: `docs/interface-e-android.md`, `docs/pendencias.md`.
 Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
 - 2.1 Criar o projeto Capacitor e gerar um APK de teste. Conferir `viewport-fit=cover` e a área segura. Fazer isso já aqui, para validar no celular real. Skills: `capacitor-plugins`, `safe-area-handling`.
 - 2.2 Implementar o repositório com interface fixa e dados falsos, com os tipos derivados do modelo de dados.
-- 2.3 Implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`.
+- 2.3 Implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`. Em 2026-12-08 a etapa foi dividida em 2.3a a 2.3g para caber um bloco por vez no agente de código gratuito; os blocos autocontidos de cada uma estão em `docs/prompts-fase-2.md`.
+  - 2.3a Casca de navegação: barra de 5 itens (Início, Estudo, Prova, Erros, Redação), Configurações fora da barra pelo atalho do Início, botão voltar (modal/folha/painel → tela → sair), transições e área segura. Telas placeholder com o título. Concluída em 2026-12-09.
+  - 2.3b Tela Início.
+  - 2.3c Tela Estudo.
+  - 2.3d Tela Prova Inteira.
+  - 2.3e Tela Caderno de Erros.
+  - 2.3f Tela Redação.
+  - 2.3g Tela Configurações.
 - 2.4 Implementar feedback tátil: Haptics, atualização otimista, skeletons e indicador de sincronização. Skills: `capacitor-plugins`, `emil-design-eng`, `react-best-practices`.
 - 2.5 Revisar a sensação no aparelho e ajustar: área segura, teclado em campos longos e botão voltar. Skill: `impeccable`.
 - 2.1 a 2.4: modelo bom. Se travar, subir para o melhor modelo possível.

@@ -1,0 +1,128 @@
+type IconProps = {
+  filled: boolean
+  className?: string
+}
+
+const STROKE = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.7,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+}
+
+export function HomeIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M12 2.4 2.6 11.8l1.5 1.5.9-.9V21h5.3v-6.2h3.4V21h5.3v-8.6l.9.9 1.5-1.5L12 2.4Zm0 3.6 5.6 5.6V18.8h-2.1v-6.2H8.5v6.2H6.4v-7.2L12 6Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <path d="M3.6 11.4 12 3.6l8.4 7.8" />
+          <path d="M5.8 10.2V20.4h4.4v-6.2h3.6v6.2h4.4V10.2" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function BookIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M3.6 4.6c3.3-.9 6-.4 8.4 1.5v13.3c-2.4-1.9-5.1-2.4-8.4-1.5V4.6Zm16.8 0c-3.3-.9-6-.4-8.4 1.5v13.3c2.4-1.9 5.1-2.4 8.4-1.5V4.6ZM5.4 6.4v9.7c2.2-.4 4.1 0 5.9 1.2 1.8-1.2 3.7-1.6 5.9-1.2V6.4c-2.2-.4-4.1 0-5.9 1.2-1.8-1.2-3.7-1.6-5.9-1.2Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <path d="M4.4 4.9c3.1-.8 5.6-.3 7.6 1.4v12.4c-2-1.7-4.5-2.2-7.6-1.4V4.9Z" />
+          <path d="M19.6 4.9c-3.1-.8-5.6-.3-7.6 1.4v12.4c2-1.7 4.5-2.2 7.6-1.4V4.9Z" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function ClipboardIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M9.2 2.6h5.6a1.8 1.8 0 0 1 1.8 1.8v.8h2.9a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1-1.8 1.8H4.5a1.8 1.8 0 0 1-1.8-1.8V7a1.8 1.8 0 0 1 1.8-1.8h2.9v-.8a1.8 1.8 0 0 1 1.8-1.8Zm.8 3.4h4V5.2h-4V6Zm-.7 3.1-1.4 1.4 3.4 3.4 4.8-4.8-1.4-1.4-3.4 3.4-2-2Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <path d="M9.4 5.2h5.2V3.8H9.4v1.4Z" />
+          <path d="M9.4 5.2H5.6a1.6 1.6 0 0 0-1.6 1.6v12.2a1.6 1.6 0 0 0 1.6 1.6h12.8a1.6 1.6 0 0 0 1.6-1.6V6.8a1.6 1.6 0 0 0-1.6-1.6h-3.8" />
+          <path d="m8.4 11.7 2.2 2.2 4.8-4.8" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function AlertIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M12 2.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4Zm-1.3 4.4h2.6v6.6h-2.6V7.2Zm0 8.1h2.6v2.5h-2.6v-2.5Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <circle cx="12" cy="12" r="8.6" />
+          <path d="M12 7.4v5.4" />
+          <path d="M12 16.2h.01" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function PencilIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M16.9 3.1a2.3 2.3 0 0 1 3.3 3.2l-.9.9-3.2-3.2.8-1ZM14.7 5.3l3.3 3.2-8.6 8.6-4 .9.9-4 8.4-8.7Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <path d="m15.2 5.2 3.3 3.3-9 9-4 .9.9-4 8.8-9.2Z" />
+          <path d="m17.4 3 1.6-1.6a2.3 2.3 0 0 1 3.2 3.2L20.6 6.2" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function GearIcon({ filled, className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="m13.6 2.5.4 2a7.4 7.4 0 0 1 1.8.8l1.7-1.1 2.8 2.8-1.1 1.7c.3.6.6 1.2.8 1.8l2 .4v4l-2 .4a7.4 7.4 0 0 1-.8 1.8l1.1 1.7-2.8 2.8-1.7-1.1a7.4 7.4 0 0 1-1.8.8l-.4 2h-4l-.4-2a7.4 7.4 0 0 1-1.8-.8l-1.7 1.1-2.8-2.8 1.1-1.7a7.4 7.4 0 0 1-.8-1.8l-2-.4v-4l2-.4a7.4 7.4 0 0 1 .8-1.8L4.7 6.9l2.8-2.8 1.7 1.1a7.4 7.4 0 0 1 1.8-.8l.4-2h4ZM12 9.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5" />
+        </g>
+      )}
+    </svg>
+  )
+}

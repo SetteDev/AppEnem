@@ -1,6 +1,6 @@
 # Estado atual
 
-Última atualização: 2026-12-09 — Fase 2.2 concluída: repositório com interface fixa e dados falsos criado em `app/src/data/`, com tipos derivados de `docs/modelo-de-dados.md`; build e lint passam e os tipos estão exportados para a Fase 2.3. Nenhuma UI escrita.
+Última atualização: 2026-12-09 — Fase 2.3a concluída: casca de navegação instalada e verificada no aparelho nos dois modos de navegação do sistema (gestos e três botões). Barra inferior de 5 itens, Configurações fora da barra pelo atalho do Início, pilha de telas, folha modal, botão voltar Android na ordem modal → tela → sair, confirmação de saída só com entrada não salva, transições por transform/opacity com `prefers-reduced-motion` e área segura. Sem pendências de verificação.
 
 Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto com `AGENTS.md`, e atualizar ao fim de cada etapa.
 
@@ -16,11 +16,25 @@ Este arquivo diz onde o trabalho parou. Ler no início de cada sessão, junto co
 - **Fase 1.4: concluída (2026-12-08).** `docs/brief-telas.md` registra o brief de hierarquia e ação principal aprovado para as seis telas (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações), incluindo controles de cronômetro (ocultar/pausar com questão bloqueada), marcação sempre pela pessoa no Caderno de Erros, aviso de confirmação antes do envio da redação, seções de Configurações com IA (chat/banca) como subseções e idioma padrão em Preferências. Nenhuma direção visual nova nem código.
 - **Fase 2.1: concluída (2026-12-08).** Projeto React + Vite + TypeScript criado em `app/`, com Capacitor 9.1.1 e APK de debug instalado no moto g35 5G.
 - **Fase 2.2: concluída (2026-12-09).** Repositório com interface fixa e dados falsos implementado em `app/src/data/`: `types.ts` (tipos derivados do modelo de dados), `repository.ts` (interface estável), `mock-repository.ts` (dados coerentes da Fase 1) e `index.ts` (tipos exportados para a 2.3). Build, typecheck e oxlint passam. Nenhuma UI escrita e nenhum modelo de dados alterado.
-- **Próxima etapa: Fase 2.3** — implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`.
-- **Código existente:** casca de teste da Fase 2.1 em `app/` e camada de repositório falsa da 2.2 em `app/src/data/`; ainda não há telas nem navegação.
+- **Próxima etapa: Fase 2.3b** — tela Início com dados falsos do repositório. Skill: `emil-design-eng`.
+- **Código existente:** casca da 2.1, camada de repositório falsa da 2.2 e casca de navegação da 2.3a em `app/`. As telas da Fase 1.4 ainda são placeholders.
+- **Fase 2.3a: concluída (2026-12-09).** Casca de navegação em `app/src/`: `nav/routes.ts`, `nav/useNavigation.ts`, `components/BottomNav.tsx`, `components/Screen.tsx`, `components/Sheet.tsx`, `components/Button.tsx`, `components/icons.tsx` e `App.tsx`. Barra inferior com 5 itens (Início, Estudo, Prova, Erros, Redação) com rótulos sempre visíveis, ícone cheio no selecionado, indicador ativo e alvos ≥48dp com espaçamento ≥8dp; Configurações fora da barra, pelo atalho do Início. Botão voltar: modal/folha → tela → sair, com confirmação nativa só quando há entrada não salva. Transições por `transform`/`opacity` com `prefers-reduced-motion`. Área segura recuada pelo topo e pela barra inferior. Build, typecheck e oxlint passam.
+
+## Fase 2.3a — O que foi feito
+- Plugins oficiais instalados na major 9: `@capacitor/app@9.0.2` (evento `backButton` no Android) e `@capacitor/dialog@9.0.2` (confirmação de saída com texto em português). Nenhuma mudança de configuração no `capacitor.config.ts`.
+- `app/src/nav/routes.ts`: 5 rotas da barra (Início, Estudo, Prova, Erros, Redação) com rótulo curto e títulos completos (Prova Inteira, Caderno de Erros) e Configurações fora da barra.
+- `app/src/nav/useNavigation.ts`: pilha de navegação, pilha de sobreposições (modal/folha/painel) e estado de entrada não salva; o `backButton` fecha a sobreposição, depois volta uma tela e só então sai do app. Sem entrada não salva, a saída é direta; com entrada não salva, `@capacitor/dialog` pergunta "Sair do app?".
+- `app/src/components/BottomNav.tsx` + CSS: rótulos sempre visíveis, ícone cheio/contornado, indicador ativo, alvos ≥48dp, `aria-current` e toque com resposta <100ms.
+- `app/src/components/Screen.tsx` + CSS: placeholders com o título da tela e a animação de entrada por `transform`/`opacity`; os controles de teste da casca (abrir folha, marcar/limpar entrada não salva) servem para verificar a ordem do botão voltar.
+- `app/src/components/Sheet.tsx` + `Button.tsx`: folha modal com `role="dialog"` e botão principal/secundário no tokens Clareira.
+- `app/src/index.css`: tokens completos de `DESIGN.md` (claro e escuro), raios, sombras, easings e a regra global de `prefers-reduced-motion`.
+- Verificação no moto g35 5G, APK de debug, nos dois modos de navegação do sistema: barra de 5 itens com os rótulos e o estado selecionado; navegação Estudo → Início pelo voltar; folha abre pelo botão e é fechada pelo voltar sem sair; diálogo de confirmação só com entrada não salva, com "Continuar" mantendo o app e "Sair" fechando a activity; `adb logcat` sem erro de WebView ou de JS.
+  - Navegação por gestos: insets 44dp topo / 24dp inferior; itens da barra em 844–904dp, acima do gesto.
+  - Navegação por três botões: insets 43dp topo / 48dp inferior; itens da barra em 844–904dp, acima dos botões; ordem modal → tela → sair e a confirmação repetidas nesse modo. O aparelho voltou para navegação por gestos e timeout de tela normal ao fim do teste.
+- Regras: nenhuma mudança de modelo de dados, de escopo ou do `capacitor.config.ts`; nenhum commit.
+- Pendências: nenhuma de verificação. Os controles de teste da casca serão substituídos junto com os placeholders nas etapas 2.3b a 2.3g.
 
 ## Fase 2.2 — O que foi feito
-- Criados `app/src/data/types.ts`, `app/src/data/repository.ts`, `app/src/data/mock-repository.ts` e `app/src/data/index.ts`.
 - Tipos derivam de `docs/modelo-de-dados.md`: perfis, sessões, rascunhos, tentativas, marcações de questão, revisões, redações, correções, correções por IA, configs de IA, preferências, fila de sync e o acervo compartilhado (versões, questões, tópicos, cola de bolso, propostas de redação).
 - Interface do repositório com métodos de sessão, rascunho, tentativa (só inserção), marcações, revisões, redação/correção, configs de IA, preferências, acervo, perfil e fila de sync. A UI consome a interface; a implementação falsa é substituível na Fase 5.
 - Dados falsos coerentes com a Fase 1: sessão aberta de estudo com rascunho, revisões vencidas e futura, fila do Caderno de Erros com carências, marcações, uma redação em rascunho e uma corrigida, configs de IA (chat e redação), preferências com idioma padrão `pt` e lembrete `18:00`, 48 questões de acervo falso.

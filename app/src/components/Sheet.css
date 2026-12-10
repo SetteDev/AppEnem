@@ -1,0 +1,72 @@
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(32 51 47 / 32%);
+  animation: sheet-fade 160ms var(--ease-out) both;
+}
+
+.sheet {
+  width: 100%;
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding:
+    var(--space-3)
+    var(--space-5)
+    calc(var(--sab) + var(--space-5));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  animation: sheet-rise 220ms var(--ease-out) both;
+}
+
+.sheet__handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+
+.sheet__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+}
+
+.sheet__body {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-backdrop,
+  .sheet {
+    animation: sheet-fade 140ms linear both;
+  }
+}

@@ -1,0 +1,79 @@
+.screen {
+  flex: 1 1 auto;
+  padding: var(--space-6) 0 var(--space-8);
+}
+
+.screen__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.375rem;
+  font-weight: 600;
+  line-height: 2.5rem;
+}
+
+.screen__placeholder {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.screen__test {
+  margin-top: var(--space-8);
+}
+
+.screen__test-label {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  letter-spacing: 0.01em;
+}
+
+.screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.screen__actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.screen__actions .button {
+  flex: 1 1 160px;
+}
+
+.screen__actions--stack .button {
+  flex: 0 0 auto;
+}
+
+.screen__actions--shortcuts .button {
+  flex: 0 1 auto;
+}
+
+.screen__enter {
+  animation: screen-enter 200ms var(--ease-out) both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen__enter {
+    animation: none;
+  }
+}

@@ -1,91 +1,18 @@
 .app-shell {
   display: flex;
   min-height: 100dvh;
+  flex-direction: column;
   padding:
     calc(var(--sat) + var(--space-4))
     calc(var(--sar) + var(--space-5))
-    calc(var(--sab) + var(--space-4))
+    0
     calc(var(--sal) + var(--space-5));
   background: var(--color-bg);
 }
 
-.safe-frame {
+.app-content {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
-  padding: var(--space-6) var(--space-5);
-  border: 2px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--color-primary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1.125rem;
-  letter-spacing: 0.01em;
-}
-
-h1,
-h2 {
-  margin: 0;
-  font-family: 'Dongle', sans-serif;
-  font-weight: 600;
-}
-
-h1 {
-  font-size: 2.375rem;
-  line-height: 2.5rem;
-}
-
-h2 {
-  font-size: 1.75rem;
-  line-height: 1.875rem;
-}
-
-.intro {
-  max-width: 68ch;
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-muted);
-}
-
-.inset-card {
-  margin-top: var(--space-8);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-}
-
-dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-  margin: var(--space-5) 0 0;
-}
-
-dt {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  letter-spacing: 0.01em;
-}
-
-dd {
-  margin: var(--space-1) 0 0;
-  font-family: 'Dongle', sans-serif;
-  font-size: 1.75rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 1.875rem;
-}
-
-.test-note {
-  margin: auto 0 0;
-  padding-top: var(--space-6);
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  letter-spacing: 0.01em;
+  min-height: 0;
 }
