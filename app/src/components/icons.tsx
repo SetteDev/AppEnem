@@ -109,6 +109,102 @@ export function PencilIcon({ filled, className }: IconProps) {
   )
 }
 
+function LinguagensIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M6.2 3.4h7.2l4.4 4.4v12.8H6.2V3.4Z" />
+        <path d="M13.4 3.4v4.4H18" />
+        <path d="M9 12.2h6" />
+        <path d="M9 15.6h6" />
+        <path d="M9 8.8h2.6" />
+      </g>
+    </svg>
+  )
+}
+
+function HumanasIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="12" cy="12" r="8.4" />
+        <path d="M3.8 12h16.4" />
+        <path d="M12 3.6c2.5 2.4 3.8 5.2 3.8 8.4s-1.3 6-3.8 8.4c-2.5-2.4-3.8-5.2-3.8-8.4S9.5 6 12 3.6Z" />
+      </g>
+    </svg>
+  )
+}
+
+function MatematicaIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M3.6 15.2 15.2 3.6a1.5 1.5 0 0 1 2.1 0l3.1 3.1a1.5 1.5 0 0 1 0 2.1L8.8 20.4a1.5 1.5 0 0 1-2.1 0l-3.1-3.1a1.5 1.5 0 0 1 0-2.1Z" />
+        <path d="m7.4 11.6 1.8 1.8" />
+        <path d="m10.1 8.9 1.8 1.8" />
+        <path d="m12.8 6.2 1.8 1.8" />
+      </g>
+    </svg>
+  )
+}
+
+function NaturezaIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M20.2 3.9c-8.6.1-14.2 4.3-14.2 10.3a4.6 4.6 0 0 0 4.6 4.6c6 0 9.6-5.6 9.6-14.9Z" />
+        <path d="M5.6 19.4 19.2 5.1" />
+        <path d="M13.2 10.9h4.4" />
+      </g>
+    </svg>
+  )
+}
+
+type SubjectArea = 'linguagens' | 'humanas' | 'matematica' | 'natureza'
+
+function getSubjectArea(disciplina: string): SubjectArea | null {
+  const nome = disciplina.toLowerCase()
+  if (nome.includes('lingua')) return 'linguagens'
+  if (nome.includes('matem')) return 'matematica'
+  if (nome.includes('natureza')) return 'natureza'
+  if (nome.includes('human')) return 'humanas'
+  return null
+}
+
+export function SubjectIcon({
+  disciplina,
+  className,
+}: {
+  disciplina: string
+  className?: string
+}) {
+  const area = getSubjectArea(disciplina)
+  if (area === 'linguagens') return <LinguagensIcon className={className} />
+  if (area === 'matematica') return <MatematicaIcon className={className} />
+  if (area === 'natureza') return <NaturezaIcon className={className} />
+  if (area === 'humanas') return <HumanasIcon className={className} />
+  return null
+}
+
+export function CheckCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="12" cy="12" r="8.6" />
+        <path d="m8.2 12.2 2.5 2.5 5.2-5.4" />
+      </g>
+    </svg>
+  )
+}
+
+export function ChevronIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <path {...STROKE} d="m9 5 7 7-7 7" />
+    </svg>
+  )
+}
+
 export function GearIcon({ filled, className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">

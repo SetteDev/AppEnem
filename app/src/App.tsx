@@ -18,8 +18,8 @@ function App() {
           key={nav.current}
           routeId={nav.current}
           onOpenSheet={() => nav.openOverlay(TEST_SHEET)}
-          onOpenSettings={() => nav.navigate('configuracoes')}
           onSetDirty={nav.setUnsavedChanges}
+          onNavigate={nav.navigate}
         />
       </main>
 

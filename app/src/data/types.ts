@@ -25,6 +25,7 @@ export type MarcacaoErro = 'Atenção/Conta' | 'Conteúdo' | 'Distrator/Interpre
 
 export interface Perfil {
   id: UsuarioId
+  nome_exibicao: string
   criado_em: string
   atualizado_em: string
 }

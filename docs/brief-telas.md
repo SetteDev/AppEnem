@@ -7,10 +7,11 @@ Formato: para cada tela — quem chega e em que situação, tarefa principal, hi
 ## 1. Início
 
 - **Quem chega:** dono ou pessoa cadastrada, no celular Android, frequentemente off-line. Modo de visita: retomar onde parou ou iniciar algo novo.
-- **Tarefa principal:** decidir o que fazer agora — continuar a sessão aberta, iniciar estudo, acessar revisões vencidas ou alternar Semana Tranquila ↔ Modo Sobrevivência.
-- **Hierarquia:** bloco de revisões (destaque orgânico, único por tela); sessão em andamento em superfície simples e regular; atalhos de ação (Iniciar estudo, Prova Inteira, Caderno de Erros, Redação, Configurações).
-- **Ação principal:** retomar ou iniciar uma sessão. O toggle Semana Tranquila ↔ Modo Sobrevivência fica aqui (`docs/vinganca-de-erros.md`).
-- **Estados:** sem sessão aberta; sessão aberta (rascunho retomável); revisões vencidas; Modo Sobrevivência ativo.
+- **Tarefa principal:** decidir o que fazer agora — continuar uma sessão aberta, iniciar estudo ou acessar revisões vencidas.
+- **Topo (decisão do dono, 2026-12-10):** controle segmentado **Normal ↔ Sobrevivência** à esquerda, dividindo a linha com a engrenagem de Configurações à direita, com altura aparente equivalente à do segmento — a pílula visível do switch tem 44 dp dentro de um alvo de toque de 48 dp e o glifo da engrenagem tem 36 px (quarta rodada: o dono pediu o switch um pouco menor e a engrenagem um pouco maior). No modo Sobrevivência, a pílula ativa ganha fogo na base (componente `Flame`) e o topo da tela recebe o véu damasco. Abaixo, saudação **grande em destaque** pelo relógio do aparelho (“Bom dia/Boa tarde/Boa noite, {nome}”), em Dongle (5rem), crescendo só para baixo; o selo “Modo Sobrevivência” acima da saudação foi **removido** a pedido do dono, mantendo só a linha “5 questões por dia. Foco no essencial.”. Os atalhos de texto do rodapé foram removidos; as telas ficam na navegação principal.
+- **Hierarquia:** bloco de revisões (destaque orgânico, único por tela), com o número, até duas linhas de revisão vencida — cada uma com o **ícone da área** ao lado da disciplina e os dias de atraso — e “+N revisões na fila”; **seção “Sessões em andamento”** em superfícies regulares, um card por sessão aberta (no máximo uma de estudo e uma de Prova Inteira); sem sessão, card vazio com “Iniciar estudo”.
+- **Ação principal:** retomar ou iniciar uma sessão. O controle Normal ↔ Sobrevivência fica aqui (`docs/vinganca-de-erros.md`); o Modo Sobrevivência é um estado persistente, com identidade visual própria no topo do Início (véu damasco + fogo no segmento ativo).
+- **Estados:** sem sessão aberta; uma ou duas sessões abertas (rascunho retomável); revisões vencidas; Modo Sobrevivência ativo.
 - **Limite:** não é dashboard nem tela de estatísticas gerais.
 
 ## 2. Estudo

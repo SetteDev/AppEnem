@@ -13,7 +13,8 @@
   --color-on-primary: #ffffff;
   --color-accent: #c6e0e8;
   --color-on-accent: #203038;
-  --color-secondary: #e9a87c;
+  /* Laranja do Sobrevivência reforçado em 2026-12-10. Anterior: #e9a87c. */
+  --color-secondary: #e08a52;
   --color-on-secondary: #2b211b;
   --color-success: #2f7351;
   --color-warning: #8b5a12;

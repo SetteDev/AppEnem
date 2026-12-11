@@ -104,7 +104,10 @@ Entrada de texto com rótulo visível sempre presente.
 
 ## 5. Toggle
 
-Interruptor binário (ex.: Semana Tranquila ↔ Modo Sobrevivência).
+Interruptor binário (ex.: Semana Tranquila ↔ Modo Sobrevivência nas Configurações).
+
+No **Início**, o mesmo estado usa um **controle segmentado** (decisão do dono, 2026-12-10): trilha `surface-alt` com `radius-full`, **48 dp de altura** — a mesma altura da engrenagem de Configurações ao lado —, dois botões de 48 dp dividindo a largura e a pílula ativa ocupando a altura inteira. Rótulos **Normal** e **Sobrevivência**. O segmento ativo de Normal usa `surface` com `color-primary` e `shadow-low`; o de Sobrevivência usa `secondary` com `on-secondary` e fogo na base (seção 8), sem sombra no texto. Cada botão expõe `aria-pressed`, e a troca anima apenas cor/fundo (160 ms), respeitando `prefers-reduced-motion`. O controle fica no topo, dividindo a linha com a engrenagem de Configurações (48 × 48 dp). O `Toggle` de interruptor continua sendo o componente das Configurações, onde o mesmo estado aparece como opção explícita.
+Com o modo Sobrevivência ativo, o topo da tela recebe um **véu damasco** fixo (decisão do dono, 2026-12-10) que nasce no topo da janela e desce até `--sat` + 340 px, dissolvendo no fundo. Ele é fixo justamente para tingir a **área da barra de status**, que antes ficava com o creme do tema; o véu fica atrás do conteúdo (z-index -1 dentro do contexto isolado da tela) e não tinge as demais telas.
 
 | Estado | Alavanca | Trilha |
 |--------|----------|--------|
@@ -161,11 +164,36 @@ Placeholder de carregamento no lugar de spinners que bloqueiam a tela.
 
 ---
 
+## 8. Fogo do Modo Sobrevivência e ícones de área
+
+Adicionados em 2026-12-10 para a tela Início (terceira rodada da 2.3b, com ajustes na quarta). São dois componentes novos, fora dos sete originais.
+
+### Fogo do modo (componente `Flame`)
+
+- **Onde:** dentro da pílula ativa do controle segmentado, atrás do rótulo. Não aparece em nenhuma outra tela nem fora do modo Sobrevivência.
+- **Motor:** um único canvas WebGL desenhado em resolução reduzida (`min(dpr, 2) × 0,85`), o que deixa a chama suave — nada de pixelado. Ruído fbm de 4 oitavas, chama de contorno nítido com línguas irregulares e **26 faíscas com rastro**; sem o loop pesado do componente de referência (`streak-fire-card`).
+- **Cores:** laranja nas pontas, clareando até o **branco-amarelo** na base, com um clarão quente acima das línguas. Desenhado em alfa normal, sem `mix-blend`, porque o fundo (a pílula) já é laranja. As faíscas **permanecem claras** durante toda a vida: brasa avermelhada desaparece sobre o laranja.
+- **Burst:** ~0,5 s de chama mais alta (e faíscas mais numerosas, compridas e rápidas) ao ligar o modo, além do fogo contínuo.
+- **Custo:** teto de 30 fps; o canvas só monta com o modo ativo, pausa quando a aba fica oculta ou o elemento sai da tela e o loop para ao voltar para Normal.
+- **Fallback:** sem WebGL (ou falha ao compilar o shader), o componente cai para um gradiente radial alaranjado que respira (parado com movimento reduzido). `prefers-reduced-motion: reduce` desenha um único frame estático.
+- **Acessibilidade:** `aria-hidden="true"` e `pointer-events: none`; o estado do modo continua comunicado por `aria-pressed` e pelo rótulo.
+- **Rótulo:** o texto fica acima do fogo, em `on-secondary`, sem sombra (o dono pediu para tirar; o contraste vem do amarelo claro das chamas contra o marrom escuro do texto).
+
+### Ícones de área (componente `SubjectIcon`)
+
+- **Quatro ícones gerais**, um por área do ENEM: Linguagens (página com linhas), Ciências Humanas (globo), Matemática (régua) e Ciências da Natureza (folha). Traço 1.7, grid 24, `currentColor`, alinhados ao traço dos ícones de navegação.
+- **Uso:** apenas onde a área for informação útil. Hoje, só na lista de revisões do Início (24 px, `text-muted`, ao lado do nome da disciplina). **Não espalhar de forma decorativa** — decisão do dono, 2026-12-10: usar só onde fizer sentido, sem repetir em toda tela que citar uma disciplina.
+- **Mapeamento:** por trecho do nome da disciplina (`lingua`, `matem`, `natureza`, `human`), com `null` quando não reconhecer — nesse caso o texto aparece sem ícone. Atenção: tem de ser `lingua`, não `linguagem` — o plural “Linguagens” tem N antes do S e não casa com `linguagem` (defeito corrigido na quarta rodada da 2.3b).
+
+---
+
 ## Regras de contraste a medir antes da implementação
 
 Pares já verificados em `DESIGN.md`: texto principal sobre surface (12,97:1 claro / 14,16:1 escuro), texto auxiliar sobre surface (5,43:1 / 8,43:1), conteúdo sobre primary/accent/secondary, success/warning/danger sobre surface, border-strong sobre surface (3,73:1 claro / 4,66:1 escuro, ≥ 3:1 para não texto) e focus sobre surface (5,67:1 / 10,01:1, ≥ 3:1 para não texto).
 
 Qualquer novo par de preenchimento/texto introduzido pelos componentes deve ser medido antes de entrar na casca.
+
+Medições de 2026-12-10 (segunda rodada da 2.3b): `on-secondary` (#2b211b) sobre o novo `secondary` (#e08a52) dá **5,91:1**, acima do mínimo de 4,5:1 para o rótulo do segmento Sobrevivência. O `secondary` **claro** mudou de #e9a87c para #e08a52, a pedido do dono (“um pouco mais forte”); se ficar forte demais no aparelho, basta voltar ao valor anotado em `app/src/index.css`. O bloco escuro não é usado pelo app (não há seletor de tema) e ficou com os valores originais. O véu damasco do Modo Sobrevivência é a mesma cor em gradiente, com opacidade alta na quarta rodada (0.42); o rótulo continua sobre a pílula cheia, então o par medido acima é o que vale.
 
 ## Próximo passo
 

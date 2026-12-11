@@ -57,6 +57,7 @@ Decidido em 2026-12-07: como o dono e o agente veem o resultado como um app, e n
 - Contêiner da WebView e insets: `adb shell uiautomator dump` (posição por elemento vem do DOM, não dali).
 - Testar o botão voltar: `adb shell input keyevent 4`.
 - Erros: `adb logcat` (WebView e Android).
+- **Vários cenários de dados (pedido do dono, 2026-12-10):** telas com listas não se verificam com um só caso. Repetir o build com o mock variado — **listas cheias** (mais itens do que a tela mostra, para exercitar o “+N”), **listas vazias** (estado vazio) e o **caso padrão** —, tirar print de cada um e devolver o mock ao original antes do APK final (conferir com `git diff`). Foi assim que apareceu o defeito do ícone de Linguagens, que passava batido com uma revisão só.
 - Depurar a WebView de longe: `chrome://inspect` no Chrome do PC.
 - O navegador embutido do Qoder **não** serve para isso: não tem botão voltar, teclado do Capacitor, haptics nem insets.
 

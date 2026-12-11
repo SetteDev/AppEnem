@@ -45,21 +45,3 @@
 .screen__actions--stack .button {
   flex: 0 0 auto;
 }
-
-.screen__header {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.screen__settings {
-  width: 48px;
-  min-width: 48px;
-  padding: 0;
-  border-radius: var(--radius-full);
-  color: var(--color-text-muted);
-}
-
-.screen__settings svg {
-  width: 24px;
-  height: 24px;
-}

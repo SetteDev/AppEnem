@@ -17,6 +17,7 @@ Origem: regras decididas na Fase 0 (`dados-e-acervo.md`, `sessoes.md`, `vinganca
 | Campo | Tipo | Regra |
 | --- | --- | --- |
 | id | uuid | PK, igual ao `auth.users.id` |
+| nome_exibicao | texto | nome mostrado na saudação do Início e em listas; decisão do dono em 2026-12-10 |
 | criado_em | data/hora | |
 | atualizado_em | data/hora | |
 

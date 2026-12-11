@@ -2,7 +2,7 @@
 // Os tipos derivam de docs/modelo-de-dados.md.
 // A implementação real (Fase 5) preenche a mesma interface sem alterar a UI.
 
-export { repositorio, MockRepositorio } from './mock-repository'
+export { repositorio, MockRepositorio, USUARIO_DESENVOLVIMENTO } from './mock-repository'
 export type { Repositorio } from './repository'
 export type {
   NovaSessao,

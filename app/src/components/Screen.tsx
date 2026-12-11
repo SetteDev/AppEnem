@@ -1,33 +1,24 @@
 import { findRoute, type RouteId } from '../nav/routes'
 import { Button } from './Button'
-import { GearIcon } from './icons'
+import { Inicio } from './Inicio'
 import './Screen.css'
 
 type Props = {
   routeId: RouteId
   onOpenSheet: () => void
-  onOpenSettings: () => void
   onSetDirty: (value: boolean) => void
+  onNavigate: (id: RouteId) => void
 }
 
-export function Screen({ routeId, onOpenSheet, onOpenSettings, onSetDirty }: Props) {
+export function Screen({ routeId, onOpenSheet, onSetDirty, onNavigate }: Props) {
   const route = findRoute(routeId)
+
+  if (routeId === 'inicio') {
+    return <Inicio onNavigate={onNavigate} />
+  }
 
   return (
     <section className="screen" aria-label={route.title}>
-      {routeId === 'inicio' ? (
-        <div className="screen__header">
-          <Button
-            variant="secondary"
-            className="screen__settings"
-            aria-label="Configurações"
-            onClick={onOpenSettings}
-          >
-            <GearIcon filled={false} />
-          </Button>
-        </div>
-      ) : null}
-
       <p className="screen__placeholder">
         Conteúdo em construção — casca da Fase 2.3a.
       </p>

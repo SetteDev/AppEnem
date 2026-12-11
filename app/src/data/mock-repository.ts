@@ -34,7 +34,9 @@ import type {
   UsuarioId,
 } from './types'
 
-const USUARIO_ID = 'dev-usuario-0000-0000-000000000001'
+export const USUARIO_DESENVOLVIMENTO = 'dev-usuario-0000-0000-000000000001'
+
+const USUARIO_ID = USUARIO_DESENVOLVIMENTO
 const VERSAO_ACERVO = 'enem-2023-v1'
 const DIAS = 24 * 60 * 60 * 1000
 
@@ -291,6 +293,7 @@ const preferencias: Preferencia = {
 const perfis: Perfil[] = [
   {
     id: USUARIO_ID,
+    nome_exibicao: 'Lucas',
     criado_em: new Date(Date.now() - 20 * DIAS).toISOString(),
     atualizado_em: new Date(Date.now() - 20 * DIAS).toISOString(),
   },
