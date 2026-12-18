@@ -45,7 +45,9 @@ Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/interface-e-an
   - 2.3e Tela Caderno de Erros.
   - 2.3f Tela Redação.
   - 2.3g Tela Configurações.
-- 2.4 Implementar feedback tátil: Haptics, atualização otimista, skeletons e indicador de sincronização. Skills: `capacitor-plugins`, `emil-design-eng`, `react-best-practices`.
+- 2.4 Implementar feedback tátil e microanimações. Em 2026-12-18 a etapa foi subdividida em **2.4a e 2.4b** (decisão do dono) para ter uma etapa dedicada a microanimações e feedback visual em todas as telas, que hoje têm quase nenhuma animação.
+  - 2.4a **Microanimações e feedback visual em todas as telas** (2.3a a 2.3g): feedback de toque (`:active` por `transform`/`opacity`, <100 ms), transições de estado (cor/contorno 120–160 ms), entrada/saída de folhas, diálogos, sheets e toast, expansão/recolhimento (edições, tópicos, listas), seleção de chips/alternativas/toggles, barras de progresso e pulso de skeletons. Só `transform`/`opacity` (e cor/contorno já existentes), sem novos tokens fora de `DESIGN.md`, sem reintroduzir a transição de entrada de tela nem fade da `BottomNav` removidos pelo dono (`docs/registro-telas.md`), respeitando `prefers-reduced-motion`. Skills: `emil-design-eng`, `android-design-guidelines`, `react-best-practices`.
+  - 2.4b **Feedback tátil e estados de rede**: Haptics em confirmações relevantes (incluindo a troca Semana Tranquila ↔ Modo Sobrevivência no Início), atualização otimista (resposta, marcação de erro e salvar configuração sem esperar a “rede”), skeletons nos pontos de carregamento e indicador discreto de sincronização (salvo/pendente, com “tentar sincronizar”), além de re-renderização controlada em listas. Skills: `capacitor-plugins` (Haptics), `emil-design-eng`, `react-best-practices`.
 - 2.5 Revisar a sensação no aparelho e ajustar: área segura, teclado em campos longos e botão voltar. Skill: `impeccable`.
 - 2.1 a 2.4: modelo bom. Se travar, subir para o melhor modelo possível.
 - Revisão 2.5: melhor modelo possível.

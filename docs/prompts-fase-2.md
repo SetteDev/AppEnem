@@ -11,7 +11,8 @@ Prompts de execução para o agente de código, um por etapa, na ordem. Cada blo
 | 2.1 Capacitor + APK | MiniMax M4 (bom) |
 | 2.2 Repositório + dados falsos | M4 nas interfaces/tipos; DeepSeek V4.1 Flash 1017 (médio) nas fixtures |
 | 2.3 casca + 6 telas | M4 em Início, Estudo e Prova Inteira; DeepSeek nas repetitivas (Caderno de Erros, Configurações) |
-| 2.4 Feedback tátil | M4 |
+| 2.4a Microanimações e feedback visual | M4 |
+| 2.4b Feedback tátil e estados de rede | M4 |
 | 2.5 Revisão no aparelho | premium (melhor modelo possível); M4 primeiro se o saldo apertar |
 
 ## Decisões registradas antes de rodar (2026-12-08)
@@ -531,31 +532,86 @@ do arquivo da tela e os erros encontrados/corrigidos. Não faça commit.
 
 ---
 
-## Etapa 2.4 — Feedback tátil
+## Etapa 2.4a — Microanimações e feedback visual
 
-**Modelo:** M4 · **Skills:** `capacitor-plugins` (Haptics), `emil-design-eng`, `react-best-practices` · **Leitura:** `docs/interface-e-android.md`, `DESIGN.md`, `docs/componentes-base.md`
+**Modelo:** M4 · **Skills:** `emil-design-eng`, `android-design-guidelines`, `react-best-practices` · **Leitura:** `DESIGN.md`, `docs/componentes-base.md`, `docs/registro-telas.md`, `docs/interface-e-android.md`, `docs/estado-atual.md`
+
+Subetapa criada em 2026-12-18 (decisão do dono: subdividir a 2.4 para ter uma etapa dedicada a microanimações e feedback visual em todas as telas, que hoje têm quase nenhuma animação).
 
 ```
 Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
-docs/interface-e-android.md, DESIGN.md e docs/componentes-base.md. Aplique as skills
-desta etapa: capacitor-plugins (consultar antes de editar capacitor.config.ts e para
-Haptics), emil-design-eng e react-best-practices, em .qoder/skills/. Se alguma skill
-não existir no ambiente, avise antes de seguir. Uma decisão que não estiver em docs/
-não existe: pare e pergunte.
+DESIGN.md, docs/componentes-base.md, docs/registro-telas.md e docs/interface-e-android.md.
+Aplique as skills desta etapa: emil-design-eng (movimento e microinterações),
+android-design-guidelines (feedback de toque e alvos) e react-best-practices, em
+.qoder/skills/. Se alguma skill não existir no ambiente, avise antes de seguir. Uma
+decisão que não estiver em docs/ não existe: pare e pergunte.
 
-Etapa 2.4 — Implementar feedback tátil em toda a casca já construída (2.3a a 2.3g).
+Etapa 2.4a — Microanimações e feedback visual em todas as telas já construídas (2.3a a 2.3g).
+- Faça um inventário curto, no relatório, do que existe hoje em cada tela/componente e do
+  que falta antes de editar: feedback de toque (:active), transições de estado, abertura e
+  fechamento de folhas/sheets/diálogos/toast, expansão/recolhimento (edições anteriores,
+  tópicos, listas, blocos), seleção de chips/alternativas/segmentos/toggles, barras de
+  progresso e pulso dos skeletons existentes.
+- Aplique microinterações com propósito (sem enfeite): feedback de toque por
+  transform/opacity em <100 ms; transições de estado por cor/contorno em 120–160 ms;
+  entrada/saída de camadas suspensas por transform/opacity em 160–300 ms com
+  data-state (nunca keyframes só de entrada em overlays, docs/registro-telas.md);
+  expansão/recolhimento sem saltos de layout perceptíveis; barras com preenchimento
+  animado quando fizer sentido.
+- Só anime transform e opacity (mais cor/contorno já existentes); não anime width,
+  height, top/left nem box-shadow além do necessário para :active.
+- Respeite `prefers-reduced-motion` em tudo (estado estático equivalente, sem sumir com
+  conteúdo nem quebrar a saída de overlays).
+- **Não reintroduza** a transição de entrada de tela (`screen__enter`) nem qualquer fade
+  da BottomNav ao trocar de aba/tela: o dono removeu em 2026-12-10
+  (docs/registro-telas.md). Sem novos tokens fora de DESIGN.md; sem mudar escopo,
+  contrato do repositório, dados ou regras de negócio; sem adicionar Haptics (fica na 2.4b).
+- Alvos de toque continuam ≥48dp; `hover` só em `(hover: hover) and (pointer: fine)`;
+  `touch-action: manipulation` nos controles; `aria-*` e foco preservados.
+- Re-renderização: animações por classe/estado, sem timers globais desnecessários;
+  listas longas (Estudo, Caderno de Erros) sem animar dezenas de nós ao mesmo tempo.
+
+Verificação obrigatória (mudança de UI): APK no aparelho, reproduzir pelo menos um
+estado animado de cada tela tocada, `adb exec-out screencap -p`, LER as imagens e corrigir
+o que aparecer; conferir movimento reduzido com `adb shell settings put global
+animator_duration_scale 0` (e reabrir o app) e restaurar para 1; `adb shell input keyevent 4`;
+`adb logcat` sem erros; `npx tsc -b`, `npm run lint` e `npm run android:debug` limpos.
+
+Ao final: relatório com skills aplicadas, inventário do antes/depois, arquivos alterados,
+regras checadas e pendências; atualize docs/estado-atual.md. Não faça commit.
+```
+
+---
+
+## Etapa 2.4b — Feedback tátil e estados de rede
+
+**Modelo:** M4 · **Skills:** `capacitor-plugins` (Haptics), `emil-design-eng`, `react-best-practices` · **Leitura:** `docs/interface-e-android.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/contas-e-sync.md`
+
+Subetapa criada em 2026-12-18 ao subdividir a 2.4 (decisão do dono).
+
+```
+Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
+docs/interface-e-android.md, DESIGN.md, docs/componentes-base.md e docs/contas-e-sync.md.
+Aplique as skills desta etapa: capacitor-plugins (consultar antes de editar
+capacitor.config.ts e para Haptics), emil-design-eng e react-best-practices, em
+.qoder/skills/. Se alguma skill não existir no ambiente, avise antes de seguir. Uma
+decisão que não estiver em docs/ não existe: pare e pergunte.
+
+Etapa 2.4b — Implementar feedback tátil e estados de rede em toda a casca já construída
+(2.3a a 2.3g).
 - Haptics: vibração discreta em confirmações relevantes (docs/interface-e-android.md);
   a troca Semana Tranquila ↔ Modo Sobrevivência já está no Início — adicionar o
   feedback nela.
 - Atualização otimista: resposta, marcação de erro e salvar configuração refletem na
   hora, sem esperar a "rede" (falsada no repositório).
 - Skeletons no lugar de spinners que bloqueiam a tela: usar o componente skeleton de
-  docs/componentes-base.md nos pontos de carregamento das telas.
+  docs/componentes-base.md nos pontos de carregamento das telas que ainda não têm
+  (o pulso dos skeletons existentes fica na 2.4a quando aplicável).
 - Indicador discreto de sincronização: salvo / pendente, com ação "tentar sincronizar"
   (docs/contas-e-sync.md); nunca descartar dado local.
-- Feedback de toque por transform/opacity, <100ms; hover só com (hover: hover);
-  prefers-reduced-motion respeitado (emil-design-eng).
 - Re-renderização: listas (Estudo, Caderno de Erros) controladas (react-best-practices).
+- Não reintroduza a transição de entrada de tela nem fade da BottomNav (removidos pelo
+  dono); movimento novo de feedback de toque fica na 2.4a.
 
 Verificação obrigatória: APK no aparelho, adb exec-out screencap -p durante o
 carregamento (Ler a imagem do skeleton), tocar nos controles e sentir a vibração,
