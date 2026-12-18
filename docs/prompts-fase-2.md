@@ -301,12 +301,13 @@ leem esse arquivo). Não faça commit.
 
 ## Etapa 2.3c — Tela Estudo
 
-**Modelo:** M4 · **Skills:** `emil-design-eng`, `react-best-practices` · **Leitura:** seção 2 do `docs/brief-telas.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/sessoes.md`, `docs/registro-telas.md`
+**Modelo:** M4 · **Skills:** `emil-design-eng`, `react-best-practices` · **Leitura:** seção 2 do `docs/brief-telas.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/sessoes.md`, `docs/dados-e-acervo.md`, `docs/interface-e-android.md`, `docs/registro-telas.md`
 
 ```
 Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
-DESIGN.md, docs/componentes-base.md, docs/sessoes.md, docs/registro-telas.md e a seção 2
-(Estudo) de docs/brief-telas.md — especificação da tela. Aplique emil-design-eng e
+DESIGN.md, docs/componentes-base.md, docs/sessoes.md, docs/dados-e-acervo.md,
+docs/interface-e-android.md, docs/registro-telas.md e a seção 2 (Estudo) de
+docs/brief-telas.md — especificação da tela. Aplique emil-design-eng e
 react-best-practices (controle de re-renderização e bundle nas listas). Se uma decisão
 não estiver em docs/, pare e pergunte.
 
@@ -320,15 +321,42 @@ Etapa 2.3c — Implementar a tela Estudo com dados falsos do repositório (2.2).
 - Estados: filtros vazios e preenchidos, carregando (skeleton inline), vazio, resposta
   em rascunho, resposta concluída, marcação de erro pendente.
 - Encerramento: salvar e sair / concluir / abandonar (docs/sessoes.md).
+- Sessão pelo repositório falso: `getQuestoes(filtros)`, `criarSessao`, `atualizarSessao`
+  (grave `ordem_questoes` e a posição), `getRascunhoSessao`, `salvarRascunhoSessao`,
+  `concluirSessao` e `abandonarSessao`. No máximo uma sessão de estudo aberta; retomar
+  pelo Início continua na mesma questão, ordem e versão do acervo. Sessão sem nenhuma
+  resposta não é abandonada.
+- Questões sem classificação confirmada não entram em sessões aleatórias nem no Modo
+  Sobrevivência, mas podem aparecer na Prova Inteira (docs/dados-e-acervo.md).
+- Crie `app/src/components/Estudo.tsx` + `Estudo.css`, com a mesma organização de
+  arquivos de `Inicio.tsx` + `Inicio.css` (componente + CSS), **sem copiar o layout nem o
+  visual do Início**. Ligue a rota `estudo` em `app/src/components/Screen.tsx`; os
+  controles de teste do placeholder de Estudo saem junto. Mantenha a casca, a folha, a
+  confirmação de saída e o seletor temporário de cenários do Início em Configurações
+  (`DevEstadoInicio.tsx`, esse sai na 2.3g).
+- Para conferir os estados, use ajustes temporários no mock ou um controle de teste
+  temporário, no padrão do seletor de Configurações; restaure o mock padrão antes do APK
+  final e registre o controle em docs/estado-atual.md, docs/registro-telas.md e
+  docs/pendencias.md, com a etapa de remoção.
 - Alvos de toque ≥48dp; feedback de toque <100ms.
-- Use a tela anterior (caminho anotado em docs/registro-telas.md, seção "Telas") e os
-  componentes em app/src/components/ como referência de estrutura — mesma organização,
-  mesmos componentes-base, mesmos tokens; não reescreva a navegação da casca.
+- Use o Início **apenas como inspiração de engenharia** (organização de arquivos,
+  carregamento no `useEffect`, tratamento de erro, acessibilidade, alvos de toque) — não
+  como referência de composição visual. O Estudo segue a hierarquia própria do brief:
+  tela densa e regular, filtros no topo, lista de questões e questão em foco; **não
+  reproduza a saudação, o card orgânico de revisões, a seção de sessões nem os atalhos do
+  Início**. Reutilize só os componentes-base documentados em docs/componentes-base.md
+  (`Button`, `Card`, item de lista, `Skeleton`, `Toggle`) e os que já existem em
+  app/src/components/ (`Sheet`, `icons`); não reescreva a navegação da casca.
 - Não repita os erros listados em docs/registro-telas.md (seção "Erros já corrigidos").
 
-Verificação obrigatória: APK ou live reload no aparelho, adb exec-out screencap -p, LER
-a imagem e corrigir; keyevent 4 (a sessão em rascunho deve continuar retomável);
-logcat sem erros.
+Verificação obrigatória (moto g35 5G, APK de debug; fluxo em docs/interface-e-android.md):
+- Build limpo: npx tsc -b, npm run lint, npm run build; instalar o APK de debug.
+- adb exec-out screencap -p (no Windows via `cmd /c`) e LER as imagens; corrigir texto
+  cortado, alvo <48dp, contraste e elemento sob a barra.
+- Conferir os estados no aparelho e o voltar (`keyevent 4`): a sessão em rascunho
+  continua retomável na mesma questão.
+- logcat filtrado pelo PID sem erro de JS/crash.
+- Mock restaurado e controle temporário removido ou documentado antes do APK final.
 
 Ao final: relatório com skills aplicadas, arquivos alterados, regras checadas e
 pendências; atualize docs/estado-atual.md e anote em docs/registro-telas.md o caminho
@@ -361,9 +389,11 @@ Etapa 2.3d — Implementar a tela Prova Inteira com dados falsos do repositório
 - Estados: em andamento com tempo, cronômetro escondido, pausado com questão
   bloqueada, tempo esgotado (finaliza com o preenchido), concluída, abandonada.
 - Só questões objetivas.
-- Use a tela anterior (caminho anotado em docs/registro-telas.md, seção "Telas") e os
-  componentes em app/src/components/ como referência de estrutura — mesma organização,
-  mesmos componentes-base, mesmos tokens; não reescreva a navegação da casca.
+- Use a tela anterior **só como inspiração de engenharia** (organização de arquivos,
+  carregamento de dados, tratamento de erro, acessibilidade, alvos de toque); não copie a
+  composição visual dela. A hierarquia desta tela vem da seção correspondente de
+  docs/brief-telas.md. Reutilize os componentes-base e tokens de
+  docs/componentes-base.md; não reescreva a navegação da casca.
 - Não repita os erros listados em docs/registro-telas.md (seção "Erros já corrigidos").
 
 Verificação obrigatória: APK ou live reload no aparelho, adb exec-out screencap -p, LER
@@ -401,9 +431,11 @@ Etapa 2.3e — Implementar a tela Caderno de Erros com dados falsos do repositó
 - Carências visíveis conforme docs/vinganca-de-erros.md (10d / 21d, intervalos
   21→45→90d, Chute Certo 14d; com várias marcações, a maior carência vale).
 - Tela densa: contêineres regulares, sem destaque orgânico; alvos ≥48dp.
-- Use a tela anterior (caminho anotado em docs/registro-telas.md, seção "Telas") e os
-  componentes em app/src/components/ como referência de estrutura — mesma organização,
-  mesmos componentes-base, mesmos tokens; não reescreva a navegação da casca.
+- Use a tela anterior **só como inspiração de engenharia** (organização de arquivos,
+  carregamento de dados, tratamento de erro, acessibilidade, alvos de toque); não copie a
+  composição visual dela. A hierarquia desta tela vem da seção correspondente de
+  docs/brief-telas.md. Reutilize os componentes-base e tokens de
+  docs/componentes-base.md; não reescreva a navegação da casca.
 - Não repita os erros listados em docs/registro-telas.md (seção "Erros já corrigidos").
 
 Verificação obrigatória: APK ou live reload no aparelho, adb exec-out screencap -p, LER
@@ -440,9 +472,11 @@ do repositório (2.2).
   parcial x/600 só com C2, C3 e C5 (docs/ia-e-redacao.md).
 - Estados: rascunho (editável), enviada (bloqueada), corrigida (parcial ou final).
 - Dados falsos suficientes: um rascunho, uma enviada, uma corrigida.
-- Use a tela anterior (caminho anotado em docs/registro-telas.md, seção "Telas") e os
-  componentes em app/src/components/ como referência de estrutura — mesma organização,
-  mesmos componentes-base, mesmos tokens; não reescreva a navegação da casca.
+- Use a tela anterior **só como inspiração de engenharia** (organização de arquivos,
+  carregamento de dados, tratamento de erro, acessibilidade, alvos de toque); não copie a
+  composição visual dela. A hierarquia desta tela vem da seção correspondente de
+  docs/brief-telas.md. Reutilize os componentes-base e tokens de
+  docs/componentes-base.md; não reescreva a navegação da casca.
 - Não repita os erros listados em docs/registro-telas.md (seção "Erros já corrigidos").
 
 Verificação obrigatória: APK ou live reload no aparelho, adb exec-out screencap -p, LER
@@ -475,14 +509,16 @@ Etapa 2.3g — Implementar a tela Configurações com dados falsos do repositór
   (docs/ia-e-redacao.md).
 - Em Preferências: idioma padrão e hora do lembrete (padrão 18h). Toggle Modo
   Sobrevivência (mesmo estado do Início, preferencias.modo_sobrevivencia).
-- Conta: sair da conta, exclusão de dados com confirmação (docs/contas-e-sync.md).
+- Conta: sair da conta, Exportar meus dados e Excluir conta com confirmação (docs/contas-e-sync.md).
   Campos com rótulo visível sempre (docs/componentes-base.md, campo).
 - Estados: modelo configurado e inativo, chave pendente no Keystore, sincronização
   salvo/pendente.
 - Tela densa: contêineres regulares, sem destaque orgânico; alvos ≥48dp.
-- Use a tela anterior (caminho anotado em docs/registro-telas.md, seção "Telas") e os
-  componentes em app/src/components/ como referência de estrutura — mesma organização,
-  mesmos componentes-base, mesmos tokens; não reescreva a navegação da casca.
+- Use a tela anterior **só como inspiração de engenharia** (organização de arquivos,
+  carregamento de dados, tratamento de erro, acessibilidade, alvos de toque); não copie a
+  composição visual dela. A hierarquia desta tela vem da seção correspondente de
+  docs/brief-telas.md. Reutilize os componentes-base e tokens de
+  docs/componentes-base.md; não reescreva a navegação da casca.
 - Não repita os erros listados em docs/registro-telas.md (seção "Erros já corrigidos").
 
 Verificação obrigatória: APK ou live reload no aparelho, adb exec-out screencap -p, LER

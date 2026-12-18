@@ -1,6 +1,6 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
+&lt;!-- impeccable:product-schema 1 --&gt;
 
 ## Platform
 
@@ -10,14 +10,14 @@ Plataforma real: **web app na WebView do Capacitor, no Android** — não é app
 
 ## Stack
 
-Front-end: React + Vite + TypeScript, rodando dentro do Capacitor. Confirmado pelo dono do projeto em 2026-12-07. Back-end: Supabase (Auth com cadastro fechado, RLS por usuário, Storage do acervo). Banco local: Dexie + imagens no Filesystem do Capacitor (Fase 5).
+Front-end: React + Vite + TypeScript, rodando dentro do Capacitor. Confirmado pelo dono do projeto em 2026-12-07. Back-end: Supabase (plano Free, região São Paulo `sa-east-1`) para banco, Auth com cadastro aberto e recuperação de senha por e-mail, Realtime e Edge Functions, com RLS por usuário (`usuario_id = auth.uid()`) e apenas dados pessoais e referências do acervo no Postgres; acervo compartilhado versionado no GitHub Releases (repositório público, tags `acervo-vX`). Cliente offline-first: Dexie (IndexedDB) + sistema de arquivos do Capacitor (`navigator.storage.persist()`), com leitura local e envio incremental em lotes pela `fila_sync` (Fase 5).
 
 ## Users
 
-- Uso fechado: o dono do projeto e poucas pessoas conhecidas. As contas são criadas manualmente pelo dono; não há cadastro público.
+- Duas versões no mesmo repositório (open source): a **versão pública**, com cadastro aberto no Supabase Auth, e a **versão completa com IA**. Ambas compartilham o mesmo código e o mesmo backend.
 - Candidatos ao ENEM 2027, estudando pelo celular Android.
 - O app entregue exige login para abrir; durante o desenvolvimento abre sem login, para a casca e os testes não dependerem do Auth.
-- Um aparelho por conta, com regras definidas de troca de aparelho e exclusão de conta.
+- Vários aparelhos por conta, sincronizados pela mesma conta; exportação dos dados do usuário e exclusão completa da conta/dados (LGPD) pelo app.
 
 ## Product Purpose
 
@@ -43,13 +43,13 @@ O mecanismo que sustenta o produto e não se copia por vizinho de categoria: ace
 - **Primeira versão utilizável:** questões offline, sessões, Prova Inteira e Vingança de Erros.
 - **Fases posteriores:** redação (Esqueleto Guiado e Redação Completa), banca de IAs com média, Memória Dinâmica e Radar; notificações locais; exportação para `Desempenho ENEM.md`; configuração de modelos e armazenamento das chaves no Keystore.
 - **Fora de escopo na primeira versão:** reaplicações do ENEM, apostila de redação e texto completo das propostas, "cartões" (feature não definida).
-- **Distribuição:** APK, uso fechado. Sem MVP formal e sem prazo; construção incremental.
+- **Distribuição:** APK, com versão pública de cadastro aberto e versão completa com IA no mesmo repositório open source. Sem MVP formal e sem prazo; construção incremental.
 - **Android:** widget de tela inicial e modo Não Perturbe fora do escopo. Vibração discreta via Haptics.
 - **Botão voltar:** primeiro fecha modal/folha/painel, depois volta uma tela, só então sai do app; confirmar saída apenas quando houver entrada não salva.
 - **Área segura e edge-to-edge:** conteúdo sempre com espaçamento para as barras do sistema, testado com navegação por gestos e por três botões.
 - **Teclado:** campos longos (redação, cadastro, chat com IA) nunca podem ficar escondidos pelo teclado.
 - **Plataforma:** não reproduzir componente nativo em HTML; quando o `android.md` conflitar com o comportamento da WebView, vale a WebView.
-- **Sincronização:** envio de tentativas só por inserção, edição por `updated_at`, fila offline, aviso de pendência.
+- **Sincronização:** envio de tentativas só por inserção, edição por `updated_at`, fila offline, aviso de pendência; gravação local imediata no Dexie e envio agrupado/debounced ao Supabase com `Prefer: return=minimal`.
 
 ## Brand Commitments
 
@@ -68,7 +68,7 @@ O mecanismo que sustenta o produto e não se copia por vizinho de categoria: ace
 1. **Estudo não para por falta de rede.** Acervo, sessões e revisão funcionam offline; o que depende de rede falha sem bloquear a tarefa.
 2. **O erro vira material de estudo.** Fechar o ciclo estudar → errar → revisar é o valor central, não um extra.
 3. **Registrar e avançar na hora.** Resposta tátil imediata, atualização otimista e continuidade (rascunho retomável) valem mais que telas de carregamento.
-4. **Uso fechado, dados por conta.** Contas criadas pelo dono, isolamento por usuário, sem cadastro público.
+4. **Dados por conta, cadastro aberto e LGPD.** Isolamento por usuário via RLS (`usuario_id = auth.uid()`), sincronização entre vários aparelhos, exportação de dados e exclusão completa da conta pelo app.
 5. **Documentação vence suposição.** Decisão que não está em `docs/` não existe: parar e perguntar em vez de inventar.
 
 ## Accessibility & Inclusion

@@ -31,6 +31,17 @@
   color: var(--color-primary);
 }
 
+/* Foco de teclado desenhado por dentro: mantém o indicador visível sem
+   aumentar o tamanho aparente do botão (o anel global tem offset +2 px). */
+.button:focus-visible {
+  outline-color: var(--color-focus);
+  outline-offset: -2px;
+}
+
+.button--primary:focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
 .button[aria-pressed='true'],
 .button--selected {
   background: var(--color-surface-alt);

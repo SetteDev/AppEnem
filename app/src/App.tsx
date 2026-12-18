@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BottomNav } from './components/BottomNav'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { Screen } from './components/Screen'
@@ -9,10 +10,12 @@ const TEST_SHEET = 'folha-teste'
 
 function App() {
   const nav = useNavigation()
+  const [estudoEmSessao, setEstudoEmSessao] = useState(false)
   const sheetOpen = nav.overlays.includes(TEST_SHEET)
+  const fullscreen = nav.current === 'estudo' && estudoEmSessao
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${fullscreen ? ' app-shell--fullscreen' : ''}`}>
       <main className="app-content">
         <Screen
           key={nav.current}
@@ -20,10 +23,12 @@ function App() {
           onOpenSheet={() => nav.openOverlay(TEST_SHEET)}
           onSetDirty={nav.setUnsavedChanges}
           onNavigate={nav.navigate}
+          onSessionModeChange={setEstudoEmSessao}
+          onRegisterBackHandler={nav.setBackHandler}
         />
       </main>
 
-      <BottomNav current={nav.current} onSelect={nav.navigate} />
+      {!fullscreen ? <BottomNav current={nav.current} onSelect={nav.navigate} /> : null}
 
       {sheetOpen ? (
         <Sheet

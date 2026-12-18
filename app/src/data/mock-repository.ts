@@ -5,12 +5,15 @@
 //
 // Esta implementação é trocada pela real na Fase 5 sem reescrever a UI.
 
+import { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
 import type {
   FiltroQuestoes,
+  FiltroTopicos,
   NovaCorrecao,
   NovaRedacao,
   NovaSessao,
   Repositorio,
+  SessaoExcluida,
 } from './repository'
 import type {
   Alternativa,
@@ -26,10 +29,12 @@ import type {
   PropostaRedacao,
   Questao,
   RascunhoSessao,
+  RespostaRascunho,
   Revisao,
   Redacao,
   Sessao,
   Tentativa,
+  Topico,
   TopicoId,
   UsuarioId,
 } from './types'
@@ -37,7 +42,7 @@ import type {
 export const USUARIO_DESENVOLVIMENTO = 'dev-usuario-0000-0000-000000000001'
 
 const USUARIO_ID = USUARIO_DESENVOLVIMENTO
-const VERSAO_ACERVO = 'enem-2023-v1'
+const VERSAO_ACERVO = 'enem-2009-2026-v1'
 const DIAS = 24 * 60 * 60 * 1000
 
 function agora(): string {
@@ -59,7 +64,148 @@ const DISCIPLINAS = [
   { disciplina: 'Ciências Humanas', areas: ['História', 'Geografia'] },
 ]
 
+// Taxonomia falsa, com nomes reais da Matriz de Referência do INEP. A entidade
+// `topicos` já estava em docs/modelo-de-dados.md; a fixture entra na 2.3c porque
+// a tela Estudo precisa do filtro de tópicos (pedido do dono, 2026-12-11).
+const TOPICOS_FALSY: Array<{ area: string; subarea: string; nomes: string[] }> = [
+  {
+    area: 'Linguagens',
+    subarea: 'Língua Portuguesa',
+    nomes: [
+      'Interpretação de texto',
+      'Gêneros textuais e suportes',
+      'Variação linguística',
+      'Coesão e coerência',
+    ],
+  },
+  {
+    area: 'Linguagens',
+    subarea: 'Literatura',
+    nomes: [
+      'Modernismo e Semana de 22',
+      'Literatura contemporânea',
+      'Escolas literárias do século XIX',
+    ],
+  },
+  {
+    area: 'Matemática',
+    subarea: 'Matemática',
+    nomes: [
+      'Razão, proporção e regra de três',
+      'Porcentagem e juros',
+      'Geometria plana e espacial',
+      'Funções',
+      'Estatística e probabilidade',
+    ],
+  },
+  {
+    area: 'Ciências da Natureza',
+    subarea: 'Química',
+    nomes: ['Estequiometria', 'Soluciones e concentração', 'Eletroquímica', 'Química orgânica'],
+  },
+  {
+    area: 'Ciências da Natureza',
+    subarea: 'Física',
+    nomes: ['Cinemática', 'Dinâmica e leis de Newton', 'Energia e potência', 'Eletricidade e circuitos'],
+  },
+  {
+    area: 'Ciências da Natureza',
+    subarea: 'Biologia',
+    nomes: [
+      'Ecologia e ciclos biogeoquímicos',
+      'Genética e hereditariedade',
+      'Fisiologia humana',
+      'Microbiologia e saúde pública',
+    ],
+  },
+  {
+    area: 'Ciências Humanas',
+    subarea: 'História',
+    nomes: ['Brasil República', 'Era Vargas e Ditadura Militar', 'Idade Contemporânea', 'Mundo Antigo e Medieval'],
+  },
+  {
+    area: 'Ciências Humanas',
+    subarea: 'Geografia',
+    nomes: [
+      'Geografia urbana e mobilidade',
+      'Climatologia e vegetação',
+      'Globalização e trabalho',
+      'Geopolítica e território',
+    ],
+  },
+  {
+    area: 'Linguagens',
+    subarea: 'Língua Estrangeira',
+    nomes: [
+      'Inglês: compreensão textual',
+      'Espanhol: compreensão textual',
+      'Vocabulário e estruturas da língua',
+      'Gêneros textuais em língua estrangeira',
+    ],
+  },
+  {
+    area: 'Ciências Humanas',
+    subarea: 'Filosofia',
+    nomes: [
+      'Filosofia antiga e medieval',
+      'Ética e política',
+      'Filosofia moderna e contemporânea',
+      'Lógica e argumentação',
+    ],
+  },
+  {
+    area: 'Ciências Humanas',
+    subarea: 'Sociologia',
+    nomes: [
+      'Cidadania e direitos',
+      'Trabalho e desigualdade social',
+      'Movimentos sociais',
+      'Cultura, identidade e consumo',
+    ],
+  },
+]
+
+const MATERIAS_ACERVO: Array<{ disciplina: string; subarea: string }> = [
+  { disciplina: 'Linguagens', subarea: 'Língua Portuguesa' },
+  { disciplina: 'Linguagens', subarea: 'Literatura' },
+  { disciplina: 'Linguagens', subarea: 'Língua Estrangeira' },
+  { disciplina: 'Ciências Humanas', subarea: 'História' },
+  { disciplina: 'Ciências Humanas', subarea: 'Geografia' },
+  { disciplina: 'Ciências Humanas', subarea: 'Filosofia' },
+  { disciplina: 'Ciências Humanas', subarea: 'Sociologia' },
+  { disciplina: 'Ciências da Natureza', subarea: 'Física' },
+  { disciplina: 'Ciências da Natureza', subarea: 'Química' },
+  { disciplina: 'Ciências da Natureza', subarea: 'Biologia' },
+  { disciplina: 'Matemática', subarea: 'Matemática' },
+]
+
+const EDICOES_ACERVO = [
+  2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012,
+  2011, 2010, 2009,
+]
+
 const LETRAS = ['A', 'B', 'C', 'D', 'E']
+
+const topicos: Topico[] = []
+const topicosPorSubarea = new Map<string, Topico[]>()
+
+{
+  let contador = 0
+  for (const { area, subarea, nomes } of TOPICOS_FALSY) {
+    const lista: Topico[] = nomes.map((nome, indice) => {
+      contador += 1
+      return {
+        id: `topico-${contador}`,
+        area,
+        subarea,
+        nome,
+        referencia_inep: `${subarea.slice(0, 3).toUpperCase()}-${indice + 1}`,
+      }
+    })
+    topicos.push(...lista)
+    topicosPorSubarea.set(subarea, lista)
+  }
+}
 
 function alternativasDe(_correta: string): Alternativa[] {
   return LETRAS.map((letra) => ({
@@ -76,6 +222,8 @@ const questoes: Questao[] = (() => {
     for (let i = 0; i < 12; i++) {
       posicao++
       const area = areas[i % areas.length]
+      const topicosDaArea = topicosPorSubarea.get(area) ?? []
+      const topico = topicosDaArea[i % topicosDaArea.length]
       const anulada = posicao % 17 === 0
       const correta = LETRAS[posicao % LETRAS.length]
       lista.push({
@@ -88,7 +236,7 @@ const questoes: Questao[] = (() => {
         disciplina,
         area,
         subarea: area,
-        topico_id: `topico-${((posicao - 1) % 40) + 1}`,
+        topico_id: topico?.id ?? null,
         classificacao_confirmada: true,
         status: anulada ? 'anulada' : 'normal',
         mensagem_anulacao: anulada ? 'Questão anulada pelo INEP após revisão.' : null,
@@ -99,8 +247,154 @@ const questoes: Questao[] = (() => {
       })
     }
   }
+
+  // 2023 mantém as 48 questões legadas (IDs e conteúdos realistas das fixtures) e
+  // ganha as três matérias novas no fim da edição.
+  const subareasLegado = new Set(lista.map((q) => q.subarea))
+  let indiceEdicao2023 = lista.length
+  for (const { disciplina, subarea } of MATERIAS_ACERVO) {
+    if (subareasLegado.has(subarea)) continue
+    indiceEdicao2023++
+    posicao++
+    const topicosDaSubarea = topicosPorSubarea.get(subarea) ?? []
+    const topico = topicosDaSubarea[posicao % topicosDaSubarea.length]
+    const correta = LETRAS[posicao % LETRAS.length]
+    lista.push({
+      id: `2023-${String(indiceEdicao2023).padStart(3, '0')}`,
+      ano: 2023,
+      edicao: 'regular',
+      posicao,
+      variante_chave: `2023-${indiceEdicao2023}`,
+      idioma_texto: 'pt',
+      disciplina,
+      area: subarea,
+      subarea,
+      topico_id: topico?.id ?? null,
+      classificacao_confirmada: true,
+      status: 'normal',
+      mensagem_anulacao: null,
+      contexto: `Enunciado de exemplo da questão ${indiceEdicao2023} do ENEM 2023 (${subarea}, ${disciplina}).`,
+      arquivos: [],
+      alternativas: alternativasDe(correta),
+      correta,
+    })
+  }
+
+  function adicionarEdicao(ano: number, porSubarea: number) {
+    let indiceEdicao = 0
+    for (const { disciplina, subarea } of MATERIAS_ACERVO) {
+      const topicosDaSubarea = topicosPorSubarea.get(subarea) ?? []
+      for (let i = 0; i < porSubarea; i++) {
+        indiceEdicao++
+        posicao++
+        const topico = topicosDaSubarea[(indiceEdicao + ano) % topicosDaSubarea.length]
+        const correta = LETRAS[(posicao + ano) % LETRAS.length]
+        lista.push({
+          id: `${ano}-${String(indiceEdicao).padStart(3, '0')}`,
+          ano,
+          edicao: 'regular',
+          posicao,
+          variante_chave: `${ano}-${indiceEdicao}`,
+          idioma_texto: 'pt',
+          disciplina,
+          area: subarea,
+          subarea,
+          topico_id: topico?.id ?? null,
+          classificacao_confirmada: true,
+          status: 'normal',
+          mensagem_anulacao: null,
+          contexto: `Enunciado de exemplo da questão ${indiceEdicao} do ENEM ${ano} (${subarea}, ${disciplina}).`,
+          arquivos: [],
+          alternativas: alternativasDe(correta),
+          correta,
+        })
+      }
+    }
+  }
+
+  for (const ano of EDICOES_ACERVO) {
+    if (ano === 2023) continue
+    adicionarEdicao(ano, 2)
+  }
+
   return lista
 })()
+
+const QUESTOES_REALISTAS: Record<string, Partial<Questao>> = {
+  '2023-001': {
+    contexto:
+      'Nas crônicas urbanas contemporâneas, o narrador frequentemente desloca o olhar do grande acontecimento histórico para os gestos mínimos do cotidiano — a espera no ponto de ônibus, a conversa interrompida na padaria, o bilhete deixado sobre a mesa.\n\nEsse recurso estilístico cumpre a função de aproximar a experiência estética do leitor comum, transformando o banal em matéria de reflexão sobre o tempo e a memória.',
+    alternativas: [
+      { letra: 'A', texto: 'Substituir a linguagem coloquial por construções arcaicas e solenes.', arquivo: null },
+      { letra: 'B', texto: 'Valorizar cenas cotidianas como chave para representar tensões humanas e sociais.', arquivo: null },
+      { letra: 'C', texto: 'Eliminar a presença do narrador para garantir neutralidade jornalística absoluta.', arquivo: null },
+      { letra: 'D', texto: 'Restringir o vocabulário a termos técnicos da sociologia urbana contemporânea.', arquivo: null },
+      { letra: 'E', texto: 'Priorizar descrições extensas de paisagens rurais em detrimento do espaço urbano.', arquivo: null },
+    ],
+    correta: 'B',
+  },
+  '2023-003': {
+    contexto:
+      'TEXTO I — A língua falada nas periferias das grandes metrópoles brasileiras incorpora gírias, cadências rítmicas e neologismos que, longe de representarem empobrecimento comunicativo, revelam alta capacidade de criação lexical e pertencimento identitário.\n\nTEXTO II — Ao analisar produções culturais de jovens estudantes, linguistas observam que o domínio de múltiplas variedades — da norma culta exigida em documentos oficiais às expressões locais — amplia a competência discursiva e fortalece a autonomia do falante em diferentes esferas sociais.\n\nConsiderando os dois textos, a relação entre variedade linguística e participação social evidencia que o ensino de Língua Portuguesa deve:',
+    alternativas: [
+      {
+        letra: 'A',
+        texto: 'Corrigir sistematicamente qualquer registro informal usado fora da escola, substituindo-o por um único padrão rígido de escrita acadêmica.',
+        arquivo: null,
+      },
+      {
+        letra: 'B',
+        texto: 'Tratar as gírias urbanas como desvios transitórios que tendem a desaparecer com o avanço da escolarização formal.',
+        arquivo: null,
+      },
+      {
+        letra: 'C',
+        texto: 'Reconhecer a legitimidade das variedades populares enquanto promove o acesso crítico à norma-padrão para ampliar as possibilidades de atuação do sujeito.',
+        arquivo: null,
+      },
+      {
+        letra: 'D',
+        texto: 'Limitar o trabalho pedagógico à leitura de textos literários clássicos do século XIX, evitando gêneros digitais e orais contemporâneos.',
+        arquivo: null,
+      },
+      {
+        letra: 'E',
+        texto: 'Adotar exclusivamente a oralidade regional em avaliações oficiais, dispensando o aprendizado das convenções ortográficas.',
+        arquivo: null,
+      },
+    ],
+    correta: 'C',
+  },
+  '2023-013': {
+    contexto:
+      'Em um laboratório de hidráulica, um reservatório é abastecido por duas torneiras. Sozinha, a torneira A enche o tanque em 6 horas, e a torneira B enche o mesmo tanque em 4 horas. A vazão combinada corresponde à soma das razões \\frac{1}{t_{A}} + \\frac{1}{t_{B}} = \\frac{1}{t_{total}}.\n\nSe ambas forem abertas simultaneamente com o tanque inicialmente vazio, o tempo total t_{total} necessário para enchê-lo será, em horas:',
+    alternativas: [
+      { letra: 'A', texto: '\\frac{5}{12}', arquivo: null },
+      { letra: 'B', texto: '\\frac{10}{6}', arquivo: null },
+      { letra: 'C', texto: '\\frac{12}{7}', arquivo: null },
+      { letra: 'D', texto: '\\frac{12}{5} (ou 2,4 horas)', arquivo: null },
+      { letra: 'E', texto: '\\frac{24}{5}', arquivo: null },
+    ],
+    correta: 'D',
+  },
+  '2023-025': {
+    contexto:
+      'Um objeto parte do repouso (v_{0} = 0) sobre uma pista retilínea com aceleração constante a = 4 m/s^{2}. Pela função horária da posição S = S_{0} + v_{0}t + \\frac{1}{2}at^{2}, qual a distância percorrida nos primeiros 5 segundos?',
+    alternativas: [
+      { letra: 'A', texto: '10 m, pois S = \\frac{1}{2} \\cdot 4 \\cdot 5', arquivo: null },
+      { letra: 'B', texto: '25 m, pois S = 5^{2}', arquivo: null },
+      { letra: 'C', texto: '50 m, pois S = \\frac{1}{2} \\cdot 4 \\cdot 5^{2}', arquivo: null },
+      { letra: 'D', texto: '100 m, pois S = 4 \\cdot 5^{2}', arquivo: null },
+      { letra: 'E', texto: '20 m, pois v = a \\cdot t', arquivo: null },
+    ],
+    correta: 'C',
+  },
+}
+
+for (const q of questoes) {
+  const override = QUESTOES_REALISTAS[q.id]
+  if (override) Object.assign(q, override)
+}
 
 const questoesPorId = new Map(questoes.map((q) => [q.id, q]))
 
@@ -108,41 +402,50 @@ const questoesPorId = new Map(questoes.map((q) => [q.id, q]))
 /* Estado falso em memória                                            */
 /* ------------------------------------------------------------------ */
 
-const sessoes: Sessao[] = [
-  {
-    id: 'sessao-aberta-estudo',
-    usuario_id: USUARIO_ID,
-    tipo: 'estudo',
-    status: 'aberta',
-    arquivada: false,
-    idioma_texto: 'pt',
-    filtros_json: { disciplinas: ['Linguagens'], modo_selecao: 'aleatorio' },
-    ordem_questoes: questoes
-      .filter((q) => q.disciplina === 'Linguagens' && q.status === 'normal')
-      .map((q) => q.id),
-    versao_acervo: VERSAO_ACERVO,
-    tempo_limite_min: null,
-    inicio: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    fim: null,
-    criado_em: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    atualizado_em: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-  },
-]
+const sessaoEstudoPadrao: Sessao = {
+  id: 'sessao-aberta-estudo',
+  usuario_id: USUARIO_ID,
+  tipo: 'estudo',
+  status: 'aberta',
+  arquivada: false,
+  idioma_texto: 'pt',
+  filtros_json: { disciplinas: ['Linguagens', 'Matemática'], modo_selecao: 'ordem_padrao' },
+  ordem_questoes: questoes
+    .filter(
+      (q) =>
+        q.ano === 2023 &&
+        ['Língua Portuguesa', 'Literatura', 'Matemática'].includes(q.subarea) &&
+        q.status === 'normal',
+    )
+    .map((q) => q.id),
+  // O rascunho padrão já tem respostas em rascunho e confirmadas; a retomada cai na questão 3.
+  posicao_atual: 2,
+  versao_acervo: VERSAO_ACERVO,
+  tempo_limite_min: null,
+  inicio: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  fim: null,
+  criado_em: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  atualizado_em: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+}
 
-const rascunhos: RascunhoSessao[] = [
-  {
-    id: 'rascunho-sessao-aberta-estudo',
-    sessao_id: 'sessao-aberta-estudo',
-    usuario_id: USUARIO_ID,
-    respostas_json: {
-      '2023-001': { alternativa: 'B', chutei: false },
-      '2023-002': { alternativa: 'D', chutei: true },
-    },
-    idioma_texto: 'pt',
-    criado_em: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-    atualizado_em: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+const rascunhoEstudoPadrao: RascunhoSessao = {
+  id: 'rascunho-sessao-aberta-estudo',
+  sessao_id: 'sessao-aberta-estudo',
+  usuario_id: USUARIO_ID,
+  respostas_json: {
+    '2023-001': { alternativa: 'B', chutei: false, confirmada: true },
+    '2023-002': { alternativa: 'D', chutei: true },
+    '2023-004': { alternativa: 'A', chutei: false, confirmada: true },
   },
-]
+  idioma_texto: 'pt',
+  criado_em: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+  atualizado_em: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+}
+
+// O padrão não abre sessão para que a aba Estudo caia direto na Nova sessão.
+// Os cenários temporários de desenvolvimento do Início restauram a fixture.
+const sessoes: Sessao[] = []
+const rascunhos: RascunhoSessao[] = []
 
 const tentativas: Tentativa[] = []
 
@@ -324,12 +627,202 @@ const propostasRedacao: PropostaRedacao[] = [
 ]
 
 /* ------------------------------------------------------------------ */
+/* Latência falsa (TEMPORÁRIO — controle de teste da 2.3c)             */
+/* ------------------------------------------------------------------ */
+
+// Serve só para ver o skeleton inline no aparelho. Desligado por padrão;
+// `DevEstadoEstudo` liga e o controle sai na 2.3g (docs/pendencias.md).
+let latenciaMockMs = 0
+
+export function getLatenciaMock(): number {
+  return latenciaMockMs
+}
+
+export function setLatenciaMock(ms: number): number {
+  latenciaMockMs = ms
+  return latenciaMockMs
+}
+
+async function esperar() {
+  if (latenciaMockMs > 0) await new Promise((resolve) => setTimeout(resolve, latenciaMockMs))
+}
+
+// TEMPORÁRIO: força lista vazia nas buscas com filtro, para conferir o estado
+// "vazio" da tela Estudo no aparelho. `getQuestoes()` sem filtros segue intacto.
+let acervoVazioMock = false
+
+export function getAcervoVazioMock(): boolean {
+  return acervoVazioMock
+}
+
+export function setAcervoVazioMock(valor: boolean): boolean {
+  acervoVazioMock = valor
+  return acervoVazioMock
+}
+
+/* ------------------------------------------------------------------ */
+/* Cenários de desenvolvimento do Início (temporário)                 */
+/* ------------------------------------------------------------------ */
+
+export type CenarioInicio = 'vazio' | 'normal' | 'cheio'
+
+function clonarSessao(sessao: Sessao): Sessao {
+  return {
+    ...sessao,
+    filtros_json: { ...sessao.filtros_json },
+    ordem_questoes: [...sessao.ordem_questoes],
+  }
+}
+
+function clonarRascunho(rascunho: RascunhoSessao): RascunhoSessao {
+  return {
+    ...rascunho,
+    respostas_json: { ...rascunho.respostas_json },
+  }
+}
+
+const revisoesBase = revisoes.map((revisao) => ({ ...revisao }))
+
+let cenarioInicio: CenarioInicio = 'normal'
+
+export function getCenarioInicio(): CenarioInicio {
+  return cenarioInicio
+}
+
+/**
+ * Troca os dados falsos do Início entre vazio, normal e cheio.
+ * Controle temporário de desenvolvimento; sai junto com a tela
+ * Configurações da Fase 2.3g.
+ */
+export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
+  cenarioInicio = cenario
+
+  sessoes.length = 0
+  rascunhos.length = 0
+  revisoes.length = 0
+
+  if (cenario === 'vazio') return cenarioInicio
+
+  sessoes.push(clonarSessao(sessaoEstudoPadrao))
+  rascunhos.push(clonarRascunho(rascunhoEstudoPadrao))
+  revisoes.push(...revisoesBase.map((revisao) => ({ ...revisao })))
+
+  if (cenario === 'cheio') {
+    const agoraMs = Date.now()
+    const diasAtras = (dias: number) => new Date(agoraMs - dias * DIAS).toISOString()
+
+    // Quatro revisões extras vencidas, uma de cada área, somadas à do mock padrão.
+    revisoes.push(
+      {
+        usuario_id: USUARIO_ID,
+        questao_id: '2023-001',
+        marcacoes: ['Conteúdo'],
+        proxima_revisao_em: diasAtras(4),
+        acertos_consecutivos: 0,
+        sessao_ultimo_acerto: null,
+        ultima_resposta_em: diasAtras(14),
+        status: 'na_fila',
+      },
+      {
+        usuario_id: USUARIO_ID,
+        questao_id: '2023-013',
+        marcacoes: ['Atenção/Conta'],
+        proxima_revisao_em: diasAtras(7),
+        acertos_consecutivos: 0,
+        sessao_ultimo_acerto: null,
+        ultima_resposta_em: diasAtras(17),
+        status: 'na_fila',
+      },
+      {
+        usuario_id: USUARIO_ID,
+        questao_id: '2023-025',
+        marcacoes: ['Distrator/Interpretação'],
+        proxima_revisao_em: diasAtras(2),
+        acertos_consecutivos: 0,
+        sessao_ultimo_acerto: null,
+        ultima_resposta_em: diasAtras(12),
+        status: 'na_fila',
+      },
+      {
+        usuario_id: USUARIO_ID,
+        questao_id: '2023-037',
+        marcacoes: ['Conteúdo'],
+        proxima_revisao_em: diasAtras(9),
+        acertos_consecutivos: 0,
+        sessao_ultimo_acerto: null,
+        ultima_resposta_em: diasAtras(19),
+        status: 'na_fila',
+      },
+    )
+
+    // Segunda sessão aberta: Prova Inteira "ENEM 2023" com 3/46 respondidas.
+    const ordemProva = questoes
+      .filter((questao) => questao.status === 'normal')
+      .map((questao) => questao.id)
+    const inicioProva = new Date(agoraMs - 3 * 60 * 60 * 1000).toISOString()
+    const atualizadoProva = new Date(agoraMs - 60 * 60 * 1000).toISOString()
+    const sessaoProva: Sessao = {
+      id: 'sessao-aberta-prova',
+      usuario_id: USUARIO_ID,
+      tipo: 'prova_inteira',
+      status: 'aberta',
+      arquivada: false,
+      idioma_texto: 'pt',
+      filtros_json: {
+        tipo: 'prova_inteira',
+        ano: 2023,
+        edicao: 'regular',
+        modo_selecao: 'ordem_padrao',
+      },
+      ordem_questoes: ordemProva,
+      posicao_atual: 0,
+      versao_acervo: VERSAO_ACERVO,
+      tempo_limite_min: 330,
+      inicio: inicioProva,
+      fim: null,
+      criado_em: inicioProva,
+      atualizado_em: atualizadoProva,
+    }
+    sessoes.push(sessaoProva)
+    rascunhos.push({
+      id: 'rascunho-sessao-aberta-prova',
+      sessao_id: sessaoProva.id,
+      usuario_id: USUARIO_ID,
+      respostas_json: {
+        [ordemProva[0]]: { alternativa: 'A', chutei: false },
+        [ordemProva[1]]: { alternativa: 'C', chutei: false },
+        [ordemProva[2]]: { alternativa: 'B', chutei: true },
+      },
+      idioma_texto: 'pt',
+      criado_em: inicioProva,
+      atualizado_em: atualizadoProva,
+    })
+  }
+
+  return cenarioInicio
+}
+
+/* ------------------------------------------------------------------ */
 /* Implementação                                                      */
 /* ------------------------------------------------------------------ */
 
 export class MockRepositorio implements Repositorio {
   async getSessoesAbertas(usuarioId: UsuarioId): Promise<Sessao[]> {
+    await esperar()
     return sessoes.filter((s) => s.usuario_id === usuarioId && s.status === 'aberta')
+  }
+
+  async getSessoesConcluidas(
+    usuarioId: UsuarioId,
+    incluirArquivadas = false,
+  ): Promise<Sessao[]> {
+    await esperar()
+    return sessoes.filter(
+      (s) =>
+        s.usuario_id === usuarioId &&
+        s.status === 'concluida' &&
+        (incluirArquivadas || !s.arquivada),
+    )
   }
 
   async getSessao(sessaoId: string): Promise<Sessao | null> {
@@ -337,6 +830,17 @@ export class MockRepositorio implements Repositorio {
   }
 
   async criarSessao(dados: NovaSessao): Promise<Sessao> {
+    const abertasDoTipo = sessoes.filter(
+      (s) =>
+        s.usuario_id === dados.usuario_id &&
+        s.status === 'aberta' &&
+        s.tipo === dados.tipo,
+    ).length
+    if (abertasDoTipo >= LIMITE_SESSOES_ABERTAS[dados.tipo]) {
+      throw new Error(
+        `Limite de ${LIMITE_SESSOES_ABERTAS[dados.tipo]} sessão(ões) aberta(s) do tipo ${dados.tipo} atingido.`,
+      )
+    }
     const sessao: Sessao = {
       id: novoId(),
       usuario_id: dados.usuario_id,
@@ -346,6 +850,7 @@ export class MockRepositorio implements Repositorio {
       idioma_texto: dados.idioma_texto,
       filtros_json: dados.filtros_json,
       ordem_questoes: [],
+      posicao_atual: 0,
       versao_acervo: dados.versao_acervo,
       tempo_limite_min: dados.tempo_limite_min ?? null,
       inicio: agora(),
@@ -360,6 +865,13 @@ export class MockRepositorio implements Repositorio {
   async atualizarSessao(sessaoId: string, dados: Partial<Sessao>): Promise<Sessao> {
     const sessao = await this.getSessao(sessaoId)
     if (!sessao) throw new Error(`Sessão não encontrada: ${sessaoId}`)
+    if (
+      sessao.tipo === 'estudo' &&
+      dados.ordem_questoes !== undefined &&
+      dados.ordem_questoes.length > LIMITE_QUESTOES_ESTUDO
+    ) {
+      throw new Error(`Sessão de estudo aceita no máximo ${LIMITE_QUESTOES_ESTUDO} questões.`)
+    }
     Object.assign(sessao, dados, { atualizado_em: agora() })
     return sessao
   }
@@ -372,21 +884,45 @@ export class MockRepositorio implements Repositorio {
     sessao.atualizado_em = agora()
   }
 
-  async abandonarSessao(sessaoId: string): Promise<void> {
-    const sessao = await this.getSessao(sessaoId)
-    if (!sessao) throw new Error(`Sessão não encontrada: ${sessaoId}`)
-    sessao.status = 'abandonada'
-    sessao.fim = agora()
-    sessao.atualizado_em = agora()
+  async excluirSessao(sessaoId: string): Promise<SessaoExcluida> {
+    const indice = sessoes.findIndex((s) => s.id === sessaoId)
+    if (indice < 0) throw new Error(`Sessão não encontrada: ${sessaoId}`)
+    const sessao = clonarSessao(sessoes[indice])
+    const rascunho = rascunhos.find((r) => r.sessao_id === sessaoId)
+    const snapshot: SessaoExcluida = {
+      sessao,
+      rascunho: rascunho ? clonarRascunho(rascunho) : null,
+    }
+
+    sessoes.splice(indice, 1)
+    const indiceRascunho = rascunhos.findIndex((r) => r.sessao_id === sessaoId)
+    if (indiceRascunho >= 0) rascunhos.splice(indiceRascunho, 1)
+    for (let i = tentativas.length - 1; i >= 0; i--) {
+      if (tentativas[i].sessao_id === sessaoId) tentativas.splice(i, 1)
+    }
+    return snapshot
+  }
+
+  async restaurarSessaoExcluida(dados: SessaoExcluida): Promise<void> {
+    if (!sessoes.some((s) => s.id === dados.sessao.id)) {
+      sessoes.push(clonarSessao(dados.sessao))
+    }
+    if (dados.rascunho) {
+      const rascunho = dados.rascunho
+      if (!rascunhos.some((r) => r.sessao_id === rascunho.sessao_id)) {
+        rascunhos.push(clonarRascunho(rascunho))
+      }
+    }
   }
 
   async getRascunhoSessao(sessaoId: string): Promise<RascunhoSessao | null> {
+    await esperar()
     return rascunhos.find((r) => r.sessao_id === sessaoId) ?? null
   }
 
   async salvarRascunhoSessao(
     sessaoId: string,
-    respostas: Record<string, { alternativa: string; chutei: boolean }>,
+    respostas: Record<string, RespostaRascunho>,
   ): Promise<RascunhoSessao> {
     const existente = rascunhos.find((r) => r.sessao_id === sessaoId)
     if (existente) {
@@ -586,10 +1122,20 @@ export class MockRepositorio implements Repositorio {
   }
 
   async getQuestoes(filtros: FiltroQuestoes = {}): Promise<Questao[]> {
+    await esperar()
+    if (acervoVazioMock && Object.keys(filtros).length > 0) return []
     let lista = [...questoes]
     if (filtros.ano !== undefined) lista = lista.filter((q) => q.ano === filtros.ano)
     if (filtros.disciplina) lista = lista.filter((q) => q.disciplina === filtros.disciplina)
+    if (filtros.disciplinas?.length) {
+      const selecionadas = new Set(filtros.disciplinas)
+      lista = lista.filter((q) => selecionadas.has(q.disciplina))
+    }
     if (filtros.topico_id) lista = lista.filter((q) => q.topico_id === filtros.topico_id)
+    if (filtros.topicos?.length) {
+      const selecionados = new Set(filtros.topicos)
+      lista = lista.filter((q) => q.topico_id !== null && selecionados.has(q.topico_id))
+    }
     if (filtros.idioma_texto) {
       lista = lista.filter((q) => q.idioma_texto === filtros.idioma_texto)
     }
@@ -605,10 +1151,23 @@ export class MockRepositorio implements Repositorio {
   }
 
   async getQuestao(questaoId: string): Promise<Questao | null> {
+    await esperar()
     return questoesPorId.get(questaoId) ?? null
   }
 
+  async getTopicos(filtros: FiltroTopicos = {}): Promise<Topico[]> {
+    await esperar()
+    let lista = [...topicos]
+    if (filtros.area) lista = lista.filter((t) => t.area === filtros.area)
+    if (filtros.areas?.length) {
+      const selecionadas = new Set(filtros.areas)
+      lista = lista.filter((t) => selecionadas.has(t.area))
+    }
+    return lista
+  }
+
   async getVersaoAcervoAtual(): Promise<string | null> {
+    await esperar()
     return VERSAO_ACERVO
   }
 

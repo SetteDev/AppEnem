@@ -2,13 +2,26 @@
 // Os tipos derivam de docs/modelo-de-dados.md.
 // A implementação real (Fase 5) preenche a mesma interface sem alterar a UI.
 
-export { repositorio, MockRepositorio, USUARIO_DESENVOLVIMENTO } from './mock-repository'
-export type { Repositorio } from './repository'
+export {
+  repositorio,
+  MockRepositorio,
+  USUARIO_DESENVOLVIMENTO,
+  aplicarCenarioInicio,
+  getCenarioInicio,
+  getLatenciaMock,
+  setLatenciaMock,
+  getAcervoVazioMock,
+  setAcervoVazioMock,
+} from './mock-repository'
+export type { CenarioInicio } from './mock-repository'
+export { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
+export type { Repositorio, SessaoExcluida } from './repository'
 export type {
   NovaSessao,
   NovaRedacao,
   NovaCorrecao,
   FiltroQuestoes,
+  FiltroTopicos,
 } from './repository'
 
 // Tipos do modelo de dados (exportados para a Fase 2.3 e seguintes)
@@ -34,6 +47,7 @@ export type {
   Sessao,
   SessaoFiltros,
   RascunhoSessao,
+  RespostaRascunho,
   Tentativa,
   MarcacaoQuestao,
   Revisao,

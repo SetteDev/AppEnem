@@ -14,8 +14,8 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - Preferências, incluindo o idioma padrão.
 
 **Acervo compartilhado (o mesmo para todas as contas):**
-- Pacote versionado no Supabase Storage, com cópia local no aparelho. Contém questões, variantes de idioma, imagens e metadados.
-- O banco Supabase guarda apenas dados pessoais e referências/IDs das questões; as questões em si não são copiadas para as tabelas de cada conta.
+- Pacote versionado no GitHub Releases (repositório público, tag `acervo-vX`), com cópia local no aparelho. Contém questões, variantes de idioma, imagens e metadados.
+- O banco Postgres do Supabase guarda apenas dados pessoais e referências/IDs do acervo (`questao_id`, `versao_acervo`); não guarda enunciados nem imagens, que ficam no pacote compartilhado.
 - O acervo é baixado de novo ao trocar de aparelho; não entra no backup pessoal.
 
 ## Fonte e conteúdo
@@ -34,7 +34,7 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - A posição no caderno azul identifica também o dia de prova: 1–90 = 1º dia, 91–180 = 2º dia. Usado pela Prova Inteira.
 
 ## Versões do pacote
-- O pipeline publica um pacote versionado no Storage. O app baixa a versão e só procura atualização quando há uma nova versão publicada.
+- O pipeline publica um pacote versionado no GitHub Releases (repositório público, tag `acervo-vX`). O app baixa a versão e só procura atualização quando há uma nova versão publicada.
 - A versão do acervo é fixada ao iniciar a sessão e a sessão termina nela. Sessão retomada continua na versão original, incluindo o estado de anulação daquela versão.
 - Publicar uma nova versão não altera sessões já iniciadas; apenas as novas usam a versão atualizada.
 - Não há recálculo por mudança de gabarito.
@@ -57,6 +57,6 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - A redação usa a proposta associada ao acervo quando existir, com identificação de ano e proposta; também aceita tema livre com título informado pela pessoa.
 
 ## Armazenamento no aparelho
-- APK leve. O pacote de acervo é versionado, baixado do Supabase Storage no primeiro uso e atualizável sem novo APK.
-- Imagens ficam no sistema de arquivos do Capacitor. O IndexedDB (Dexie) guarda só metadados e dados do usuário.
-- Usar `navigator.storage.persist()` e manter backup no Supabase.
+- APK leve. O pacote de acervo é versionado, baixado do GitHub Releases no primeiro uso e atualizável sem novo APK.
+- Imagens ficam no sistema de arquivos do Capacitor. O IndexedDB (Dexie) guarda só metadados e dados do usuário; toda leitura do app é local.
+- Usar `navigator.storage.persist()` e manter backup dos dados pessoais no Supabase.

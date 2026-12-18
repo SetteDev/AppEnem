@@ -1,0 +1,41 @@
+.dev-estudo {
+  margin-top: var(--space-8);
+}
+
+.dev-estudo__hint {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dev-estudo__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dev-estudo__options .button {
+  flex: 1 1 140px;
+  min-width: 140px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.dev-estudo__options .button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: none;
+}
+
+.dev-estudo__current {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  line-height: 1.125rem;
+}
+
+.dev-estudo__current strong {
+  color: var(--color-text);
+}

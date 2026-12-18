@@ -1,0 +1,132 @@
+/* Toast de desfazer (docs/componentes-base.md, seção 9). Invertido em
+   relação aos cards da tela: pílula escura compacta de 48px, sem borda, com
+   barra de contagem regressiva absoluta recortada pelos cantos. Fica 12px
+   acima da BottomNav: 68px da barra + 12px da margem inferior + 12px de folga. */
+
+.toast {
+  --toast-bg: var(--color-text);
+  --toast-fg: #f6f6f2;
+  --toast-action: #a7d7c8;
+  --toast-tap: rgb(246 246 242 / 10%);
+
+  position: fixed;
+  right: calc(var(--sar) + 20px);
+  bottom: calc(var(--sab) + 92px);
+  left: calc(var(--sal) + 20px);
+  z-index: 25;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--toast-bg);
+  box-shadow: var(--shadow-medium);
+  animation: toast-in 220ms var(--ease-out);
+}
+
+[data-theme='dark'] .toast {
+  --toast-bg: #34483f;
+  --toast-fg: #f6f6f2;
+  --toast-action: var(--color-focus);
+}
+
+.toast__content {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.toast__message {
+  margin: 0;
+  color: var(--toast-fg);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.toast__action {
+  display: inline-flex;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  margin-right: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--toast-action);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+
+.toast__action:active {
+  background: var(--toast-tap);
+  transform: scale(0.97);
+}
+
+.toast__action:focus-visible {
+  outline-color: var(--toast-action);
+  outline-offset: -2px;
+}
+
+.toast__progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.toast__progress-fill {
+  display: block;
+  height: 100%;
+  background: #91c5b5;
+  transform-origin: left center;
+  animation: toast-progress var(--toast-duration) linear forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toast__action:hover {
+    background: var(--toast-tap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+
+  .toast__progress-fill {
+    animation: none !important;
+    transform: none;
+  }
+}

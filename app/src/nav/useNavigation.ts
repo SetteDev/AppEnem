@@ -3,6 +3,8 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
 import { BAR_ROUTES, type RouteId } from './routes'
 
+export type BackHandler = () => boolean
+
 export type Navigation = {
   stack: RouteId[]
   current: RouteId
@@ -14,6 +16,7 @@ export type Navigation = {
   openOverlay: (id: string) => void
   closeOverlay: (id: string) => void
   setUnsavedChanges: (value: boolean) => void
+  setBackHandler: (handler: BackHandler | null) => void
   back: () => boolean
   requestExit: () => void
   confirmExit: () => void
@@ -31,10 +34,15 @@ export function useNavigation(): Navigation {
 
   // `dirty` fica fora do ref de propósito: a saída não depende mais dele.
   const stateRef = useRef({ stack, overlays, pendingExit })
+  const backHandlerRef = useRef<BackHandler | null>(null)
 
   useEffect(() => {
     stateRef.current = { stack, overlays, pendingExit }
   }, [stack, overlays, pendingExit])
+
+  const setBackHandler = useCallback((handler: BackHandler | null) => {
+    backHandlerRef.current = handler
+  }, [])
 
   const navigate = useCallback((id: RouteId) => {
     // Abas são telas-raiz: trocar de aba substitui a tela atual.
@@ -58,6 +66,9 @@ export function useNavigation(): Navigation {
     if (currentOverlays.length > 0) {
       // A sobreposição roda a própria animação de saída e se remove via onClose.
       setCloseRequest((count) => count + 1)
+      return true
+    }
+    if (backHandlerRef.current?.()) {
       return true
     }
     if (currentStack.length > 1) {
@@ -126,6 +137,7 @@ export function useNavigation(): Navigation {
     openOverlay,
     closeOverlay,
     setUnsavedChanges: setDirty,
+    setBackHandler,
     back,
     requestExit,
     confirmExit,

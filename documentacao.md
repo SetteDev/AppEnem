@@ -12,7 +12,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Modelo de dados | `docs/modelo-de-dados.md` | Modelo lógico: entidades, campos, chaves e relações. Origem dos tipos do repositório e do schema do Supabase |
 | Sessões | `docs/sessoes.md` | Tentativas, rascunho, conclusão, abandono, filtros, Prova Inteira |
 | Vingança de Erros | `docs/vinganca-de-erros.md` | Carências, intervalos, marcações de erro, Chute Certo, Modo Sobrevivência |
-| Contas e sincronização | `docs/contas-e-sync.md` | Login, troca de aparelho, exclusão, sincronização, backup, separação por conta |
+| Contas e sincronização | `docs/contas-e-sync.md` | Login, cadastro aberto, vários aparelhos, LGPD (exportação e exclusão), sincronização, backup, separação por conta |
 | IA e redação | `docs/ia-e-redacao.md` | Configuração dos modelos, chamadas, falhas, Esqueleto Guiado, Redação Completa, notas |
 | Interface e Android | `docs/interface-e-android.md` | Casca visual, botão voltar, área segura, teclado, notificações, haptics |
 | Exportação | `docs/exportacao-obsidian.md` | Exportação para o Obsidian |
@@ -25,7 +25,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Pendências | `docs/pendencias.md` | Itens em aberto que não bloqueiam |
 
 ## Escopo
-- Uso fechado: o dono do projeto e poucas pessoas conhecidas. As contas são criadas manualmente pelo dono; não há cadastro público.
+- Duas versões no mesmo repositório (open source): a **versão pública**, com cadastro aberto no Supabase Auth (recuperação de senha por e-mail) e suporte a vários aparelhos por conta, e a **versão completa com IA**. Ambas compartilham o mesmo código e o mesmo backend.
 - Foco no ENEM 2027.
 - Distribuição por APK.
 - **Login:** o app entregue exige login para abrir. Durante o desenvolvimento, o app abre sem login, para a casca e os testes não dependerem do Auth.

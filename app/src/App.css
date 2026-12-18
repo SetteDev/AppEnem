@@ -10,6 +10,38 @@
   background: var(--color-bg);
 }
 
+.app-shell::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  height: calc(var(--sat) + var(--space-3));
+  background: linear-gradient(180deg, var(--color-bg) var(--sat), transparent 100%);
+  pointer-events: none;
+}
+
+.app-shell::after {
+  content: '';
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  height: calc(var(--sab) + var(--space-16));
+  background: linear-gradient(
+    0deg,
+    var(--color-bg) calc(var(--sab) + var(--space-6)),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.app-shell--fullscreen::after {
+  display: none;
+}
+
 .app-content {
   display: flex;
   flex: 1 1 auto;

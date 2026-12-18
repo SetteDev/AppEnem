@@ -24,7 +24,7 @@ Variantes: `primary`, `secondary` (text), `danger`.
 |--------|--------------|-------|-------|
 | default | primary | on-primary | — |
 | hover | primary com opacidade 0,92 | on-primary | — |
-| focus | primary | on-primary | anel com `color-focus`, 2 px |
+| focus | primary | on-primary | anel com `color-focus`, 2 px, interno (`outline-offset: -2px`); no `primary`, anel `on-primary` |
 | active/pressed | primary escurecido ~8% | on-primary | — |
 | disabled | surface-alt | text-muted | — |
 | selected (apenas secondary) | surface-alt | primary | border-strong |
@@ -184,6 +184,19 @@ Adicionados em 2026-12-10 para a tela Início (terceira rodada da 2.3b, com ajus
 - **Quatro ícones gerais**, um por área do ENEM: Linguagens (página com linhas), Ciências Humanas (globo), Matemática (régua) e Ciências da Natureza (folha). Traço 1.7, grid 24, `currentColor`, alinhados ao traço dos ícones de navegação.
 - **Uso:** apenas onde a área for informação útil. Hoje, só na lista de revisões do Início (24 px, `text-muted`, ao lado do nome da disciplina). **Não espalhar de forma decorativa** — decisão do dono, 2026-12-10: usar só onde fizer sentido, sem repetir em toda tela que citar uma disciplina.
 - **Mapeamento:** por trecho do nome da disciplina (`lingua`, `matem`, `natureza`, `human`), com `null` quando não reconhecer — nesse caso o texto aparece sem ícone. Atenção: tem de ser `lingua`, não `linguagem` — o plural “Linguagens” tem N antes do S e não casa com `linguagem` (defeito corrigido na quarta rodada da 2.3b).
+
+---
+
+## 9. Toast de desfazer
+
+Aviso temporário no rodapé da tela para confirmar uma ação destrutiva e oferecer reversão (decisão do dono, 2026-12-18; visual invertido e compacto definido pelo dono em 2026-12-18).
+
+- **Forma:** pílula alta e compacta (`height: 48px`), cantos de 13 px, sem borda, `overflow: hidden` para a barra respeitar o recorte dos cantos e `shadow-medium` de elevação. Largura `calc(100% - 40px)` centralizada (`20px` de margem lateral + áreas seguras), posicionada 12 px acima da `BottomNav` (`bottom: calc(var(--sab) + 92px)`). O conteúdo usa `display: flex; align-items: center; justify-content: space-between; padding: 0 16px` com `line-height: 1` no texto e no botão para centralização vertical exata; a barra de progresso fica fora do fluxo (`position: absolute; left: 0; bottom: 0; height: 2px`).
+- **Aparência invertida (alto contraste):** fundo escuro `--color-text` do tema claro (`#20332F`; no tema escuro, equivalente harmônico `#34483F`), texto principal claro `#F6F6F2` em Karla 400 `0.875rem` e ação **Desfazer** em Karla 700 `0.9375rem` verde-claro **`#A7D7C8`** (o `focus` do tema escuro; ajuste do dono em 2026-12-18 para reforçar o contraste), com alvo de toque mínimo de 48 dp. Não se parece com os cards claros da tela (`surface`/`surface-alt`).
+- **Duração:** 5 s, com barra de contagem regressiva `position: absolute; left: 0; bottom: 0; height: 3px`, trilha `rgba(255, 255, 255, 0.16)` e preenchimento sólido **`#91C5B5`** (sem opacidade reduzida), recortada pelos cantos, diminuindo da esquerda para a direita via `transform: scaleX()`.
+- **Movimento:** entrada por `transform` (`translateY(8px)`) + `opacity` em ~220 ms; `prefers-reduced-motion` remove as animações e mantém a barra estática.
+- **Acessibilidade:** `role="status"` e `aria-live="polite"`; a ação visível é **Desfazer**; foco de teclado com contorno na cor da ação desenhado por dentro.
+- **Texto:** mensagem curta `Sessão abandonada` (sem “e apagada” e sem ponto final).
 
 ---
 

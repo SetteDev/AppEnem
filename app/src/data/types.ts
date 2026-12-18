@@ -39,6 +39,8 @@ export interface Sessao {
   idioma_texto: IdiomaTexto
   filtros_json: SessaoFiltros
   ordem_questoes: QuestaoId[]
+  /** Índice, em `ordem_questoes`, da questão exibida. docs/sessoes.md. */
+  posicao_atual: number
   versao_acervo: VersaoAcervo
   tempo_limite_min: number | null
   inicio: string
@@ -50,6 +52,8 @@ export interface Sessao {
 export interface SessaoFiltros {
   tipo?: TipoSessao
   ano?: number
+  /** Seleção multi-edição da Nova sessão; `ano` continua para 1 edição. */
+  anos?: number[]
   edicao?: string
   disciplinas?: string[]
   topicos?: TopicoId[]
@@ -57,11 +61,17 @@ export interface SessaoFiltros {
   modo_selecao?: string
 }
 
+export interface RespostaRascunho {
+  alternativa: string
+  chutei: boolean
+  confirmada?: boolean
+}
+
 export interface RascunhoSessao {
   id: string
   sessao_id: SessaoId
   usuario_id: UsuarioId
-  respostas_json: Record<string, { alternativa: string; chutei: boolean }>
+  respostas_json: Record<string, RespostaRascunho>
   idioma_texto: IdiomaTexto
   criado_em: string
   atualizado_em: string

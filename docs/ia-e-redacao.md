@@ -42,7 +42,7 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 - Nada disso inclui identificadores pessoais (ver "Chamadas e dados enviados").
 
 ## Rascunho e envio
-- Salvamento automático local enquanto a pessoa escreve; a versão atual é sincronizada por `updated_at`, sem histórico de versões. Uma nova revisão só é criada quando a pessoa envia para correção.
+- Salvamento automático local imediato enquanto a pessoa escreve (Dexie); a versão atual é enviada ao Supabase em lotes/debounce pela `fila_sync` e sincronizada por `updated_at`, sem histórico de versões. Uma nova revisão só é criada quando a pessoa envia para correção.
 - O rascunho de redação fica local e é sincronizado por conta; ao voltar, a pessoa pode continuar ou excluir.
 - A redação é editável **somente antes de enviar**. Depois de enviada, fica bloqueada: não pode ser editada nem reenviada para correção.
 - Para escrever de novo sobre a mesma proposta, a pessoa cria uma nova redação, com correção própria.

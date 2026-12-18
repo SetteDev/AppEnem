@@ -24,6 +24,15 @@
   pointer-events: none;
 }
 
+.app-shell:has(.home--survival)::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-secondary) 42%, var(--color-bg)) 0%,
+    color-mix(in srgb, var(--color-secondary) 40%, var(--color-bg)) var(--sat),
+    transparent 100%
+  );
+}
+
 .home__intro {
   display: flex;
   flex-direction: column;
@@ -142,26 +151,26 @@
 }
 
 .home__greeting-block {
-  margin: calc(var(--space-6) + var(--space-1)) 0 var(--space-6);
+  margin: var(--space-5) 0 var(--space-4);
 }
 
 .home__greeting {
   color: var(--color-text);
   font-family: var(--font-display);
+  font-size: 3.75rem;
   font-weight: 700;
+  line-height: 0.88;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.home__greeting-salutation {
-  display: block;
-  font-size: 2.5rem;
-  line-height: 1.1;
-}
-
+.home__greeting-salutation,
 .home__greeting-name {
-  display: block;
-  font-size: 3rem;
-  line-height: 1.08;
+  display: inline;
+}
+
+.home .card--organic {
+  padding: var(--space-4) var(--space-5);
 }
 
 .home__reviews {
@@ -179,7 +188,7 @@
 }
 
 .home__review-title {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.5rem;
 }
@@ -206,8 +215,8 @@
 .home__review-list {
   display: grid;
   gap: var(--space-1);
-  margin: var(--space-3) 0 0;
-  padding: var(--space-2) 0 0;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) 0 0;
   border-top: 1px solid var(--color-border);
   list-style: none;
 }
@@ -227,8 +236,8 @@
   border: 0;
   background: transparent;
   color: var(--color-text);
-  font-size: 1.125rem;
-  line-height: 1.625rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
@@ -249,8 +258,8 @@
 
 .home__review-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   color: var(--color-text-muted);
 }
 
@@ -263,8 +272,8 @@
 
 .home__review-age {
   color: var(--color-text-muted);
-  font-size: 1rem;
-  line-height: 1.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   white-space: nowrap;
 }
 
@@ -283,16 +292,31 @@
 }
 
 .home__sessions-title {
-  margin: calc(var(--space-6) + var(--space-1)) 0 var(--space-3);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.5rem;
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.625rem;
 }
 
 .home__session-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.home__session-empty-title {
+  margin-bottom: var(--space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.home__session-more {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0.01em;
 }
 
 .home__session-top {
@@ -322,14 +346,14 @@
 
 .home__session-title {
   margin-top: var(--space-2);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
-  line-height: 1.625rem;
+  line-height: 1.5rem;
 }
 
 .home__session-progress {
   height: var(--space-2);
-  margin: calc(var(--space-2) + (var(--space-1) / 2)) 0 var(--space-4);
+  margin: calc(var(--space-2) + (var(--space-1) / 2)) 0 var(--space-1);
   overflow: hidden;
   border-radius: var(--radius-full);
   background: var(--color-surface-alt);
@@ -362,6 +386,43 @@
   margin-top: var(--space-3);
   padding: var(--space-2) var(--space-4);
   font-weight: 600;
+}
+
+.home__card-action.button--secondary {
+  min-height: 48px;
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.home__card-action--quiet.button--secondary {
+  width: auto;
+  align-self: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home__card-action-chevron {
+  width: 18px;
+  height: 18px;
+}
+
+.card--organic .home__card-action {
+  margin-top: var(--space-3);
+}
+
+.home__review-list + .home__card-action {
+  margin-top: var(--space-2);
+}
+
+.home__auxiliary + .home__card-action {
+  margin-top: var(--space-4);
+}
+
+.home__auxiliary + .home__card-action--quiet {
+  margin-top: var(--space-1);
 }
 
 .home__mode-error {

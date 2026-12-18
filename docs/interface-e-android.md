@@ -18,6 +18,7 @@ Casca visual e comportamento do app no Android.
 - Notificações locais: (1) lembrete diário às 18h (configurável), só quando houver revisões vencidas; (2) alerta de redação após 21 dias sem escrever.
 - **Botão voltar:** primeiro fecha o que estiver aberto (modal, folha ou painel). Depois volta uma tela na navegação. Só então sai do app. Confirmar saída apenas quando houver entrada não salva.
 - **Área segura e edge-to-edge:** conteúdo sempre com espaçamento para as barras do sistema. Testar com navegação por gestos e com navegação de três botões.
+- **Barra de status e base (decisão de 2026-12-11):** a casca pinta um degradê fixo no topo (`.app-shell::before`, altura `calc(var(--sat) + var(--space-3))`, de `--color-bg` até transparente, sem eventos) para o conteúdo rolável não aparecer atrás do relógio e dos ícones do sistema; no Modo Sobrevivência o degradê usa `color-mix` de `--color-secondary` com `--color-bg`. Na base, `.app-shell::after` (altura `calc(var(--sab) + var(--space-16))`, cobertura sólida até `calc(var(--sab) + var(--space-6))`, `z-index: 9`, atrás da `BottomNav`) desvaneia o conteúdo antes da barra flutuante.
 - **Teclado:** campos longos (redação, cadastro, chat com IA) nunca podem ficar escondidos pelo teclado. Testar no aparelho.
 
 ## Como usar o Impeccable neste projeto
@@ -57,7 +58,7 @@ Decidido em 2026-12-07: como o dono e o agente veem o resultado como um app, e n
 - Contêiner da WebView e insets: `adb shell uiautomator dump` (posição por elemento vem do DOM, não dali).
 - Testar o botão voltar: `adb shell input keyevent 4`.
 - Erros: `adb logcat` (WebView e Android).
-- **Vários cenários de dados (pedido do dono, 2026-12-10):** telas com listas não se verificam com um só caso. Repetir o build com o mock variado — **listas cheias** (mais itens do que a tela mostra, para exercitar o “+N”), **listas vazias** (estado vazio) e o **caso padrão** —, tirar print de cada um e devolver o mock ao original antes do APK final (conferir com `git diff`). Foi assim que apareceu o defeito do ícone de Linguagens, que passava batido com uma revisão só.
+- **Vários cenários de dados (pedido do dono, 2026-12-10):** telas com listas não se verificam com um só caso. Repetir o build com o mock variado — **listas cheias** (mais itens do que a tela mostra, para exercitar o “+N”), **listas vazias** (estado vazio) e o **caso padrão** —, tirar print de cada um e devolver o mock ao original antes do APK final (conferir com `git diff`). Foi assim que apareceu o defeito do ícone de Linguagens, que passava batido com uma revisão só. Desde 2026-12-11 a tela Configurações (ainda placeholder) tem um **seletor temporário** com os cenários Vazio, Normal e Cheio, que troca os dados falsos sem editar o mock; ele deve sair na 2.3g.
 - Depurar a WebView de longe: `chrome://inspect` no Chrome do PC.
 - O navegador embutido do Qoder **não** serve para isso: não tem botão voltar, teclado do Capacitor, haptics nem insets.
 

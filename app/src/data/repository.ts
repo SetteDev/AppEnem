@@ -17,13 +17,16 @@ import type {
   PropostaRedacao,
   Questao,
   RascunhoSessao,
+  RespostaRascunho,
   Revisao,
   Redacao,
   RedacaoId,
   Sessao,
+  SessaoFiltros,
   SessaoId,
   StatusCorrecao,
   Tentativa,
+  Topico,
   TopicoId,
   TipoRedacao,
   TipoSessao,
@@ -31,20 +34,36 @@ import type {
   VersaoAcervo,
 } from './types'
 
+export const LIMITE_SESSOES_ABERTAS: Record<TipoSessao, number> = {
+  estudo: 3,
+  prova_inteira: 1,
+}
+
+/** Limite de questões por sessão de estudo na criação (docs/sessoes.md). */
+export const LIMITE_QUESTOES_ESTUDO = 60
+
+/** Instantâneo necessário para desfazer a exclusão de uma sessão abandonada. */
+export type SessaoExcluida = {
+  sessao: Sessao
+  rascunho: RascunhoSessao | null
+}
+
 export interface Repositorio {
   /* Sessões */
   getSessoesAbertas(usuarioId: UsuarioId): Promise<Sessao[]>
+  getSessoesConcluidas(usuarioId: UsuarioId, incluirArquivadas?: boolean): Promise<Sessao[]>
   getSessao(sessaoId: SessaoId): Promise<Sessao | null>
   criarSessao(dados: NovaSessao): Promise<Sessao>
   atualizarSessao(sessaoId: SessaoId, dados: Partial<Sessao>): Promise<Sessao>
   concluirSessao(sessaoId: SessaoId): Promise<void>
-  abandonarSessao(sessaoId: SessaoId): Promise<void>
+  excluirSessao(sessaoId: SessaoId): Promise<SessaoExcluida>
+  restaurarSessaoExcluida(dados: SessaoExcluida): Promise<void>
 
   /* Rascunho de sessão */
   getRascunhoSessao(sessaoId: SessaoId): Promise<RascunhoSessao | null>
   salvarRascunhoSessao(
     sessaoId: SessaoId,
-    respostas: Record<string, { alternativa: string; chutei: boolean }>,
+    respostas: Record<string, RespostaRascunho>,
   ): Promise<RascunhoSessao>
 
   /* Tentativas (só inserção) */
@@ -95,6 +114,7 @@ export interface Repositorio {
   /* Acervo (compartilhado) */
   getQuestoes(filtros?: FiltroQuestoes): Promise<Questao[]>
   getQuestao(questaoId: string): Promise<Questao | null>
+  getTopicos(filtros?: FiltroTopicos): Promise<Topico[]>
   getVersaoAcervoAtual(): Promise<VersaoAcervo | null>
   getColaDeBolso(topicoId?: TopicoId): Promise<ColaDeBolso[]>
   getPropostasRedacao(): Promise<PropostaRedacao[]>
@@ -111,7 +131,7 @@ export interface NovaSessao {
   usuario_id: UsuarioId
   tipo: TipoSessao
   idioma_texto: IdiomaTexto
-  filtros_json: Record<string, unknown>
+  filtros_json: SessaoFiltros
   versao_acervo: VersaoAcervo
   tempo_limite_min?: number | null
 }
@@ -140,11 +160,24 @@ export interface NovaCorrecao {
 export interface FiltroQuestoes {
   ano?: number
   disciplina?: string
+  /** Lista fechada de disciplinas do filtro da sessão (docs/sessoes.md). */
+  disciplinas?: string[]
   topico_id?: TopicoId
+  /** Lista fechada de tópicos do filtro da sessão (docs/sessoes.md). */
+  topicos?: TopicoId[]
+  /**
+   * Variante do texto. Na casca o acervo falso só tem a linha `pt`; a regra de
+   * usar a linha do idioma escolhido e cair para `pt` é do acervo real (5 e 6).
+   */
   idioma_texto?: IdiomaTexto
   status?: 'normal' | 'anulada'
   classificacao_confirmada?: boolean
   limite?: number
   offset?: number
+}
+
+export interface FiltroTopicos {
+  area?: string
+  areas?: string[]
 }
 

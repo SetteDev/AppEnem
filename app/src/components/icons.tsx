@@ -30,6 +30,17 @@ export function HomeIcon({ filled, className }: IconProps) {
   )
 }
 
+export function ArrowBackIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M19.4 12H4.6" />
+        <path d="m10.4 5.8-6.2 6.2 6.2 6.2" />
+      </g>
+    </svg>
+  )
+}
+
 export function BookIcon({ filled, className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
@@ -218,6 +229,79 @@ export function GearIcon({ filled, className }: IconProps) {
         <g {...STROKE} strokeWidth={1.5}>
           <path d="M12 3.9 13.6 1.8 15.9 2.5 16.2 5.1 17.7 6.3 20.3 5.9 21.5 8 19.9 10 20.1 12 22.2 13.6 21.5 15.9 18.9 16.2 17.7 17.7 18.1 20.3 16 21.5 14 19.9 12 20.1 10.4 22.2 8.1 21.5 7.8 18.9 6.3 17.7 3.7 18.1 2.5 16 4.1 14 3.9 12 1.8 10.4 2.5 8.1 5.1 7.8 6.3 6.3 5.9 3.7 8 2.5 10 4.1Z" />
           <circle cx="12" cy="12" r="3.1" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <path {...STROKE} strokeWidth={2.2} d="m5.5 12.5 4.2 4.2 8.8-9.2" />
+    </svg>
+  )
+}
+
+export function CloseIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE} strokeWidth={2.1}>
+        <path d="m6.5 6.5 11 11" />
+        <path d="m17.5 6.5-11 11" />
+      </g>
+    </svg>
+  )
+}
+
+export function MoreHorizontalIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <circle cx="6" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="18" cy="12" r="1.6" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function PlusIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE} strokeWidth={2.1}>
+        <path d="M12 5.2v13.6" />
+        <path d="M5.2 12h13.6" />
+      </g>
+    </svg>
+  )
+}
+
+export function GridIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      </g>
+    </svg>
+  )
+}
+
+export function GuessIcon({ filled, className }: { filled?: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      {filled ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M12 2.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4Zm-1.2 13.7a1.2 1.2 0 1 1 2.4 0 1.2 1.2 0 0 1-2.4 0Zm1.4-3.1h-1.6v-.5c0-1.1.5-1.8 1.5-2.5.8-.5 1.2-.9 1.2-1.6 0-.8-.6-1.3-1.5-1.3-.9 0-1.5.5-1.7 1.4l-1.6-.4c.4-1.6 1.6-2.5 3.4-2.5 2 0 3.2 1.1 3.2 2.7 0 1.2-.6 2-1.8 2.7-.8.5-1.1.9-1.1 1.6v.4Z"
+        />
+      ) : (
+        <g {...STROKE}>
+          <circle cx="12" cy="12" r="8.6" />
+          <path d="M9.6 9.3a2.5 2.5 0 0 1 4.7 1.1c0 1.4-2.3 2-2.3 3.3" />
+          <path d="M12 16.7h.01" />
         </g>
       )}
     </svg>

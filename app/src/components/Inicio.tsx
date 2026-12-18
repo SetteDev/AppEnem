@@ -105,8 +105,12 @@ export function Inicio({ onNavigate }: Props) {
         ])
 
         if (active) {
+          const sessoesOrdenadas = [...sessoes].sort(
+            (a, b) =>
+              Date.parse(b.sessao.atualizado_em) - Date.parse(a.sessao.atualizado_em),
+          )
           setData({
-            sessoes,
+            sessoes: sessoesOrdenadas,
             revisoes,
             totalRevisoes: revisoesVencidas.length,
             preferencias,
@@ -147,6 +151,8 @@ export function Inicio({ onNavigate }: Props) {
   }
 
   const sessoes = data?.sessoes ?? []
+  const sessoesVisiveis = sessoes.slice(0, 2)
+  const sessoesExcedentes = Math.max(0, sessoes.length - sessoesVisiveis.length)
   const revisoes = data?.revisoes ?? []
   const revisoesVencidas = data?.totalRevisoes ?? 0
   const survivalMode = data?.preferencias?.modo_sobrevivencia ?? false
@@ -193,7 +199,7 @@ export function Inicio({ onNavigate }: Props) {
           <p className="home__greeting">
             <span className="home__greeting-salutation">
               {saudacao}
-              {nome ? ',' : ''}
+              {nome ? `, ` : ''}
             </span>
             {nome ? <span className="home__greeting-name">{nome}</span> : null}
           </p>
@@ -279,10 +285,17 @@ export function Inicio({ onNavigate }: Props) {
 
             <Button
               variant="secondary"
-              className="home__card-action"
+              className={`home__card-action${revisoesVencidas === 0 ? ' home__card-action--quiet' : ''}`}
               onClick={() => onNavigate('erros')}
             >
-              {revisoesVencidas > 0 ? 'Revisar agora' : 'Abrir Caderno de Erros'}
+              {revisoesVencidas > 0 ? (
+                'Revisar agora'
+              ) : (
+                <>
+                  <span>Abrir Caderno de Erros</span>
+                  <ChevronIcon className="home__card-action-chevron" />
+                </>
+              )}
             </Button>
           </Card>
 
@@ -294,11 +307,11 @@ export function Inicio({ onNavigate }: Props) {
             <div className="home__session-list">
               {sessoes.length === 0 ? (
                 <Card>
-                  <p className="home__body">
+                  <h3 className="home__session-empty-title">Nenhuma sessão aberta</h3>
+                  <p className="home__auxiliary">
                     Inicie um estudo para responder questões no seu ritmo.
                   </p>
                   <Button
-                    variant="secondary"
                     className="home__card-action"
                     onClick={() => onNavigate('estudo')}
                   >
@@ -306,40 +319,49 @@ export function Inicio({ onNavigate }: Props) {
                   </Button>
                 </Card>
               ) : (
-                sessoes.map((item) => {
-                  const detalhes = descreverSessao(item)
-                  const progresso = detalhes.total > 0 ? detalhes.respondidas / detalhes.total : 0
-                  return (
-                    <Card key={item.sessao.id}>
-                      <div className="home__session-top">
-                        <span className="home__session-badge">{detalhes.origem}</span>
-                        <span className="home__session-count">
-                          {detalhes.respondidas} / {detalhes.total}
-                        </span>
-                      </div>
-                      <h3 className="home__session-title">{detalhes.titulo}</h3>
-                      <div
-                        className="home__session-progress"
-                        role="progressbar"
-                        aria-label={`Progresso em ${detalhes.titulo}`}
-                        aria-valuemin={0}
-                        aria-valuemax={detalhes.total}
-                        aria-valuenow={detalhes.respondidas}
-                      >
-                        <span
-                          className="home__session-progress-fill"
-                          style={{ transform: `scaleX(${progresso})` }}
-                        />
-                      </div>
-                      <Button
-                        className="home__card-action"
-                        onClick={() => onNavigate(detalhes.route)}
-                      >
-                        Retomar sessão
-                      </Button>
-                    </Card>
-                  )
-                })
+                <>
+                  {sessoesVisiveis.map((item) => {
+                    const detalhes = descreverSessao(item)
+                    const progresso =
+                      detalhes.total > 0 ? detalhes.respondidas / detalhes.total : 0
+                    return (
+                      <Card key={item.sessao.id}>
+                        <div className="home__session-top">
+                          <span className="home__session-badge">{detalhes.origem}</span>
+                          <span className="home__session-count">
+                            {detalhes.respondidas} / {detalhes.total}
+                          </span>
+                        </div>
+                        <h3 className="home__session-title">{detalhes.titulo}</h3>
+                        <div
+                          className="home__session-progress"
+                          role="progressbar"
+                          aria-label={`Progresso em ${detalhes.titulo}`}
+                          aria-valuemin={0}
+                          aria-valuemax={detalhes.total}
+                          aria-valuenow={detalhes.respondidas}
+                        >
+                          <span
+                            className="home__session-progress-fill"
+                            style={{ transform: `scaleX(${progresso})` }}
+                          />
+                        </div>
+                        <Button
+                          className="home__card-action"
+                          onClick={() => onNavigate(detalhes.route)}
+                        >
+                          Retomar sessão
+                        </Button>
+                      </Card>
+                    )
+                  })}
+                  {sessoesExcedentes > 0 ? (
+                    <p className="home__session-more">
+                      +{sessoesExcedentes}{' '}
+                      {sessoesExcedentes === 1 ? 'sessão aberta' : 'sessões abertas'}
+                    </p>
+                  ) : null}
+                </>
               )}
             </div>
           </section>

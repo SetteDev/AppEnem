@@ -22,7 +22,7 @@
     transparent 80%
   );
   transform-origin: 50% 100%;
-  animation: flame-breathe 1.2s ease-in-out infinite;
+  animation: flame-breathe 0.85s ease-in-out infinite;
 }
 
 .flame__canvas {
@@ -53,6 +53,6 @@
 
   50% {
     opacity: 1;
-    transform: translateY(-10%) scaleY(1.16);
+    transform: translateY(-10%) scaleY(1.28);
   }
 }

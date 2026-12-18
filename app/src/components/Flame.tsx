@@ -30,14 +30,15 @@ void main(){
   float aspect=uRes.x/uRes.y;
   vec2 p=vec2(uv.x*aspect,uv.y);
   float t=uTime;
+  float vt=t*1.45;
 
   // Duas camadas de turbulência subindo e se dobrando: a de baixo dobra a de cima.
-  vec2 q=vec2(p.x*2.2,p.y*1.35-t*1.25);
+  vec2 q=vec2(p.x*2.2,p.y*1.35-vt*1.25);
   float n1=fbm(q*1.6);
-  float n2=fbm(q*2.5+n1*1.5+vec2(t*.34,-t*2.3));
+  float n2=fbm(q*2.5+n1*1.5+vec2(t*.34,-vt*2.3));
 
   // Chama: banco irregular na base com línguas que sobem por toda a pílula.
-  float bank=.42+.08*sin(p.x*2.2+1.0+t*.6)+.05*sin(p.x*5.7-t*1.2)+.03*sin(p.x*11.3+t*2.1);
+  float bank=.52+.08*sin(p.x*2.2+1.0+t*.6)+.05*sin(p.x*5.7-t*1.2)+.03*sin(p.x*11.3+t*2.1);
   float h=bank*uHeat;
   float f=(h-uv.y)+(n2-.5)*.55*uHeat;
 
@@ -45,22 +46,22 @@ void main(){
   float edge=smoothstep(-.03,.09,f);
 
   // Do laranja na ponta ao âmbar/dourado claro na base, forte o bastante sobre a pílula.
-  vec3 col=mix(vec3(1.,.46,.02),vec3(1.,.74,.14),smoothstep(0.,.16,f));
-  col=mix(col,vec3(1.,.90,.46),smoothstep(.10,.32,f));
-  col=mix(col,vec3(1.,.98,.82),smoothstep(.26,.55,f));
+  vec3 col=mix(vec3(1.,.38,0.),vec3(1.,.72,.08),smoothstep(0.,.14,f));
+  col=mix(col,vec3(1.,.92,.38),smoothstep(.08,.28,f));
+  col=mix(col,vec3(1.,.99,.86),smoothstep(.22,.48,f));
 
   float alpha=edge*(.96+.04*n1);
 
   // Clarão quente que sobe acima das línguas.
   float above=max(0.,uv.y-h);
   float haze=exp(-above*11.)*(.35+.65*n1)*uHeat;
-  col=mix(col,vec3(1.,.60,.14),haze*.6);
-  alpha=max(alpha,haze*.6);
+  col=mix(col,vec3(1.,.64,.16),haze*.7);
+  alpha=max(alpha,haze*.65);
 
   // Faíscas: nascem no fogo, sobem em curva, esfriam de branco a laranja e apagam.
   vec3 eSum=vec3(0.);
   float wSum=0.;
-  float et=uTime*1.75;
+  float et=uTime*2.4;
   for(int i=0;i<26;i++){
     float fi=float(i);
     float r1=hash(vec2(fi,1.3)),r2=hash(vec2(fi,7.1)),r3=hash(vec2(fi,13.7)),r4=hash(vec2(fi,21.9));
@@ -118,7 +119,7 @@ function usePrefersReducedMotion() {
   return reduce
 }
 
-const HEAT = 1.28
+const HEAT = 1.55
 const BURST_DURATION = 1.6
 
 type Props = {
