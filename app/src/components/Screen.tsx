@@ -1,10 +1,13 @@
 import { findRoute, type RouteId } from '../nav/routes'
 import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
+import { CadernoDeErros } from './CadernoDeErros'
+import { DevEstadoErros } from './DevEstadoErros'
 import { DevEstadoEstudo } from './DevEstadoEstudo'
 import { DevEstadoInicio } from './DevEstadoInicio'
 import { Estudo } from './Estudo'
 import { Inicio } from './Inicio'
+import { ProvaInteira } from './ProvaInteira'
 import './Screen.css'
 
 type Props = {
@@ -12,7 +15,7 @@ type Props = {
   onOpenSheet: () => void
   onSetDirty: (value: boolean) => void
   onNavigate: (id: RouteId) => void
-  onSessionModeChange?: (fullscreen: boolean) => void
+  onSessionModeChange?: (routeId: RouteId, fullscreen: boolean) => void
   onRegisterBackHandler?: (handler: BackHandler | null) => void
 }
 
@@ -34,7 +37,31 @@ export function Screen({
     return (
       <Estudo
         onNavigate={onNavigate}
-        onSessionModeChange={onSessionModeChange}
+        onSessionModeChange={(fullscreen) =>
+          onSessionModeChange?.('estudo', fullscreen)
+        }
+        onRegisterBackHandler={onRegisterBackHandler}
+      />
+    )
+  }
+
+  if (routeId === 'prova') {
+    return (
+      <ProvaInteira
+        onSessionModeChange={(fullscreen) =>
+          onSessionModeChange?.('prova', fullscreen)
+        }
+        onRegisterBackHandler={onRegisterBackHandler}
+      />
+    )
+  }
+
+  if (routeId === 'erros') {
+    return (
+      <CadernoDeErros
+        onSessionModeChange={(fullscreen) =>
+          onSessionModeChange?.('erros', fullscreen)
+        }
         onRegisterBackHandler={onRegisterBackHandler}
       />
     )
@@ -50,6 +77,7 @@ export function Screen({
         <>
           <DevEstadoInicio />
           <DevEstadoEstudo />
+          <DevEstadoErros />
         </>
       ) : null}
 

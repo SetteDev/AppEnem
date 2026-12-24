@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { ChevronIcon, CloseIcon } from './icons'
+import { disableOverlayInteraction, useSheetDrag } from './sheetDrag'
 import './ColaDeBolsoSheet.css'
 
 type Termo = { simbolo: string; descricao: string }
@@ -10,6 +11,7 @@ type Props = {
   subareas: string[]
   subareaAtual?: string | null
   onClose: () => void
+  onInicioFechamento?: () => void
 }
 
 export type ColaDeBolsoHandle = {
@@ -19,18 +21,6 @@ export type ColaDeBolsoHandle = {
 
 const FECHAR_COLA_MS = 240
 const ARRASTO_FECHAR_PX = 90
-
-type Drag = {
-  id: number
-  startX: number
-  startY: number
-  startScroll: number
-  offset: number
-  maxDistance: number
-  dragging: boolean
-  edge: boolean
-  scrollEl: HTMLElement | null
-}
 const MATERIAS_CONCEITUAIS = new Set([
   'Língua Portuguesa',
   'Literatura',
@@ -683,7 +673,7 @@ function renderNota(texto: string) {
 }
 
 export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function ColaDeBolsoSheet(
-  { subareas, subareaAtual, onClose },
+  { subareas, subareaAtual, onClose, onInicioFechamento },
   ref,
 ) {
   const abas = useMemo(
@@ -700,9 +690,8 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
   const [montado, setMontado] = useState(false)
   const fechandoRef = useRef(false)
   const timerRef = useRef<number | null>(null)
+  const backdropRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
-  const dragRef = useRef<Drag | null>(null)
-  const ignorarClickRef = useRef(false)
 
   const topicos = COLA_DADOS[subareaAtiva] ?? COLA_DADOS.Matemática
 
@@ -717,17 +706,21 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
   const fechar = useCallback(() => {
     if (fechandoRef.current) return
     fechandoRef.current = true
-    dragRef.current = null
-    const panel = panelRef.current
-    if (panel) {
-      panel.style.removeProperty('transition')
-      panel.style.removeProperty('transform')
-    }
+    disableOverlayInteraction(backdropRef.current, panelRef.current)
+    onInicioFechamento?.()
     setFechando(true)
     timerRef.current = window.setTimeout(() => {
       onClose()
     }, FECHAR_COLA_MS)
-  }, [onClose])
+  }, [onClose, onInicioFechamento])
+
+  const { shouldCloseOnBackdropClick } = useSheetDrag({
+    backdropRef,
+    panelRef,
+    isClosing: () => fechandoRef.current,
+    shouldDismiss: (offset) => offset >= ARRASTO_FECHAR_PX,
+    onDismiss: fechar,
+  })
 
   function abrirTopico(topico: Topico) {
     setTopicoAtivo(topico)
@@ -756,12 +749,8 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
 
   useImperativeHandle(ref, () => ({ voltar: voltarNivel, fechar }), [voltarNivel, fechar])
 
-  const aoApagarBackdrop = () => {
-    if (ignorarClickRef.current) {
-      ignorarClickRef.current = false
-      return
-    }
-    if (fechandoRef.current) return
+  const aoApagarBackdrop = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!shouldCloseOnBackdropClick(event)) return
     if (nivel === 2) {
       setNivel(1)
       setTopicoAtivo(null)
@@ -770,106 +759,15 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
     fechar()
   }
 
-  const aoApontarBaixo = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (fechandoRef.current || dragRef.current) return
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    const panel = panelRef.current
-    if (!panel) return
-    const edge =
-      event.pointerType !== 'mouse' &&
-      (event.clientX < 24 || window.innerWidth - event.clientX < 24)
-    const alvo = event.target as HTMLElement
-    const scrollEl = panel.contains(alvo)
-      ? (alvo.closest('.cola-list, .cola-formulas') as HTMLElement | null)
-      : null
-    dragRef.current = {
-      id: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startScroll: scrollEl?.scrollTop ?? panel.scrollTop,
-      offset: 0,
-      maxDistance: 0,
-      dragging: false,
-      edge,
-      scrollEl,
-    }
-  }
-
-  const aoApontarMover = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    const panel = panelRef.current
-    if (!drag || !panel || drag.edge || event.pointerId !== drag.id) return
-
-    const dy = event.clientY - drag.startY
-    const dx = event.clientX - drag.startX
-    drag.maxDistance = Math.max(drag.maxDistance, Math.hypot(dx, dy))
-
-    if (!drag.dragging) {
-      if (drag.maxDistance < 4) return
-      drag.dragging = true
-      ignorarClickRef.current = true
-      panel.style.transition = 'none'
-      event.currentTarget.setPointerCapture(event.pointerId)
-    }
-
-    let offset: number
-    if (drag.scrollEl) {
-      const maxScroll = Math.max(drag.scrollEl.scrollHeight - drag.scrollEl.clientHeight, 0)
-      const scroll = Math.min(Math.max(drag.startScroll - dy, 0), maxScroll)
-      drag.scrollEl.scrollTop = scroll
-      const remaining = dy + (scroll - drag.startScroll)
-      offset = Math.max(remaining, 0)
-    } else {
-      offset = Math.max(dy, 0)
-    }
-
-    drag.offset = offset
-    panel.style.transform = offset === 0 ? '' : `translateY(${offset}px)`
-  }
-
-  const aoApontarCima = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    const panel = panelRef.current
-    if (!drag || !panel || event.pointerId !== drag.id) return
-
-    dragRef.current = null
-    if (drag.edge) return
-
-    panel.style.removeProperty('transition')
-    if (drag.dragging && drag.offset >= ARRASTO_FECHAR_PX) {
-      fechar()
-    } else {
-      panel.style.removeProperty('transform')
-    }
-    window.setTimeout(() => {
-      ignorarClickRef.current = false
-    }, 0)
-  }
-
-  const aoApontarCancelar = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    const panel = panelRef.current
-    if (!drag || event.pointerId !== drag.id) return
-    dragRef.current = null
-    if (panel) {
-      panel.style.removeProperty('transition')
-      panel.style.removeProperty('transform')
-    }
-    ignorarClickRef.current = false
-  }
-
   const estado = montado && !fechando ? 'open' : 'closed'
 
   return (
     <>
       <div
+        ref={backdropRef}
         className="cola-backdrop"
         data-state={estado}
         onClick={aoApagarBackdrop}
-        onPointerDown={aoApontarBaixo}
-        onPointerMove={aoApontarMover}
-        onPointerUp={aoApontarCima}
-        onPointerCancel={aoApontarCancelar}
       >
         <section
           ref={panelRef}

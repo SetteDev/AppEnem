@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  getUltimaTentativaAcerto,
   LIMITE_QUESTOES_ESTUDO,
   LIMITE_SESSOES_ABERTAS,
   repositorio,
@@ -11,6 +12,7 @@ import type {
   MarcacaoErro,
   Questao,
   RespostaRascunho,
+  Revisao,
   Sessao,
   SessaoExcluida,
   SessaoFiltros,
@@ -25,10 +27,12 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { Toast } from './Toast'
 import { Toggle } from './Toggle'
 import { ColaDeBolsoSheet, type ColaDeBolsoHandle } from './ColaDeBolsoSheet'
+import { disableOverlayInteraction, releasePointerCaptureSafe, useSheetDrag } from './sheetDrag'
 import { ConclusaoSessao } from './ConclusaoSessao'
 import { EstudoHub, type HubResumo } from './EstudoHub'
 import { disciplinasDaSessao } from './estudoHubFormat'
 import { MapaSessao } from './MapaSessao'
+import { MARCACOES } from './marcacoes'
 import {
   ArrowBackIcon,
   BookIcon,
@@ -82,14 +86,32 @@ const ORDEM_SUBAREAS = [
   'Matemática',
 ]
 
-const MARCACOES: MarcacaoErro[] = ['Atenção/Conta', 'Conteúdo', 'Distrator/Interpretação']
 const EDICOES_RECENTES = 5
 const CHAVE_COLA_DE_BOLSO = 'clareira.estudo.cola-de-bolso'
-const BORDA_GESTO_PX = 24
-const TOQUE_SLOP_PX = 9
 const FECHAR_FOLHA_MS = 220
 const ARRASTO_FECHAR_PX = 90
 const DURACAO_TOAST_ABANDONO_MS = 5000
+
+/**
+ * Elegibilidade do Estudo (docs/vinganca-de-erros.md): acerto sem chute em
+ * Estudo, Prova Inteira ou revisão sai das novas sessões; acerto com chutei
+ * mantém elegível. Revisão `fora_da_fila` sem tentativa conta como dominada.
+ */
+function calcularDominadas(acervo: Questao[], revisoes: Revisao[]): Set<string> {
+  const porQuestao = new Map(revisoes.map((revisao) => [revisao.questao_id, revisao]))
+  const dominadas = new Set<string>()
+  for (const questao of acervo) {
+    const revisao = porQuestao.get(questao.id)
+    const ultimoAcerto = getUltimaTentativaAcerto(questao.id)
+    if (revisao) {
+      if (revisao.status !== 'fora_da_fila') continue
+      if (ultimoAcerto === null || !ultimoAcerto.chutei) dominadas.add(questao.id)
+    } else if (ultimoAcerto !== null && !ultimoAcerto.chutei) {
+      dominadas.add(questao.id)
+    }
+  }
+  return dominadas
+}
 
 function lerColaDeBolso(): boolean {
   try {
@@ -201,7 +223,17 @@ function renderizarInline(texto: string, prefixo = 'm'): React.ReactNode[] {
   return nos
 }
 
-function EnunciadoFormatado({ texto, comando = false }: { texto: string; comando?: boolean }) {
+export function TextoInline({
+  texto,
+  prefixo = 'm',
+}: {
+  texto: string
+  prefixo?: string
+}) {
+  return <>{renderizarInline(texto, prefixo)}</>
+}
+
+export function EnunciadoFormatado({ texto, comando = false }: { texto: string; comando?: boolean }) {
   const paragrafos = texto.split(/\n{2,}/)
   return (
     <div className="study__statement">
@@ -268,7 +300,7 @@ function embaralhar<T>(lista: T[]): T[] {
   return copia
 }
 
-function PauseCircleIcon({ className }: { className?: string }) {
+export function PauseCircleIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
@@ -279,7 +311,7 @@ function PauseCircleIcon({ className }: { className?: string }) {
   )
 }
 
-function StopCircleIcon({ className }: { className?: string }) {
+export function StopCircleIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
@@ -415,27 +447,8 @@ type TopicosSheetProps = {
   selecionados: TopicoId[]
   onAplicar: (topicos: TopicoId[]) => void
   onFechar: () => void
+  onInicioFechamento?: () => void
   closeSignal?: number
-}
-
-type ToqueFolha = {
-  id: number
-  x: number
-  y: number
-  noBackdrop: boolean
-  borda: boolean
-}
-
-type GestoFolha = {
-  id: number
-  startX: number
-  startY: number
-  startScroll: number
-  offset: number
-  maxDistance: number
-  dragging: boolean
-  edge: boolean
-  scrollEl: HTMLElement | null
 }
 
 function TopicosSheet({
@@ -444,6 +457,7 @@ function TopicosSheet({
   selecionados,
   onAplicar,
   onFechar,
+  onInicioFechamento,
   closeSignal,
 }: TopicosSheetProps) {
   const [rascunho, setRascunho] = useState<TopicoId[]>(() => [...selecionados])
@@ -452,14 +466,12 @@ function TopicosSheet({
   const [montado, setMontado] = useState(false)
   const [fechando, setFechando] = useState(false)
   const abasRef = useRef<HTMLDivElement | null>(null)
+  const backdropRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
-  const toqueRef = useRef<ToqueFolha | null>(null)
-  const toqueValidoRef = useRef(false)
   const fechandoRef = useRef(false)
   const fecharTimerRef = useRef<number | null>(null)
   const signalRef = useRef(closeSignal ?? 0)
-  const dragRef = useRef<GestoFolha | null>(null)
-  const ignorarClickRef = useRef(false)
+  const overflowAnteriorRef = useRef<string | null>(null)
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMontado(true))
@@ -469,25 +481,36 @@ function TopicosSheet({
     }
   }, [])
 
+  const restaurarScrollBody = useCallback(() => {
+    if (overflowAnteriorRef.current !== null) {
+      document.body.style.overflow = overflowAnteriorRef.current
+      overflowAnteriorRef.current = null
+    }
+  }, [])
+
   const fechar = useCallback(
     (depois?: () => void) => {
       if (fechandoRef.current) return
       fechandoRef.current = true
-      toqueRef.current = null
-      dragRef.current = null
-      const panel = panelRef.current
-      if (panel) {
-        panel.style.removeProperty('transition')
-        panel.style.removeProperty('transform')
-      }
+      disableOverlayInteraction(backdropRef.current, panelRef.current)
+      restaurarScrollBody()
+      onInicioFechamento?.()
       setFechando(true)
       fecharTimerRef.current = window.setTimeout(() => {
         onFechar()
         depois?.()
       }, FECHAR_FOLHA_MS)
     },
-    [onFechar],
+    [onFechar, onInicioFechamento, restaurarScrollBody],
   )
+
+  const { shouldCloseOnBackdropClick } = useSheetDrag({
+    backdropRef,
+    panelRef,
+    isClosing: () => fechandoRef.current,
+    shouldDismiss: (offset) => offset >= ARRASTO_FECHAR_PX,
+    onDismiss: fechar,
+  })
 
   useEffect(() => {
     const aoTeclar = (event: KeyboardEvent) => {
@@ -504,12 +527,12 @@ function TopicosSheet({
   }, [closeSignal, fechar])
 
   useEffect(() => {
-    const overflowAnterior = document.body.style.overflow
+    overflowAnteriorRef.current = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = overflowAnterior
+      restaurarScrollBody()
     }
-  }, [])
+  }, [restaurarScrollBody])
 
   const atualizarFade = useCallback(() => {
     const el = abasRef.current
@@ -533,124 +556,6 @@ function TopicosSheet({
     }
   }, [abas, atualizarFade])
 
-  const aoApontarBaixo = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (fechandoRef.current || (event.pointerType === 'mouse' && event.button !== 0)) {
-      dragRef.current = null
-      toqueRef.current = null
-      toqueValidoRef.current = false
-      return
-    }
-    const panel = panelRef.current
-    if (!panel) return
-    const borda =
-      event.pointerType !== 'mouse' &&
-      (event.clientX < BORDA_GESTO_PX || window.innerWidth - event.clientX < BORDA_GESTO_PX)
-    const alvo = event.target as HTMLElement
-    const scrollEl = panel.contains(alvo)
-      ? ((alvo.closest('.topics-sheet__list') as HTMLElement | null) ?? panel)
-      : null
-    toqueValidoRef.current = false
-    toqueRef.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      noBackdrop: event.target === event.currentTarget,
-      borda,
-    }
-    dragRef.current = {
-      id: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startScroll: scrollEl?.scrollTop ?? 0,
-      offset: 0,
-      maxDistance: 0,
-      dragging: false,
-      edge: borda,
-      scrollEl,
-    }
-  }
-
-  const aoApontarMover = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    const panel = panelRef.current
-    if (!drag || !panel || drag.edge || event.pointerId !== drag.id) return
-
-    const dy = event.clientY - drag.startY
-    const dx = event.clientX - drag.startX
-    drag.maxDistance = Math.max(drag.maxDistance, Math.hypot(dx, dy))
-
-    if (!drag.dragging) {
-      if (drag.maxDistance < 4) return
-      drag.dragging = true
-      ignorarClickRef.current = true
-      toqueValidoRef.current = false
-      panel.style.transition = 'none'
-      event.currentTarget.setPointerCapture(event.pointerId)
-    }
-
-    let offset: number
-    if (drag.scrollEl) {
-      const maxScroll = Math.max(drag.scrollEl.scrollHeight - drag.scrollEl.clientHeight, 0)
-      const scroll = Math.min(Math.max(drag.startScroll - dy, 0), maxScroll)
-      drag.scrollEl.scrollTop = scroll
-      const remaining = dy + (scroll - drag.startScroll)
-      offset = Math.max(remaining, 0)
-    } else {
-      offset = Math.max(dy, 0)
-    }
-
-    drag.offset = offset
-    panel.style.transform = offset === 0 ? '' : `translateY(${offset}px)`
-  }
-
-  const aoApontarCima = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    const panel = panelRef.current
-    dragRef.current = null
-
-    if (drag && panel && drag.dragging && !drag.edge) {
-      toqueRef.current = null
-      toqueValidoRef.current = false
-      panel.style.removeProperty('transition')
-      if (drag.offset >= ARRASTO_FECHAR_PX) {
-        fechar()
-      } else {
-        panel.style.removeProperty('transform')
-      }
-      window.setTimeout(() => {
-        ignorarClickRef.current = false
-      }, 0)
-      return
-    }
-
-    const toque = toqueRef.current
-    toqueRef.current = null
-    if (fechandoRef.current || !toque || toque.id !== event.pointerId) {
-      toqueValidoRef.current = false
-      return
-    }
-    if (toque.borda || !toque.noBackdrop) {
-      toqueValidoRef.current = false
-      return
-    }
-    const distancia = Math.hypot(event.clientX - toque.x, event.clientY - toque.y)
-    toqueValidoRef.current = distancia < TOQUE_SLOP_PX
-  }
-
-  const aoApontarCancelar = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current
-    if (drag && event.pointerId !== drag.id) return
-    dragRef.current = null
-    const panel = panelRef.current
-    if (panel) {
-      panel.style.removeProperty('transition')
-      panel.style.removeProperty('transform')
-    }
-    toqueRef.current = null
-    toqueValidoRef.current = false
-    ignorarClickRef.current = false
-  }
-
   const estado = montado && !fechando ? 'open' : 'closed'
 
   const topicosDaAba = topicosPorSubarea.get(abaAtiva) ?? []
@@ -670,27 +575,14 @@ function TopicosSheet({
 
   return (
     <div
+      ref={backdropRef}
       className="topics-sheet-backdrop"
       data-state={estado}
-      onPointerDown={aoApontarBaixo}
-      onPointerMove={aoApontarMover}
-      onPointerUp={aoApontarCima}
-      onPointerCancel={aoApontarCancelar}
       onClick={(event) => {
-        if (ignorarClickRef.current) {
-          ignorarClickRef.current = false
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
-        if (event.target === event.currentTarget) {
-          event.preventDefault()
-          event.stopPropagation()
-          if (toqueValidoRef.current) {
-            toqueValidoRef.current = false
-            fechar()
-          }
-        }
+        if (!shouldCloseOnBackdropClick(event)) return
+        event.preventDefault()
+        event.stopPropagation()
+        fechar()
       }}
     >
       <div
@@ -793,10 +685,21 @@ type PausaOverlayProps = {
   indice: number
   total: number
   tempo: string
+  titulo?: string
+  rotuloSlider?: string
+  progressoTempo?: number
   onRetomar: () => void
 }
 
-function PausaOverlay({ indice, total, tempo, onRetomar }: PausaOverlayProps) {
+export function PausaOverlay({
+  indice,
+  total,
+  tempo,
+  titulo = 'Sessão pausada',
+  rotuloSlider = 'Deslize para retomar a sessão',
+  progressoTempo,
+  onRetomar,
+}: PausaOverlayProps) {
   const [arrasto, setArrasto] = useState(0)
   const [arrastando, setArrastando] = useState(false)
   const [limite, setLimite] = useState(0)
@@ -830,6 +733,7 @@ function PausaOverlay({ indice, total, tempo, onRetomar }: PausaOverlayProps) {
 
   const aoApontarCima = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!arrastando || ponteiroRef.current !== event.pointerId) return
+    releasePointerCaptureSafe(event.currentTarget, ponteiroRef.current)
     ponteiroRef.current = null
     setArrastando(false)
     if (maxRef.current > 0 && arrastoRef.current >= maxRef.current * 0.82) {
@@ -840,7 +744,8 @@ function PausaOverlay({ indice, total, tempo, onRetomar }: PausaOverlayProps) {
     setArrasto(0)
   }
 
-  const cancelarArrasto = () => {
+  const cancelarArrasto = (event: React.PointerEvent<HTMLDivElement>) => {
+    releasePointerCaptureSafe(event.currentTarget, ponteiroRef.current)
     ponteiroRef.current = null
     setArrastando(false)
     arrastoRef.current = 0
@@ -862,38 +767,82 @@ function PausaOverlay({ indice, total, tempo, onRetomar }: PausaOverlayProps) {
             <LockIcon className="pause-lock-icon" />
           </span>
           <h2 className="pause-title" id="pause-title">
-            Sessão pausada
+            {titulo}
           </h2>
         </header>
 
         <div className="pause-progress">
-          <div className="pause-row">
-            <span className="pause-label">Tempo decorrido</span>
-            <strong className="pause-value">{tempo}</strong>
-          </div>
-          <div className="pause-row">
-            <span className="pause-label">Questão atual</span>
-            <strong className="pause-value">
-              {indice + 1} de {total}
-            </strong>
-          </div>
-          <div
-            className="pause-bar"
-            role="progressbar"
-            aria-label="Progresso da sessão"
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-valuenow={indice + 1}
-          >
-            <span className="pause-bar-fill" style={{ width: `${progresso}%` }} />
-          </div>
+          {progressoTempo !== undefined ? (
+            <>
+              <div className="pause-progress-item">
+                <div className="pause-row">
+                  <span className="pause-label">Tempo decorrido</span>
+                  <strong className="pause-value">{tempo}</strong>
+                </div>
+                <div
+                  className="pause-bar"
+                  role="progressbar"
+                  aria-label="Tempo decorrido"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progressoTempo)}
+                >
+                  <span
+                    className="pause-bar-fill"
+                    style={{ width: `${Math.max(0, Math.min(100, progressoTempo))}%` }}
+                  />
+                </div>
+              </div>
+              <div className="pause-progress-item">
+                <div className="pause-row">
+                  <span className="pause-label">Questão atual</span>
+                  <strong className="pause-value">
+                    {indice + 1} de {total}
+                  </strong>
+                </div>
+                <div
+                  className="pause-bar"
+                  role="progressbar"
+                  aria-label="Progresso da prova"
+                  aria-valuemin={0}
+                  aria-valuemax={total}
+                  aria-valuenow={indice + 1}
+                >
+                  <span className="pause-bar-fill" style={{ width: `${progresso}%` }} />
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="pause-row">
+                <span className="pause-label">Tempo decorrido</span>
+                <strong className="pause-value">{tempo}</strong>
+              </div>
+              <div className="pause-row">
+                <span className="pause-label">Questão atual</span>
+                <strong className="pause-value">
+                  {indice + 1} de {total}
+                </strong>
+              </div>
+              <div
+                className="pause-bar"
+                role="progressbar"
+                aria-label="Progresso da sessão"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={indice + 1}
+              >
+                <span className="pause-bar-fill" style={{ width: `${progresso}%` }} />
+              </div>
+            </>
+          )}
         </div>
 
         <div
           className={`pause-slide${arrastando ? ' pause-slide--arrastando' : ''}`}
           role="slider"
           tabIndex={0}
-          aria-label="Deslize para retomar a sessão"
+          aria-label={rotuloSlider}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(
@@ -929,7 +878,7 @@ function PausaOverlay({ indice, total, tempo, onRetomar }: PausaOverlayProps) {
                 limite > 0 ? Math.max(0, 1 - (arrasto / limite) * 2) : 1,
             }}
           >
-            Deslize para retomar a sessão
+            {rotuloSlider}
           </span>
         </div>
       </div>
@@ -946,6 +895,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
   const [hubResumo, setHubResumo] = useState<HubResumo | null>(null)
 
   const [acervo, setAcervo] = useState<Questao[]>([])
+  const [dominadas, setDominadas] = useState<Set<string>>(() => new Set())
   const [topicos, setTopicos] = useState<Topico[]>([])
   const [sessao, setSessao] = useState<Sessao | null>(null)
   const [respostas, setRespostas] = useState<Respostas>({})
@@ -960,8 +910,16 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
   const [quantidade, setQuantidade] = useState(0)
   const [edicoesExpandidas, setEdicoesExpandidas] = useState(false)
   const [topicosAberto, setTopicosAberto] = useState(false)
+  const [topicosKey, setTopicosKey] = useState(0)
   const [topicosFecharSignal, setTopicosFecharSignal] = useState(0)
-  const fecharTopicos = useCallback(() => setTopicosAberto(false), [])
+  const topicosFechandoRef = useRef(false)
+  const fecharTopicos = useCallback(() => {
+    topicosFechandoRef.current = false
+    setTopicosAberto(false)
+  }, [])
+  const marcarTopicosFechando = useCallback(() => {
+    topicosFechandoRef.current = true
+  }, [])
   const [colaDeBolso, setColaDeBolso] = useState<boolean>(() => lerColaDeBolso())
 
   const [menuAberto, setMenuAberto] = useState(false)
@@ -974,7 +932,15 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
   const [revisaoIds, setRevisaoIds] = useState<string[] | null>(null)
   const [posicaoRevisao, setPosicaoRevisao] = useState(0)
   const [colaAberta, setColaAberta] = useState(false)
-  const fecharCola = useCallback(() => setColaAberta(false), [])
+  const [colaKey, setColaKey] = useState(0)
+  const colaFechandoRef = useRef(false)
+  const fecharCola = useCallback(() => {
+    colaFechandoRef.current = false
+    setColaAberta(false)
+  }, [])
+  const marcarColaFechando = useCallback(() => {
+    colaFechandoRef.current = true
+  }, [])
   const [agora, setAgora] = useState(() => Date.now())
   const [confirmacao, setConfirmacao] = useState<'concluir' | 'abandonar' | null>(null)
   const [processando, setProcessando] = useState(false)
@@ -992,8 +958,12 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
 
   const atualizarHub = useCallback(async () => {
     try {
-      const resumo = await montarResumosHub(acervo, marcas)
+      const [resumo, revisoes] = await Promise.all([
+        montarResumosHub(acervo, marcas),
+        repositorio.getRevisoes(USUARIO_DESENVOLVIMENTO),
+      ])
       setHubResumo(resumo)
+      setDominadas(calcularDominadas(acervo, revisoes))
     } catch {
       // Mantém o último resumo carregado; a carga completa mostra o erro.
     }
@@ -1014,7 +984,9 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
     setRevisaoIds(null)
     setPosicaoRevisao(0)
     setColaAberta(false)
+    colaFechandoRef.current = false
     setTopicosAberto(false)
+    topicosFechandoRef.current = false
     setConfirmacao(null)
     setErroGravacao(null)
     void atualizarHub()
@@ -1027,22 +999,26 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
       setCarregando(true)
       setErroCarga(false)
       try {
-        const [acervoCompleto, listaTopicos, preferencias, marcacoes, versaoAtual] =
+        const [acervoCompleto, listaTopicos, preferencias, marcacoes, versaoAtual, revisoes] =
           await Promise.all([
             repositorio.getQuestoes(),
             repositorio.getTopicos(),
             repositorio.getPreferencias(USUARIO_DESENVOLVIMENTO),
             repositorio.getMarcacoesQuestao(USUARIO_DESENVOLVIMENTO),
             repositorio.getVersaoAcervoAtual(),
+            repositorio.getRevisoes(USUARIO_DESENVOLVIMENTO),
           ])
         const marcasMap = Object.fromEntries(
           marcacoes.map((item) => [item.questao_id, item.marcacoes]),
         )
+        // Acerto com chute mantém a questão elegível (docs/vinganca-de-erros.md).
+        const dominadas = calcularDominadas(acervoCompleto, revisoes)
         const resumo = await montarResumosHub(acervoCompleto, marcasMap)
         if (!ativo) return
 
         const padrao = preferencias?.idioma_padrao ?? 'pt'
         setAcervo(acervoCompleto)
+        setDominadas(dominadas)
         setTopicos(listaTopicos)
         setIdiomaPadrao(padrao)
         setVersao(versaoAtual)
@@ -1214,7 +1190,10 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
     () => [...new Set(acervo.map((q) => q.ano))].sort((a, b) => b - a),
     [acervo],
   )
-  const questoesBase = useMemo(() => busca ?? [], [busca])
+  const questoesBase = useMemo(
+    () => (busca ?? []).filter((questao) => !dominadas.has(questao.id)),
+    [busca, dominadas],
+  )
   const temFiltroAtivo =
     filtros.anos.length > 0 || filtros.subareas.length > 0 || filtros.topicos.length > 0
   const questoesElegiveis = useMemo(
@@ -1894,7 +1873,15 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
                   <button
                     type="button"
                     className="nova__topics"
-                    onClick={() => setTopicosAberto(true)}
+                    onClick={() => {
+                      if (topicosAberto && topicosFechandoRef.current) {
+                        topicosFechandoRef.current = false
+                        setTopicosKey((valor) => valor + 1)
+                        return
+                      }
+                      setTopicosKey((valor) => valor + 1)
+                      setTopicosAberto(true)
+                    }}
                   >
                     <span className="nova__topics-row">
                       <span className="nova__topics-title">Selecionar tópicos</span>
@@ -2056,8 +2043,15 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
             if (concluida) {
               const questao = questoesSessao[destino]
               if (!questao) return
-              setRevisaoIds([questao.id])
-              setPosicaoRevisao(0)
+              const validas = questoesSessao.filter(
+                (item) => item.status !== 'anulada',
+              )
+              const indiceDestino = validas.findIndex(
+                (item) => item.id === questao.id,
+              )
+              if (indiceDestino < 0) return
+              setRevisaoIds(validas.map((item) => item.id))
+              setPosicaoRevisao(indiceDestino)
               setModoRevisao('revisar')
               setRevisaoPosConclusao(true)
               return
@@ -2145,9 +2139,11 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
                     aria-pressed={colaAberta}
                     title="Cola de Bolso"
                     onClick={() => {
-                      if (colaAberta) {
+                      if (colaAberta && !colaFechandoRef.current) {
                         colaRef.current?.fechar()
                       } else {
+                        colaFechandoRef.current = false
+                        setColaKey((valor) => valor + 1)
                         setColaAberta(true)
                       }
                     }}
@@ -2418,10 +2414,12 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
 
           {colaAberta && colaDeBolso ? (
             <ColaDeBolsoSheet
+              key={colaKey}
               ref={colaRef}
               subareas={subareasCola}
               subareaAtual={questaoAtual?.subarea}
               onClose={fecharCola}
+              onInicioFechamento={marcarColaFechando}
             />
           ) : null}
         </>
@@ -2429,11 +2427,13 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
 
       {topicosAberto && mostrarNova ? (
         <TopicosSheet
+          key={topicosKey}
           abas={abasTopicos}
           topicosPorSubarea={topicosPorSubarea}
           selecionados={filtros.topicos}
           onAplicar={aplicarTopicos}
           onFechar={fecharTopicos}
+          onInicioFechamento={marcarTopicosFechando}
           closeSignal={topicosFecharSignal}
         />
       ) : null}

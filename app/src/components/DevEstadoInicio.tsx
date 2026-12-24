@@ -12,12 +12,12 @@ const CENARIOS: Array<{ id: CenarioInicio; rotulo: string; descricao: string }> 
   {
     id: 'normal',
     rotulo: 'Normal',
-    descricao: 'Uma revisão vencida e uma sessão de estudo.',
+    descricao: 'Revisões vencidas do Caderno e uma sessão de estudo.',
   },
   {
     id: 'cheio',
     rotulo: 'Cheia',
-    descricao: 'Cinco revisões vencidas e duas sessões abertas.',
+    descricao: 'Revisões vencidas do Caderno e duas sessões abertas.',
   },
 ]
 

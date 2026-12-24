@@ -12,8 +12,14 @@ export {
   setLatenciaMock,
   getAcervoVazioMock,
   setAcervoVazioMock,
+  getCenarioCaderno,
+  setCenarioCaderno,
+  getUltimaTentativaAcerto,
+  getUltimaTentativaErrada,
+  simularAcertoElegibilidade,
+  limparSimulacaoElegibilidade,
 } from './mock-repository'
-export type { CenarioInicio } from './mock-repository'
+export type { CenarioInicio, CenarioCaderno } from './mock-repository'
 export { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
 export type { Repositorio, SessaoExcluida } from './repository'
 export type {

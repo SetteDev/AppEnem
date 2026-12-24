@@ -270,6 +270,30 @@ No Início, o bloco de revisões pode carregar `radius-organic`; a sessão em an
 
 **The One Clearing Rule.** No máximo um destaque orgânico por tela. Se houver dúvida entre dois, nenhum recebe a assinatura até a hierarquia ser resolvida.
 
+## Illustrations & Micro-motion (pós-core / opcional)
+
+Diretriz aprovada em 2026-12-18 para uso futuro (escopo extra após o app principal; não bloqueia a Fase 2).
+
+- **Estilo editorial minimalista (aberto a duas opções):** traço monoline limpo (~1,75–2 px, próximo à espessura de `icons.tsx`) combinado com 1 ou 2 massas de cor deslocadas em `accent`, `secondary` ou `surface-alt`. Fica em aberto adotar **objetos/formas geométricas abstratas de estudo** (zero personagem) ou **figura humana minimalista** (estilo editorial leve, próximo de unDraw/Storyset simplificado e recolorido) até o momento de produzir ou selecionar as peças.
+- **Formato e temas:** distribuir como **SVG local** (inline ou componente React) consumindo tokens semânticos (`--color-primary`, `--color-accent`, `--color-secondary`, `--color-surface-alt`, `--color-text`). Isso mantém o app 100% offline, leve e com adaptação automática aos temas claro e escuro sem duplicar arquivos.
+- **Evitar:** 3D glossy/clay, fotos reais de pessoas, gradientes/sombras pesadas, cartoon exagerado e ilustrações literais de natureza (folhas, florestas, montanhas), meditação, horóscopo ou papel.
+- **Micro-animações leves em SVG:** permitidas apenas com `transform`, `opacity` e `stroke-dashoffset` opcional (ex.: leve *fade + slide* de 12–16 px ao trocar passo do onboarding ou traço desenhando no download/estado zerado), sempre respeitando `prefers-reduced-motion` e sem exigir biblioteca pesada como Lottie.
+
+**Onde usar vs. onde não usar:**
+
+| Tela / Estado | Usar ilustração? | Diretriz |
+| --- | --- | --- |
+| Onboarding & Login/Cadastro | Sim (protagonista) | Cena leve com massa orgânica em `accent`/`secondary` |
+| Download inicial do acervo | Sim | Ilustração compacta + barra de progresso real |
+| Estados vazios (Início "Tudo em dia", Hub de Estudo e Prova sem sessões/filtro vazio, Caderno de Erros zerado, Redação vazia) | Sim | Spot illustration pequena (80–120 dp) e plana + micro-traço discreto, 1–2 linhas de texto e ação clara, sem disputar destaque com `radius-organic` |
+| Conclusão da sessão (ótimo desempenho / 0 erros) | Sim (discreta) | Pequeno destaque visual ao lado ou acima do resumo, sem confete exagerado |
+| Redação (nenhuma redação ainda) | Sim | Spot illustration minimalista de escrita/estrutura |
+| Questão em andamento (Estudo e Prova Inteira) | Não | Foco total no enunciado, alternativas e imagem oficial |
+| Mapa da sessão e Cola de Bolso | Não | Consulta rápida e densidade regular |
+| Configurações, modais e diálogos rápidos | Não | Clareza e velocidade; ícone de linha basta |
+
+**Compatibilidade com The One Clearing Rule.** Em telas que já carregam um card `radius-organic` (como o bloco de revisões do Início), a ilustração interna deve permanecer pequena e plana, sem introduzir uma segunda forma orgânica dominante.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -281,7 +305,7 @@ No Início, o bloco de revisões pode carregar `radius-organic`; a sessão em an
 - **Do** distribuir as fontes com o app e manter a interface funcional offline.
 
 ### Don't:
-- **Don't** introduzir violeta, aparência de papel, dashboard, meditação, horóscopo ou ilustrações literais de natureza.
+- **Don't** introduzir violeta, aparência de papel, dashboard, meditação, horóscopo ou ilustrações literais de natureza (ilustrações editoriais minimalistas de estudo são permitidas nos pontos definidos em `Illustrations & Micro-motion`).
 - **Don't** usar pastel com contraste insuficiente nem transparência sobre questões.
 - **Don't** aplicar Dongle em corpo, botões, navegação ou alternativas.
 - **Don't** usar `border` como único limite de um controle ou transformar sombra em decoração repetida.

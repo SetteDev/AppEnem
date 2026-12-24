@@ -4,8 +4,8 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 
 ## Configuração dos modelos
 - Não há provedores pré-definidos. Cada modelo é configurado manualmente nas Configurações com: endpoint, chave da API, ID do modelo e nome de exibição.
-- Dois grupos independentes: **até 3 modelos para chat** e **até 4 modelos para a banca de redação**. A mesma configuração pode ser usada nos dois grupos.
-- Nas Configurações, a pessoa ativa até quatro modelos para a banca e escolhe a ordem de apresentação. A ordem não muda o cálculo da média.
+- Dois grupos independentes: **até 3 modelos para chat** e **até 3 modelos para a banca de redação (2 principais + 1 de desempate)**. A mesma configuração pode ser usada nos dois grupos.
+- Nas Configurações, a pessoa ativa até três modelos para a banca (2 principais + 1 de desempate) e escolhe a ordem de apresentação. A ordem não muda o cálculo da média.
 - Os chats usam um modelo padrão configurável.
 - Remover uma configuração de IA não apaga resultados antigos: cada resultado guarda uma cópia do nome, do provedor e do ID do modelo usados (não guarda a chave).
 
@@ -15,9 +15,11 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 - Às IAs de correção é enviado somente o texto atual da redação e o contexto pedagógico necessário. Não são enviados nome, e-mail, ID da conta, redações anteriores nem estatísticas de desempenho.
 - Aviso único nas Configurações: provedores gratuitos podem usar os dados enviados para treino.
 - Chaves de API no armazenamento seguro do Android (Keystore). O "Exportar Config .json" pergunta se inclui as chaves e, se incluir, pede senha para cifrar.
+- **Versão pública gratuita:** a chamada às IAs passa por uma **Edge Function no Supabase**, com as chaves nos Secrets (nunca no APK). Trava de **1 correção por dia por usuário** no Postgres, limite de tamanho do texto (ex.: `4000` caracteres) e proteção contra *prompt injection*: o texto vai delimitado em `<redacao>...</redacao>` e a resposta é validada com JSON estrito e notas obrigatoriamente múltiplos de 40. Na versão com chaves próprias, o usuário continua configurando as chaves no Keystore.
 
 ## Falhas e resultados parciais
 - Se uma IA falha ou estoura a cota, o resultado é calculado provisoriamente com as que responderam, mostrando "n de m IAs" e quais falharam.
+- **Falha na 3ª IA de desempate:** mantém as 2 notas visíveis com status parcial (`2 de 3 IAs`), selo de divergência alta e botão para tentar novamente apenas a 3ª IA.
 - É possível tentar novamente apenas as IAs que falharam, atualizando a mesma execução de correção.
 - A correção pode ser finalizada com respostas parciais, mantendo o aviso "n de m IAs".
 - Uma competência sem nenhuma resposta aparece como "sem resultado"/pendente. Ausência nunca vira nota zero.
@@ -30,10 +32,11 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 - Se faltar uma competência, mostra as recebidas, marca a ausente como pendente, permite repetir a IA e não calcula o parcial até as três estarem avaliadas.
 
 ## Redação Completa
-- Para cada competência, média das notas das IAs que responderam, arredondada ao múltiplo de 20 mais próximo. Total = soma das competências.
-- Não se descartam maior e menor nota quando há 4 IAs. Média simples, depois arredondamento.
-- Empate exato no meio (ex.: 150) arredonda para baixo.
-- Aviso "divergência alta" quando duas IAs diferem em mais de 80 pontos numa competência.
+- **Estrutura da banca:** 2 IAs corretoras principais + 1 IA de desempate, acionada automaticamente apenas quando houver divergência **> 80 pontos** em alguma competência C1–C5. Total máximo na banca: **3 modelos**.
+- **Pontuação individual:** cada IA só pode atribuir notas de **40 em 40 pontos** (`0, 40, 80, 120, 160, 200`) em cada competência. Total = soma das competências (múltiplo de 40).
+- **Sem divergência** (`|ia1 - ia2| <= 80` em todas as competências): média exata das 2 notas (sempre cai em múltiplo de 20). A 3ª IA não é chamada.
+- **Com divergência** (`|ia1 - ia2| > 80` em alguma competência): dispara a 3ª IA de desempate. Na competência divergente, mantêm-se as **2 notas mais próximas** e descarta-se a mais distante, tirando a média exata dessas duas; se a 3ª nota ficar exatamente no meio, o valor do meio prevalece.
+- Aviso/selo "divergência alta" quando duas IAs principais diferem em mais de 80 pontos numa competência.
 - O exemplo "810" do PDF original era inalcançável e sai do documento.
 
 ## Memória Dinâmica e Radar

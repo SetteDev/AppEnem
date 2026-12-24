@@ -1,0 +1,648 @@
+/* Caderno de Erros — hub e listas completas (Lote 1).
+   Eixo lateral de 20 px vem do app-shell; contêineres regulares com
+   superellipse(1.3) e contorno por box-shadow inset (DESIGN.md). */
+
+.caderno {
+  --caderno-clear-bg: #edf3ef;
+  --caderno-clear-tone: #d9e7de;
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) 0 calc(var(--space-16) + var(--space-16));
+}
+
+/* ------------------------------ Skeleton ---------------------------------- */
+
+.caderno__skeleton {
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface-alt);
+  animation: caderno-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.caderno__skeleton--hero {
+  height: 152px;
+}
+
+.caderno__skeleton--card {
+  height: 84px;
+}
+
+@keyframes caderno-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ------------------------------- Estado ----------------------------------- */
+
+.caderno__state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.caderno__state-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.caderno__state-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.caderno__state .button {
+  margin-top: var(--space-2);
+}
+
+/* ------------------------------ Tudo em dia -------------------------------- */
+
+.caderno__clear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-8) var(--space-5) var(--space-6);
+  border-radius: 20px;
+  corner-shape: superellipse(1.3);
+  background: var(--caderno-clear-bg);
+  text-align: center;
+}
+
+.caderno__clear-check {
+  display: flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--caderno-clear-tone);
+  color: var(--color-primary);
+}
+
+.caderno__clear-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.caderno__clear-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.625rem;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.caderno__clear-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.caderno__clear-pill {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+/* ------------------------------- Hero card -------------------------------- */
+
+.caderno__hero {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.caderno__hero-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.caderno__hero-number {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.caderno__hero-label {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+
+.caderno__hero-sub {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.caderno__hero-button {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+/* ------------------------- Pendência sem classificação --------------------- */
+
+.caderno__pending {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno__pending:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno__pending-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--color-warning);
+}
+
+.caderno__pending-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--color-warning);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.caderno__pending-hint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+
+/* ------------------------------ Seções ------------------------------------ */
+
+.caderno__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.caderno__section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.caderno__section-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.caderno__section-count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.caderno__section-link {
+  margin-left: auto;
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ------------------------------ Mini-cards -------------------------------- */
+
+.caderno__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.caderno__mini {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno__mini:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno__mini-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caderno__item-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.caderno__mini-title {
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.caderno__mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.caderno__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.caderno__mini-prazo {
+  flex: none;
+  color: var(--color-warning);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.caderno__mini-prazo--calm {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.caderno__chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* --------------------------- Linha já revisadas --------------------------- */
+
+.caderno__quiet-link {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno__quiet-link:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno__quiet-arrow {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-primary);
+}
+
+/* --------------------------- Lista completa -------------------------------- */
+
+.caderno--lista {
+  height: calc(100dvh - var(--sat) - var(--space-1));
+  max-height: calc(100dvh - var(--sat) - var(--space-1));
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 0;
+  padding: 0;
+}
+
+.caderno__list-header {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * (var(--space-5) + var(--sar))) 0 calc(-1 * (var(--space-5) + var(--sal)));
+  padding: 0 calc(var(--space-4) + var(--sar)) 0 calc(var(--space-1) + var(--sal));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.caderno__list-back {
+  position: relative;
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno__list-back::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.caderno__list-back:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno__list-back-icon {
+  width: 24px;
+  height: 24px;
+  transform: rotate(180deg);
+}
+
+.caderno__list-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  flex: 1 1 auto;
+  color: var(--color-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.caderno__list-count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.caderno__list-filter {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.caderno__filter-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.caderno__list-filter-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.caderno__list-empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.caderno__list-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) 0 calc(var(--space-6) + var(--sab));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.caderno__list-hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.caderno__list-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.caderno__list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caderno__list-item {
+  display: flex;
+  width: calc(100% + var(--space-4));
+  min-height: 48px;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno__list-item:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno__item-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caderno__item-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.caderno__item-prazo {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.caderno__item-prazo--vencida {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.caderno__list-empty {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.caderno__list-footer {
+  display: flex;
+  align-items: center;
+  margin: 0 calc(-1 * (var(--space-5) + var(--sar))) 0 calc(-1 * (var(--space-5) + var(--sal)));
+  padding: var(--space-3) calc(var(--space-5) + var(--sar)) calc(var(--space-3) + var(--sab)) calc(var(--space-5) + var(--sal));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.caderno__footer-button {
+  width: 100%;
+}
+
+/* --------------------------- Hover (ponteiro) ----------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .caderno__mini:hover,
+  .caderno__list-item:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .caderno__pending:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .caderno__quiet-link:hover {
+    background: var(--color-surface-alt);
+  }
+}

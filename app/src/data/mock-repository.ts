@@ -45,6 +45,16 @@ const USUARIO_ID = USUARIO_DESENVOLVIMENTO
 const VERSAO_ACERVO = 'enem-2009-2026-v1'
 const DIAS = 24 * 60 * 60 * 1000
 
+/** Maior carência entre as marcações (10 d só Atenção/Conta; 21 d com Conteúdo/Distrator). */
+function carenciaDeMarcacoes(marcacoes: readonly string[]): number {
+  if (marcacoes.length === 0) return 10
+  return Math.max(
+    ...marcacoes.map((marcacao) =>
+      marcacao === 'Conteúdo' || marcacao === 'Distrator/Interpretação' ? 21 : 10,
+    ),
+  )
+}
+
 function agora(): string {
   return new Date().toISOString()
 }
@@ -399,6 +409,117 @@ for (const q of questoes) {
 const questoesPorId = new Map(questoes.map((q) => [q.id, q]))
 
 /* ------------------------------------------------------------------ */
+/* Cenário de desenvolvimento do Caderno de Erros (temporário)        */
+/* ------------------------------------------------------------------ */
+
+export type CenarioCaderno = 'populado' | 'vazio'
+
+let cenarioCaderno: CenarioCaderno = 'populado'
+
+export function getCenarioCaderno(): CenarioCaderno {
+  return cenarioCaderno
+}
+
+/** Escolhe a fixture do Caderno. Controle temporário; sai na Fase 2.3g. */
+export function setCenarioCaderno(cenario: CenarioCaderno): CenarioCaderno {
+  cenarioCaderno = cenario
+  return cenarioCaderno
+}
+
+function diasIso(dias: number) {
+  return new Date(Date.now() + dias * DIAS).toISOString()
+}
+
+function montarRevisao(
+  questaoId: string,
+  marcacoes: Revisao['marcacoes'],
+  emDias: number,
+  status: Revisao['status'] = 'na_fila',
+  acertos = 0,
+): Revisao {
+  const carencia = carenciaDeMarcacoes(marcacoes)
+  return {
+    usuario_id: USUARIO_ID,
+    questao_id: questaoId,
+    marcacoes,
+    proxima_revisao_em: diasIso(emDias),
+    acertos_consecutivos: acertos,
+    sessao_ultimo_acerto: null,
+    ultima_resposta_em: diasIso(emDias - carencia),
+    status,
+  }
+}
+
+// Vencidas: 5 (3d, 2d, 1d atrasadas e duas de hoje), na ordem da referência.
+const CADERNO_VENCIDAS: Revisao[] = [
+  montarRevisao('2023-013', ['Atenção/Conta', 'Conteúdo'], -3),
+  montarRevisao('2024-007', ['Distrator/Interpretação'], -2),
+  montarRevisao('2022-019', ['Conteúdo'], -1),
+  montarRevisao('2023-005', ['Distrator/Interpretação'], 0),
+  montarRevisao('2021-021', ['Atenção/Conta'], 0),
+]
+
+// Pendências de classificação: 3 (aparecem só na faixa do hub).
+const CADERNO_SEM_CLASSIFICACAO: Revisao[] = [
+  montarRevisao('2023-006', [], -4, 'sem_classificacao'),
+  montarRevisao('2023-015', [], -6, 'sem_classificacao'),
+  montarRevisao('2024-009', [], -8, 'sem_classificacao'),
+]
+
+// Próximas: 9 (a prévia do hub mostra as duas primeiras).
+// Datas variadas dentro do maior prazo possível (21 d); para Atenção/Conta,
+// no máximo 10 d, pois a próxima revisão parte da última resposta.
+const CADERNO_PROXIMAS: Revisao[] = [
+  montarRevisao('2023-001', ['Distrator/Interpretação'], 8),
+  montarRevisao('2021-022', ['Atenção/Conta'], 4),
+  montarRevisao('2023-009', ['Conteúdo'], 14),
+  montarRevisao('2024-012', ['Atenção/Conta'], 9),
+  montarRevisao('2022-005', ['Conteúdo'], 19),
+  montarRevisao('2023-021', ['Distrator/Interpretação'], 2),
+  montarRevisao('2025-004', ['Atenção/Conta'], 7),
+  montarRevisao('2022-014', ['Conteúdo'], 21),
+  montarRevisao('2024-019', ['Distrator/Interpretação'], 12),
+]
+
+// Já revisadas (status fora_da_fila): 8.
+const CADERNO_REVISADAS: Revisao[] = [
+  '2023-002',
+  '2023-004',
+  '2023-007',
+  '2023-011',
+  '2022-002',
+  '2022-004',
+  '2021-005',
+  '2020-004',
+].map((id, indice) => montarRevisao(id, ['Conteúdo'], -30 - indice, 'fora_da_fila', 1))
+
+const revisoesAlteradas = new Map<string, Revisao>()
+
+/** Fonte única de revisões do mock: Início e Caderno de Erros leem daqui. */
+function revisoesDoCaderno(): Revisao[] {
+  const base =
+    cenarioCaderno === 'vazio'
+      ? [...CADERNO_PROXIMAS, ...CADERNO_REVISADAS]
+      : [
+          ...CADERNO_VENCIDAS,
+          ...CADERNO_SEM_CLASSIFICACAO,
+          ...CADERNO_PROXIMAS,
+          ...CADERNO_REVISADAS,
+        ]
+  const mapa = new Map<string, Revisao>()
+  for (const revisao of base) {
+    mapa.set(revisao.questao_id, {
+      ...revisao,
+      ...(revisoesAlteradas.get(revisao.questao_id) ?? {}),
+    })
+  }
+  for (const [questaoId, alterada] of revisoesAlteradas) {
+    if (!mapa.has(questaoId)) mapa.set(questaoId, { ...alterada })
+  }
+  return [...mapa.values()]
+}
+
+/* ------------------------------------------------------------------ */
 /* Estado falso em memória                                            */
 /* ------------------------------------------------------------------ */
 
@@ -447,7 +568,62 @@ const rascunhoEstudoPadrao: RascunhoSessao = {
 const sessoes: Sessao[] = []
 const rascunhos: RascunhoSessao[] = []
 
-const tentativas: Tentativa[] = []
+const TENTATIVAS_SEM_CLASSIFICACAO: Tentativa[] = ['2023-006', '2023-015', '2024-009'].map(
+  (questaoId, indice) => {
+    const questao = questoes.find((item) => item.id === questaoId)
+    const errada = questao && questao.correta === 'A' ? 'B' : 'A'
+    return {
+      id: `tentativa-legado-${indice + 1}`,
+      usuario_id: USUARIO_ID,
+      sessao_id: 'sessao-legado-sem-classificacao',
+      questao_id: questaoId,
+      alternativa_escolhida: errada,
+      acertou: false,
+      chutei: false,
+      marcacoes_erro: [],
+      respondida_em: new Date(Date.now() - (4 + indice) * DIAS).toISOString(),
+      criado_em: new Date(Date.now() - (4 + indice) * DIAS).toISOString(),
+    }
+  },
+)
+
+// Tentativa que levou cada questão a `fora_da_fila` (Já revisadas). Em uma delas
+// o acerto foi com chute, para exercitar a regra de elegibilidade do Estudo.
+const TENTATIVAS_REVISADAS: Tentativa[] = CADERNO_REVISADAS.map((revisao, indice) => {
+  const questao = questoesPorId.get(revisao.questao_id)
+  const correta = questao?.correta ?? 'A'
+  const respondidaEm = revisao.ultima_resposta_em
+  return {
+    id: `tentativa-revisada-${indice + 1}`,
+    usuario_id: USUARIO_ID,
+    sessao_id: 'sessao-legado-revisada',
+    questao_id: revisao.questao_id,
+    alternativa_escolhida: correta,
+    acertou: true,
+    chutei: revisao.questao_id === '2023-004',
+    marcacoes_erro: [],
+    respondida_em: respondidaEm,
+    criado_em: respondidaEm,
+  }
+})
+
+const tentativas: Tentativa[] = [...TENTATIVAS_SEM_CLASSIFICACAO, ...TENTATIVAS_REVISADAS]
+
+/** Última tentativa errada da questão (base para reabrir a classificação). */
+export function getUltimaTentativaErrada(questaoId: string): Tentativa | null {
+  const erradas = tentativas
+    .filter((tentativa) => tentativa.questao_id === questaoId && !tentativa.acertou)
+    .sort((a, b) => Date.parse(b.respondida_em) - Date.parse(a.respondida_em))
+  return erradas[0] ?? null
+}
+
+/** Última tentativa de acerto (base da leitura de Já revisadas e do chutei). */
+export function getUltimaTentativaAcerto(questaoId: string): Tentativa | null {
+  const acertos = tentativas
+    .filter((tentativa) => tentativa.questao_id === questaoId && tentativa.acertou)
+    .sort((a, b) => Date.parse(b.respondida_em) - Date.parse(a.respondida_em))
+  return acertos[0] ?? null
+}
 
 const marcacoes: MarcacaoQuestao[] = [
   {
@@ -467,29 +643,6 @@ const marcacoes: MarcacaoQuestao[] = [
     origem: 'ia_sugerida',
     criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
     atualizado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
-  },
-]
-
-const revisoes: Revisao[] = [
-  {
-    usuario_id: USUARIO_ID,
-    questao_id: '2023-017',
-    marcacoes: ['Conteúdo'],
-    proxima_revisao_em: new Date(Date.now() - 2 * DIAS).toISOString(),
-    acertos_consecutivos: 0,
-    sessao_ultimo_acerto: null,
-    ultima_resposta_em: new Date(Date.now() - 12 * DIAS).toISOString(),
-    status: 'na_fila',
-  },
-  {
-    usuario_id: USUARIO_ID,
-    questao_id: '2023-034',
-    marcacoes: ['Atenção/Conta', 'Distrator/Interpretação'],
-    proxima_revisao_em: new Date(Date.now() + 10 * DIAS).toISOString(),
-    acertos_consecutivos: 1,
-    sessao_ultimo_acerto: 'sessao-aberta-estudo',
-    ultima_resposta_em: new Date(Date.now() - 4 * DIAS).toISOString(),
-    status: 'na_fila',
   },
 ]
 
@@ -681,8 +834,6 @@ function clonarRascunho(rascunho: RascunhoSessao): RascunhoSessao {
   }
 }
 
-const revisoesBase = revisoes.map((revisao) => ({ ...revisao }))
-
 let cenarioInicio: CenarioInicio = 'normal'
 
 export function getCenarioInicio(): CenarioInicio {
@@ -696,68 +847,36 @@ export function getCenarioInicio(): CenarioInicio {
  */
 export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
   cenarioInicio = cenario
+  // Início e Caderno compartilham a mesma fonte de revisões.
+  cenarioCaderno = cenario === 'vazio' ? 'vazio' : 'populado'
 
   sessoes.length = 0
   rascunhos.length = 0
-  revisoes.length = 0
 
   if (cenario === 'vazio') return cenarioInicio
 
   sessoes.push(clonarSessao(sessaoEstudoPadrao))
   rascunhos.push(clonarRascunho(rascunhoEstudoPadrao))
-  revisoes.push(...revisoesBase.map((revisao) => ({ ...revisao })))
 
   if (cenario === 'cheio') {
     const agoraMs = Date.now()
-    const diasAtras = (dias: number) => new Date(agoraMs - dias * DIAS).toISOString()
 
-    // Quatro revisões extras vencidas, uma de cada área, somadas à do mock padrão.
-    revisoes.push(
-      {
-        usuario_id: USUARIO_ID,
-        questao_id: '2023-001',
-        marcacoes: ['Conteúdo'],
-        proxima_revisao_em: diasAtras(4),
-        acertos_consecutivos: 0,
-        sessao_ultimo_acerto: null,
-        ultima_resposta_em: diasAtras(14),
-        status: 'na_fila',
-      },
-      {
-        usuario_id: USUARIO_ID,
-        questao_id: '2023-013',
-        marcacoes: ['Atenção/Conta'],
-        proxima_revisao_em: diasAtras(7),
-        acertos_consecutivos: 0,
-        sessao_ultimo_acerto: null,
-        ultima_resposta_em: diasAtras(17),
-        status: 'na_fila',
-      },
-      {
-        usuario_id: USUARIO_ID,
-        questao_id: '2023-025',
-        marcacoes: ['Distrator/Interpretação'],
-        proxima_revisao_em: diasAtras(2),
-        acertos_consecutivos: 0,
-        sessao_ultimo_acerto: null,
-        ultima_resposta_em: diasAtras(12),
-        status: 'na_fila',
-      },
-      {
-        usuario_id: USUARIO_ID,
-        questao_id: '2023-037',
-        marcacoes: ['Conteúdo'],
-        proxima_revisao_em: diasAtras(9),
-        acertos_consecutivos: 0,
-        sessao_ultimo_acerto: null,
-        ultima_resposta_em: diasAtras(19),
-        status: 'na_fila',
-      },
-    )
-
-    // Segunda sessão aberta: Prova Inteira "ENEM 2023" com 3/46 respondidas.
+    // Segunda sessão aberta: Prova Inteira "ENEM 2023" do 1º dia
+    // (Linguagens + Ciências Humanas, as duas áreas gerais do dia) com 3/26
+    // respondidas (27 questões no dia, 1 anulada fora das contagens).
+    const areasDia1 = ['Linguagens', 'Ciências Humanas']
     const ordemProva = questoes
-      .filter((questao) => questao.status === 'normal')
+      .filter(
+        (questao) =>
+          questao.ano === 2023 &&
+          questao.status === 'normal' &&
+          areasDia1.includes(questao.disciplina),
+      )
+      .sort((a, b) => {
+        const ordemA = areasDia1.indexOf(a.disciplina)
+        const ordemB = areasDia1.indexOf(b.disciplina)
+        return ordemA !== ordemB ? ordemA - ordemB : a.posicao - b.posicao
+      })
       .map((questao) => questao.id)
     const inicioProva = new Date(agoraMs - 3 * 60 * 60 * 1000).toISOString()
     const atualizadoProva = new Date(agoraMs - 60 * 60 * 1000).toISOString()
@@ -949,6 +1068,56 @@ export class MockRepositorio implements Repositorio {
   ): Promise<Tentativa> {
     const nova: Tentativa = { ...tentativa, id: novoId(), criado_em: agora() }
     tentativas.push(nova)
+
+    // Elegibilidade do Estudo (docs/vinganca-de-erros.md): acerto sem chute tira
+    // a questão da fila; erro devolve com a carência da maior marcação.
+    const existente = revisoesDoCaderno().find(
+      (r) => r.usuario_id === tentativa.usuario_id && r.questao_id === tentativa.questao_id,
+    )
+    if (existente) {
+      if (nova.acertou && !nova.chutei) {
+        revisoesAlteradas.set(nova.questao_id, {
+          ...existente,
+          status: 'fora_da_fila',
+          acertos_consecutivos: existente.acertos_consecutivos + 1,
+          sessao_ultimo_acerto: nova.sessao_id,
+          ultima_resposta_em: nova.respondida_em,
+        })
+      } else if (!nova.acertou) {
+        const marcacoesAtuais =
+          nova.marcacoes_erro.length > 0 ? nova.marcacoes_erro : existente.marcacoes
+        const semClassificacao = marcacoesAtuais.length === 0
+        const carencia = carenciaDeMarcacoes(marcacoesAtuais)
+        revisoesAlteradas.set(nova.questao_id, {
+          ...existente,
+          marcacoes: [...marcacoesAtuais],
+          status: semClassificacao ? 'sem_classificacao' : 'na_fila',
+          acertos_consecutivos: 0,
+          proxima_revisao_em: semClassificacao
+            ? nova.respondida_em
+            : new Date(Date.parse(nova.respondida_em) + carencia * DIAS).toISOString(),
+          ultima_resposta_em: nova.respondida_em,
+        })
+      }
+    } else if (!nova.acertou) {
+      // Erro em questão fora da fila: abre o ciclo (ou fica pendente de classificação).
+      const marcacoesAtuais = [...nova.marcacoes_erro]
+      const semClassificacao = marcacoesAtuais.length === 0
+      const carencia = carenciaDeMarcacoes(marcacoesAtuais)
+      revisoesAlteradas.set(nova.questao_id, {
+        usuario_id: nova.usuario_id,
+        questao_id: nova.questao_id,
+        marcacoes: marcacoesAtuais,
+        proxima_revisao_em: semClassificacao
+          ? nova.respondida_em
+          : new Date(Date.parse(nova.respondida_em) + carencia * DIAS).toISOString(),
+        acertos_consecutivos: 0,
+        sessao_ultimo_acerto: null,
+        ultima_resposta_em: nova.respondida_em,
+        status: semClassificacao ? 'sem_classificacao' : 'na_fila',
+      })
+    }
+
     return nova
   }
 
@@ -989,13 +1158,16 @@ export class MockRepositorio implements Repositorio {
   }
 
   async getRevisoes(usuarioId: UsuarioId): Promise<Revisao[]> {
-    return revisoes.filter((r) => r.usuario_id === usuarioId)
+    return revisoesDoCaderno().filter((r) => r.usuario_id === usuarioId)
   }
 
   async getRevisoesVencidas(usuarioId: UsuarioId): Promise<Revisao[]> {
     const momento = Date.now()
-    return revisoes.filter(
-      (r) => r.usuario_id === usuarioId && Date.parse(r.proxima_revisao_em) <= momento,
+    return revisoesDoCaderno().filter(
+      (r) =>
+        r.usuario_id === usuarioId &&
+        r.status === 'na_fila' &&
+        Date.parse(r.proxima_revisao_em) <= momento,
     )
   }
 
@@ -1004,12 +1176,18 @@ export class MockRepositorio implements Repositorio {
     questaoId: string,
     dados: Partial<Revisao>,
   ): Promise<Revisao> {
-    const revisao = revisoes.find(
+    const revisao = revisoesDoCaderno().find(
       (r) => r.usuario_id === usuarioId && r.questao_id === questaoId,
     )
     if (!revisao) throw new Error(`Revisão não encontrada: ${questaoId}`)
-    Object.assign(revisao, dados)
-    return revisao
+    const atualizada: Revisao = {
+      ...revisao,
+      ...dados,
+      usuario_id: revisao.usuario_id,
+      questao_id: revisao.questao_id,
+    }
+    revisoesAlteradas.set(questaoId, atualizada)
+    return { ...atualizada }
   }
 
   async getRedacoes(usuarioId: UsuarioId): Promise<Redacao[]> {
@@ -1206,3 +1384,37 @@ export class MockRepositorio implements Repositorio {
 export const repositorio = new MockRepositorio()
 
 export default repositorio
+
+/* ------------------------------------------------------------------ */
+/* Simulação temporária de elegibilidade do Estudo (Configurações)    */
+/* ------------------------------------------------------------------ */
+
+const SESSAO_SIMULACAO_ELEGIBILIDADE = 'dev-elegibilidade'
+
+/** Registra um acerto em questão livre de fixtures, para testar a aba Estudo. */
+export async function simularAcertoElegibilidade(
+  questaoId: string,
+  chutei: boolean,
+): Promise<void> {
+  const questao = questoesPorId.get(questaoId)
+  if (!questao) return
+  await repositorio.registrarTentativa({
+    usuario_id: USUARIO_ID,
+    sessao_id: SESSAO_SIMULACAO_ELEGIBILIDADE,
+    questao_id: questaoId,
+    alternativa_escolhida: questao.correta,
+    acertou: true,
+    chutei,
+    marcacoes_erro: [],
+    respondida_em: new Date().toISOString(),
+  })
+}
+
+/** Desfaz as simulações de elegibilidade (volta ao estado das fixtures). */
+export function limparSimulacaoElegibilidade(): void {
+  for (let i = tentativas.length - 1; i >= 0; i--) {
+    if (tentativas[i].sessao_id === SESSAO_SIMULACAO_ELEGIBILIDADE) tentativas.splice(i, 1)
+  }
+  revisoesAlteradas.delete('2023-003')
+  revisoesAlteradas.delete('2023-008')
+}

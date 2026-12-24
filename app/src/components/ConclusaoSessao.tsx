@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { MarcacaoErro, Questao, RespostaRascunho } from '../data'
 import { ArrowBackIcon, ChevronIcon } from './icons'
+import { estimarTri, formatarTri } from './triEstimada'
 import './ConclusaoSessao.css'
 
 type Contagem = {
@@ -16,6 +17,19 @@ type Props = {
   respostas: Record<string, RespostaRascunho>
   marcas: Record<string, MarcacaoErro[]>
   tempoMs: number
+  titulo?: string
+  contexto?: string
+  tituloRevisao?: string
+  ariaResumo?: string
+  tituloDesempenho?: string
+  agrupamento?: 'subarea' | 'disciplina'
+  ordemGrupos?: string[]
+  mostrarTri?: boolean
+  ano?: number | null
+  /** Esconde o card de revisão pós-sessão (ex.: conclusão da revisão do Caderno). */
+  semRevisao?: boolean
+  /** Texto do link de saída; padrão: "Voltar para a Aba Principal". */
+  rotuloVoltar?: string
   onVoltar: () => void
   onVerMapa: () => void
   onRevisar: () => void
@@ -86,6 +100,17 @@ export function ConclusaoSessao({
   respostas,
   marcas,
   tempoMs,
+  titulo = 'Conclusão da sessão',
+  contexto,
+  tituloRevisao = 'Revisão pós-sessão',
+  ariaResumo = 'Resumo geral da sessão',
+  tituloDesempenho = 'Desempenho por disciplina',
+  agrupamento = 'subarea',
+  ordemGrupos,
+  mostrarTri = false,
+  ano = null,
+  semRevisao = false,
+  rotuloVoltar = 'Voltar para a Aba Principal',
   onVoltar,
   onVerMapa,
   onRevisar,
@@ -93,7 +118,7 @@ export function ConclusaoSessao({
 }: Props) {
   const { geral, grupos, pendentes } = useMemo(() => {
     const totalGeral = criarContagem()
-    const porSubarea = new Map<string, Contagem>()
+    const porGrupo = new Map<string, Contagem>()
     let errosPendentes = 0
 
     for (const questao of questoes) {
@@ -109,21 +134,37 @@ export function ConclusaoSessao({
         }
       }
       somarItem(totalGeral, tipo)
-      const chave = questao.subarea || questao.area || 'Geral'
-      let grupo = porSubarea.get(chave)
+      const chave =
+        agrupamento === 'disciplina'
+          ? questao.disciplina
+          : questao.subarea || questao.area || 'Geral'
+      let grupo = porGrupo.get(chave)
       if (!grupo) {
         grupo = criarContagem()
-        porSubarea.set(chave, grupo)
+        porGrupo.set(chave, grupo)
       }
       somarItem(grupo, tipo)
     }
 
+    const grupos = [...porGrupo.entries()].map(([nome, contagem]) => ({
+      nome,
+      ...contagem,
+    }))
+    if (ordemGrupos && ordemGrupos.length > 0) {
+      const peso = new Map(ordemGrupos.map((nome, indice) => [nome, indice]))
+      grupos.sort(
+        (a, b) =>
+          (peso.get(a.nome) ?? Number.MAX_SAFE_INTEGER) -
+          (peso.get(b.nome) ?? Number.MAX_SAFE_INTEGER),
+      )
+    }
+
     return {
       geral: totalGeral,
-      grupos: [...porSubarea.entries()].map(([nome, contagem]) => ({ nome, ...contagem })),
+      grupos,
       pendentes: errosPendentes,
     }
-  }, [questoes, respostas, marcas])
+  }, [questoes, respostas, marcas, agrupamento, ordemGrupos])
 
   const acertosTotais = geral.acertos + geral.chuteCerto
   const pctGeral = percentual(acertosTotais, geral.total)
@@ -133,17 +174,15 @@ export function ConclusaoSessao({
       { tipo: 'acerto' as const, valor: geral.acertos },
       { tipo: 'chute' as const, valor: geral.chuteCerto },
       { tipo: 'erro' as const, valor: geral.erros },
-      { tipo: 'branco' as const, valor: geral.emBranco },
     ] as const
   ).filter((segmento) => segmento.valor > 0)
 
   let acumulado = 0
   const arcos = segmentos.map((segmento) => {
-    const bruto = geral.total > 0 ? (segmento.valor / geral.total) * CIRCUNFERENCIA : 0
-    const comprimento = Math.max(bruto, 0.4)
+    const comprimento = geral.total > 0 ? (segmento.valor / geral.total) * CIRCUNFERENCIA : 0
     const dash = `${comprimento} ${Math.max(CIRCUNFERENCIA - comprimento, 0)}`
     const offset = -acumulado
-    acumulado += bruto
+    acumulado += comprimento
     return { ...segmento, dash, offset }
   })
 
@@ -158,11 +197,13 @@ export function ConclusaoSessao({
         >
           <ArrowBackIcon className="conclusao__back-icon" />
         </button>
-        <h1 className="conclusao__title">Conclusão da sessão</h1>
+        <h1 className="conclusao__title">{titulo}</h1>
       </header>
 
       <main className="conclusao__scroll">
-        <section className="conclusao__overview" aria-label="Resumo geral da sessão">
+        <div className="conclusao__lead">
+          {contexto ? <p className="conclusao__context">{contexto}</p> : null}
+          <section className="conclusao__overview" aria-label={ariaResumo}>
           <div className="conclusao__hero">
             <div className="conclusao__donut">
               <svg viewBox="0 0 108 108" className="conclusao__donut-svg" aria-hidden="true">
@@ -186,32 +227,17 @@ export function ConclusaoSessao({
                     />
                   </>
                 ) : (
-                  <g transform="rotate(-90 54 54)">
-                    {arcos.map((arco) =>
-                      arco.tipo === 'branco' ? (
-                        <g key={arco.tipo}>
-                          <circle
-                            cx="54"
-                            cy="54"
-                            r={RAIO}
-                            fill="none"
-                            stroke="var(--color-border-strong)"
-                            strokeWidth="14"
-                            strokeDasharray={arco.dash}
-                            strokeDashoffset={arco.offset}
-                          />
-                          <circle
-                            cx="54"
-                            cy="54"
-                            r={RAIO}
-                            fill="none"
-                            stroke={CORES.branco}
-                            strokeWidth="11.5"
-                            strokeDasharray={arco.dash}
-                            strokeDashoffset={arco.offset}
-                          />
-                        </g>
-                      ) : (
+                  <>
+                    <circle
+                      cx="54"
+                      cy="54"
+                      r={RAIO}
+                      fill="none"
+                      stroke={CORES.branco}
+                      strokeWidth="14"
+                    />
+                    <g transform="rotate(-90 54 54)">
+                      {arcos.map((arco) => (
                         <circle
                           key={arco.tipo}
                           cx="54"
@@ -220,12 +246,13 @@ export function ConclusaoSessao({
                           fill="none"
                           stroke={CORES[arco.tipo]}
                           strokeWidth="14"
+                          strokeLinecap="butt"
                           strokeDasharray={arco.dash}
                           strokeDashoffset={arco.offset}
                         />
-                      ),
-                    )}
-                  </g>
+                      ))}
+                    </g>
+                  </>
                 )}
               </svg>
               <span className="conclusao__donut-value">{pctGeral}%</span>
@@ -266,26 +293,32 @@ export function ConclusaoSessao({
             ))}
           </div>
 
-          <div className="conclusao__time">
-            <div className="conclusao__time-item">
-              <span>Tempo decorrido</span>
-              <strong>{formatarTempo(tempoMs)}</strong>
+          {semRevisao ? null : (
+            <div className="conclusao__time">
+              <div className="conclusao__time-item">
+                <span>Tempo decorrido</span>
+                <strong>{formatarTempo(tempoMs)}</strong>
+              </div>
+              <div className="conclusao__time-item">
+                <span>Média por questão</span>
+                <strong>{formatarMedia(tempoMs, geral.total)}</strong>
+              </div>
             </div>
-            <div className="conclusao__time-item">
-              <span>Média por questão</span>
-              <strong>{formatarMedia(tempoMs, geral.total)}</strong>
-            </div>
-          </div>
-        </section>
+          )}
+          </section>
+        </div>
 
-        <section className="conclusao__section" aria-labelledby="conclusao-disciplinas">
-          <h2 className="conclusao__section-title" id="conclusao-disciplinas">
-            Desempenho por disciplina
+        <section className="conclusao__section" aria-labelledby="conclusao-desempenho">
+          <h2 className="conclusao__section-title" id="conclusao-desempenho">
+            {tituloDesempenho}
           </h2>
           <div className="conclusao__subjects">
             {grupos.map((grupo) => {
               const totais = grupo.acertos + grupo.chuteCerto
               const pct = percentual(totais, grupo.total)
+              const notaTri = mostrarTri
+                ? estimarTri(grupo.nome, totais, grupo.total)
+                : null
               const segmentosDisciplina = [
                 { tipo: 'acerto' as const, valor: grupo.acertos },
                 { tipo: 'chute' as const, valor: grupo.chuteCerto },
@@ -300,6 +333,14 @@ export function ConclusaoSessao({
                       {totais}/{grupo.total} · {pct}%
                     </span>
                   </header>
+                  {mostrarTri ? (
+                    <div className="conclusao__tri">
+                      <span className="conclusao__tri-label">TRI estimada</span>
+                      <strong className="conclusao__tri-value">
+                        {formatarTri(notaTri)}
+                      </strong>
+                    </div>
+                  ) : null}
                   <div className="conclusao__bar" aria-hidden="true">
                     {segmentosDisciplina.map((segmento) =>
                       segmento.valor > 0 ? (
@@ -333,36 +374,45 @@ export function ConclusaoSessao({
               )
             })}
           </div>
+          {mostrarTri ? (
+            <p className="conclusao__tri-note">
+              {ano !== null
+                ? `TRI estimada com os parâmetros do ENEM ${ano}`
+                : 'TRI estimada com parâmetros de referência do ENEM'}
+            </p>
+          ) : null}
         </section>
 
-        <section className="conclusao__section" aria-labelledby="conclusao-revisao">
-          <h2 className="conclusao__section-title" id="conclusao-revisao">
-            Revisão pós-sessão
-          </h2>
-          <button
-            type="button"
-            className="conclusao__review-card"
-            onClick={onClassificarErros}
-          >
-            <span>Classificar erros</span>
-            <span className="conclusao__review-meta">
-              {pendentes > 0 ? (
-                <span className="conclusao__pending">
-                  {pendentes} pendente{pendentes === 1 ? '' : 's'}
-                </span>
-              ) : (
-                <span className="conclusao__pending conclusao__pending--done">
-                  Tudo classificado
-                </span>
-              )}
-              <ChevronIcon className="conclusao__chevron" />
-            </span>
-          </button>
-          <button type="button" className="conclusao__home" onClick={onVoltar}>
-            <span aria-hidden="true">←</span>
-            Voltar para a Aba Principal
-          </button>
-        </section>
+        {semRevisao ? null : (
+          <section className="conclusao__section" aria-labelledby="conclusao-revisao">
+            <h2 className="conclusao__section-title" id="conclusao-revisao">
+              {tituloRevisao}
+            </h2>
+            <button
+              type="button"
+              className="conclusao__review-card"
+              onClick={onClassificarErros}
+            >
+              <span>Classificar erros</span>
+              <span className="conclusao__review-meta">
+                {pendentes > 0 ? (
+                  <span className="conclusao__pending">
+                    {pendentes} pendente{pendentes === 1 ? '' : 's'}
+                  </span>
+                ) : (
+                  <span className="conclusao__pending conclusao__pending--done">
+                    Tudo classificado
+                  </span>
+                )}
+                <ChevronIcon className="conclusao__chevron" />
+              </span>
+            </button>
+            <button type="button" className="conclusao__home" onClick={onVoltar}>
+              <span aria-hidden="true">←</span>
+              Voltar para a Aba Principal
+            </button>
+          </section>
+        )}
       </main>
 
       <footer className="conclusao__footer">
@@ -373,14 +423,24 @@ export function ConclusaoSessao({
         >
           Ver mapa
         </button>
-        <button
-          type="button"
-          className="conclusao__footer-button conclusao__footer-button--review"
-          disabled={geral.total === 0 || geral.erros === 0}
-          onClick={onRevisar}
-        >
-          Revisar questões
-        </button>
+        {semRevisao ? (
+          <button
+            type="button"
+            className="conclusao__footer-button conclusao__footer-button--review"
+            onClick={onVoltar}
+          >
+            {rotuloVoltar}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="conclusao__footer-button conclusao__footer-button--review"
+            disabled={geral.total === 0 || geral.erros === 0}
+            onClick={onRevisar}
+          >
+            Revisar questões
+          </button>
+        )}
       </footer>
     </div>
   )

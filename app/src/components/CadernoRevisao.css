@@ -1,0 +1,74 @@
+/* Fluxo de revisão do Caderno de Erros (Lote 2).
+   Reaproveita o layout real de questão (classes study__*); aqui ficam só as
+   faixas de feedback acima do enunciado. */
+
+.caderno-rev {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.caderno-rev .study__session-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.caderno-rev__faixa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+}
+
+.caderno-rev__faixa--ok {
+  background: var(--study-success-soft);
+}
+
+.caderno-rev__faixa--erro {
+  background: var(--study-danger-soft);
+}
+
+.caderno-rev__faixa-icon {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--study-on-success);
+}
+
+.caderno-rev__faixa-check {
+  width: 17px;
+  height: 17px;
+}
+
+.caderno-rev__faixa-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.caderno-rev__faixa-title--erro {
+  color: var(--color-danger);
+}
+
+.caderno-rev__faixa-sub {
+  margin: 1px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.caderno-rev__foot-space {
+  height: var(--space-4);
+}

@@ -100,9 +100,9 @@ Não altera o pacote compartilhado nem as tentativas já registradas.
 | usuario_id + questao_id | uuid + texto | chave composta | 
 | marcacoes | texto\[\] | marcações atuais, usadas na carência | 
 | proxima_revisao_em | data/hora | recalculada a partir da **última resposta** | 
-| acertos_consecutivos | inteiro | saem da fila com 2, em sessões distintas | 
-| sessao_ultimo_acerto | uuid | garante que os 2 acertos sejam em sessões distintas | 
-| ultima_resposta_em | data/hora | base do relógio; edição de marcação não reinicia | 
+| acertos_consecutivos | inteiro | contador derivado; em Estudo/Prova Inteira a saída da fila ocorre no **primeiro acerto sem chute** (decisão do dono, 2026-12-19; a regra antiga de 2 acertos em sessões distintas foi removida); na revisão do Caderno, qualquer acerto (com ou sem chute) move para `fora_da_fila` (decisão do dono, 2026-12-22) | 
+| sessao_ultimo_acerto | uuid | sessão do último acerto sem chute; usado como histórico, não como critério de saída | 
+| ultima_resposta_em | data/hora | base do relógio; edição de marcação não reinicia; a classificação de `sem_classificacao` reinicia na data da classificação (decisão do dono, 2026-12-22) | 
 | status | texto | `na_fila`, `fora_da_fila`, `sem_classificacao` | 
 | criado_em / atualizado_em | data/hora | adicionados na Fase 3.1 (revisão de schema) para suportar LWW e pull incremental | 
 
@@ -134,11 +134,11 @@ Não pode ser reenviada nem editada após o envio. Escrever de novo = criar outr
 | usuario_id | uuid | FK | 
 | tipo | texto | `esqueleto_guiado` ou `completa` | 
 | status | texto | `parcial` ou `final` | 
-| ias_responderam / ias_total | inteiro | alimenta o aviso "n de m IAs" | 
-| notas_competencias | json | C1–C5; competência sem resposta fica nula, nunca zero | 
-| total | inteiro | só preenchido quando todas as competências têm nota | 
-| parcial_esqueleto | inteiro | `/600`, só com C2, C3 e C5 avaliadas | 
-| divergencia_alta | booleano | duas IAs diferem em mais de 80 pontos | 
+| ias_responderam / ias_total | inteiro | alimenta o aviso "n de m IAs"; `ias_total` é 2 sem divergência e 3 quando a IA de desempate é acionada |
+| notas_competencias | json | C1–C5; competência sem resposta fica nula, nunca zero |
+| total | inteiro | só preenchido quando todas as competências têm nota |
+| parcial_esqueleto | inteiro | `/600`, só com C2, C3 e C5 avaliadas |
+| divergencia_alta | booleano | duas IAs principais diferem em mais de 80 pontos em alguma competência (dispara a 3ª IA de desempate; permanece verdadeiro se o desempate falhar com `2 de 3 IAs`) |
 | criado_em / atualizado_em | data/hora | repetir IA falha atualiza a mesma execução | 
 
 ### correcoes_por_ia — proveniência por modelo
@@ -149,13 +149,15 @@ Não pode ser reenviada nem editada após o envio. Escrever de novo = criar outr
 | correcao_id | uuid | FK | 
 | usuario_id | uuid | FK (adicionado na Fase 3.1 para RLS direto e pull incremental) | 
 | nome_exibicao | texto | cópia do nome usado na época | 
-| provedor | texto | cópia, sem chave | 
-| modelo_id | texto | cópia | 
-| notas_competencias | json | notas desta IA | 
-| erro | texto | nulo se respondeu; permite repetir só as que falharam | 
-| criado_em | data/hora |  | 
+| provedor | texto | cópia, sem chave |
+| modelo_id | texto | cópia |
+| papel | texto | `principal` ou `desempate` |
+| notas_competencias | json | notas desta IA (múltiplos de 40 por competência) |
+| descartada | json | opcional; mapa competência → booleano indicando se a nota desta IA ficou fora da média naquela competência (ex.: a mais distante no desempate); nas principais fica vazio quando nenhuma foi descartada |
+| erro | texto | nulo se respondeu; permite repetir só as que falharam |
+| criado_em | data/hora |  |
 
-Remover uma configuração de IA não apaga estes registros.
+Remover uma configuração de IA não apaga estes registros. O `descartada` é por competência porque a mesma IA de desempate pode ficar entre as duas mais próximas em uma competência e ser descartada em outra; quando a 3ª IA não é acionada, só existem registros `principal` e `descartada` fica vazio.
 
 ### configs_ia
 
@@ -172,7 +174,7 @@ Remover uma configuração de IA não apaga estes registros.
 | ordem | inteiro | ordem de apresentação na banca; não muda a média | 
 | criado_em / atualizado_em | data/hora |  | 
 
-Limites: até 3 para chat, até 4 para redação; a mesma configuração pode servir aos dois papéis.
+Limites: até 3 para chat, até 3 para redação (2 principais + 1 de desempate); a mesma configuração pode servir aos dois papéis.
 
 ### preferencias
 
@@ -269,4 +271,4 @@ Regra de uso: estrutura de dados padronizada (decisão do dono em 2026-12-15, su
 
 ## Notas da Fase 3.1 (schema aplicado no Supabase)
 
-Aplicado em 2026-12-17: 11 tabelas pessoais com RLS (`(select auth.uid())`), triggers de `sync_lww()` (LWW por `atualizado_em`, respeitando timestamp do cliente), `pg_advisory_xact_lock` nos limites de `sessoes` (3 `estudo` abertas) e `configs_ia` (3 chat / 4 redação), bloqueio completo de `redacoes` após `enviada_em`, proteção de `tentativas` contra exclusão por cascata (`sessoes_delete_own` bloqueia `concluida` e sessões com tentativas) e `revoke` em `anon` e em `update/delete/truncate` de `tentativas`. O formato do `questao_id` segue o `idioma_texto`: `2023-12` para a linha `pt`, `2023-12-en` e `2023-12-es` para as variantes.
+Aplicado em 2026-12-17: 11 tabelas pessoais com RLS (`(select auth.uid())`), triggers de `sync_lww()` (LWW por `atualizado_em`, respeitando timestamp do cliente), `pg_advisory_xact_lock` nos limites de `sessoes` (3 `estudo` abertas) e `configs_ia` (3 chat / 3 redação, sendo 2 principais + 1 de desempate), bloqueio completo de `redacoes` após `enviada_em`, proteção de `tentativas` contra exclusão por cascata (`sessoes_delete_own` bloqueia `concluida` e sessões com tentativas) e `revoke` em `anon` e em `update/delete/truncate` de `tentativas`. O formato do `questao_id` segue o `idioma_texto`: `2023-12` para a linha `pt`, `2023-12-en` e `2023-12-es` para as variantes.

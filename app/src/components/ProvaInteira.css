@@ -1,0 +1,829 @@
+/* Tela Prova Inteira — hub e sheet Nova prova. Contêineres regulares,
+   eixo lateral de 20 px no app-shell, superellipse(1.3) nos cards e nenhum
+   destaque orgânico (DESIGN.md, One Clearing Rule). */
+
+.screen.prova {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-bottom: calc(var(--space-16) + var(--space-16));
+}
+
+.prova-hub {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.prova-hub__section-title {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.prova-hub__ongoing .prova-hub__section-title {
+  margin-bottom: var(--space-3);
+}
+
+/* ------------------------------ Card principal --------------------------- */
+
+.prova-hub__current {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.prova-hub__current-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.prova-hub__item-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prova-hub__current .prova-hub__item-title {
+  flex: 1 1 auto;
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+
+.prova-hub__counter {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.prova-hub__progress {
+  height: 8px;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.prova-hub__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 180ms var(--ease-out);
+}
+
+.prova-hub__remaining {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+}
+
+.prova-hub__resume {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+/* -------------------------------- Nova prova ----------------------------- */
+
+.prova-hub__new-wrap {
+  margin-top: var(--space-4);
+}
+
+.prova-hub__new {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 90ms var(--ease-out),
+    opacity 120ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+
+.prova-hub__new:active {
+  transform: scale(0.98);
+}
+
+.prova-hub__new:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.prova-hub__new:disabled:active {
+  transform: none;
+}
+
+.prova-hub__new-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.prova-hub__limit {
+  margin-top: var(--space-2);
+  color: var(--color-warning);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
+/* ---------------------------- Resolução da prova ------------------------- */
+
+.screen.prova.prova--sessao {
+  padding: 0;
+}
+
+.prova__topbar {
+  gap: 8px;
+}
+
+.prova__pill {
+  position: relative;
+  display: inline-flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+
+/* Alvo de toque de 48 px para a pílula visual de 40 px, sem invadir os
+   vizinhos: só expande na vertical; a largura visível já passa de 48 px. */
+.prova__pill::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.prova__pill:active {
+  transform: scale(0.97);
+  background: var(--color-surface-alt);
+}
+
+.prova__pill:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.prova__pill-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--color-primary);
+}
+
+.prova__mapa {
+  min-width: 0;
+}
+
+.prova__timer {
+  padding-right: 7px;
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.prova__timer--oculto {
+  width: 40px;
+  padding: 0;
+  color: var(--color-text-muted);
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+/* Botão compacto de 40 px com alvo de 48 px; o menu ⋯ ao lado também
+   expande 4 px, então as áreas se tocam sem se sobrepor. */
+.prova__timer--oculto::before {
+  inset: -4px;
+}
+
+.prova__timer-off-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.prova__timer-value {
+  min-width: 8ch;
+  text-align: center;
+}
+
+.prova__timer-toggle {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.prova__more {
+  position: relative;
+}
+
+.prova__more::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.prova__hub-error {
+  margin: 0 0 var(--space-3);
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prova__question-card .study__statement {
+  margin-top: 0;
+}
+
+.prova__annulada {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-warning) 55%, transparent);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prova__annulada-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-warning);
+}
+
+.prova__options--anulada .study__option,
+.prova__options--anulada .study__option:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.prova__options--anulada .study__option:active {
+  transform: none;
+}
+
+.prova__footer {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prova__pill,
+  .prova__timer,
+  .prova__timer--oculto {
+    transition: none;
+  }
+
+  .prova__pill:active {
+    transform: none;
+  }
+}
+
+/* ------------------------ Controle segmentado (comum) -------------------- */
+
+.prova-seg {
+  display: grid;
+  width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+}
+
+.prova-seg--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.prova-seg--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Alvo de 48 px com a célula visual de 42 px (48 − 2×3 do padding da trilha):
+   a margem negativa compensa o padding sem espremer a pílula visível. */
+.prova-seg__btn {
+  position: relative;
+  display: flex;
+  min-height: 48px;
+  margin-block: -3px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.prova-seg__btn:focus-visible {
+  outline: none;
+}
+
+.prova-seg__btn:focus-visible .prova-seg__pill {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.prova-seg__pill {
+  display: inline-flex;
+  width: 100%;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.prova-seg__btn:active .prova-seg__pill {
+  transform: scale(0.97);
+}
+
+.prova-seg__btn[aria-pressed='true'] .prova-seg__pill {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.prova-seg--accent .prova-seg__btn[aria-pressed='true'] .prova-seg__pill {
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  color: var(--color-on-accent);
+}
+
+/* ---------------------------- Provas concluídas -------------------------- */
+
+.prova-hub__history {
+  margin-top: var(--space-6);
+}
+
+.prova-hub__history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.prova-hub__history-count {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.prova-hub__segments {
+  margin-bottom: var(--space-3);
+}
+
+.prova-hub__done-group {
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  list-style: none;
+}
+
+.prova-hub__done-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.prova-hub__done-item + .prova-hub__done-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-5);
+  left: var(--space-5);
+  height: 1px;
+  background: var(--color-border);
+}
+
+.prova-hub__done-main {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.prova-hub__done-item:first-child .prova-hub__done-main {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.prova-hub__done-item:last-child .prova-hub__done-main {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.prova-hub__done-item:only-child .prova-hub__done-main {
+  border-radius: var(--radius-md);
+}
+
+.prova-hub__done-main:active {
+  background: var(--color-surface-alt);
+}
+
+.prova-hub__item-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.prova-hub__item-meta {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.prova-hub__done-pending {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.prova-hub__done-score {
+  flex: none;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.prova-hub__chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.prova-hub__empty {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prova-hub__empty--history {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+/* --------------------------- Carregando e erro --------------------------- */
+
+.prova-hub__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.prova-hub__state-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.prova-hub__state-text {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prova-hub__state .button {
+  margin-top: var(--space-2);
+}
+
+.prova-hub[aria-busy='true'] {
+  gap: var(--space-4);
+}
+
+.prova-hub__skeleton {
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface-alt);
+  animation: prova-hub-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.prova-hub__skeleton--title {
+  width: 42%;
+  height: 24px;
+}
+
+.prova-hub__skeleton--card {
+  height: 188px;
+}
+
+.prova-hub__skeleton--button {
+  height: 48px;
+}
+
+.prova-hub__skeleton--short {
+  height: 96px;
+}
+
+.prova-hub__skeleton--spaced {
+  margin-top: var(--space-2);
+}
+
+@keyframes prova-hub-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* -------------------------- Sheet Nova prova ----------------------------- */
+
+.nova-prova {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: var(--space-4);
+}
+
+.nova-prova__error {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.nova-prova__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.nova-prova__section-title {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.nova-prova__card {
+  padding: 14px 14px 10px;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.nova-prova__hint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.nova-prova__editions-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.nova-prova__edition {
+  position: relative;
+  width: 100%;
+  height: 42px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+/* Área expansiva invisível: 42 px visuais, 48 px de alvo de toque. */
+.nova-prova__edition::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+.nova-prova__edition:active {
+  transform: scale(0.96);
+}
+
+.nova-prova__edition[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+}
+
+.nova-prova__editions-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: 48px;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.nova-prova__editions-toggle:active {
+  opacity: 0.7;
+}
+
+.nova-prova__editions-arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transform: rotate(90deg);
+  transition: transform 160ms var(--ease-out);
+}
+
+.nova-prova__editions-arrow--open {
+  transform: rotate(-90deg);
+}
+
+.nova-prova__summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.nova-prova__summary-areas {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.nova-prova__summary-time {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.nova-prova__clock {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.nova-prova__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.nova-prova__footer-hint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.nova-prova__start {
+  width: 100%;
+}
+
+.nova-prova__start:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.nova-prova__start:disabled:active {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prova-hub__new:hover:not(:disabled),
+  .prova-hub__done-main:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .nova-prova__edition:hover:not([aria-pressed='true']) {
+    background: color-mix(in srgb, var(--color-surface-alt) 82%, var(--color-border));
+  }
+}

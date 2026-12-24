@@ -1,0 +1,191 @@
+/* Bottom sheets do Caderno de Erros (Lote 2): detalhe da revisão e filtros.
+   Títulos em Karla 700; chips de 44px; grade 2 + 1; sem divisória de cabeçalho. */
+
+.caderno-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+.caderno-sheet--filtros {
+  gap: var(--space-4);
+}
+
+.caderno-sheet__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.caderno-sheet__title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+}
+
+.caderno-sheet__clear {
+  margin-left: auto;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.caderno-sheet__sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-3)) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.caderno-sheet__sub-prazo {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.caderno-sheet__sub-prazo--warn {
+  color: var(--color-warning);
+}
+
+.caderno-sheet__section {
+  margin: var(--space-2) 0 calc(-1 * var(--space-1));
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.caderno-sheet__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.caderno-sheet__chip {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.caderno-sheet__chip:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno-sheet__chip--wide {
+  grid-column: 1 / -1;
+}
+
+.caderno-sheet__chip--on {
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.caderno-sheet__chip:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.caderno-sheet__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.caderno-sheet__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.caderno-sheet__btn {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.caderno-sheet__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.caderno-sheet__btn:disabled:active {
+  background: var(--color-surface);
+}
+
+.caderno-sheet__btn--primary:disabled:active {
+  background: var(--color-primary);
+}
+
+.caderno-sheet__btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.caderno-sheet__btn--primary:active {
+  background: var(--color-primary-strong);
+}
+
+.caderno-sheet__btn--ghost {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.caderno-sheet__btn--ghost:active {
+  background: var(--color-surface-alt);
+}
+
+.caderno-sheet__btn--ghost:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}

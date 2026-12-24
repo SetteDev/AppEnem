@@ -45,9 +45,7 @@ Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/interface-e-an
   - 2.3e Tela Caderno de Erros.
   - 2.3f Tela Redação.
   - 2.3g Tela Configurações.
-- 2.4 Implementar feedback tátil e microanimações. Em 2026-12-18 a etapa foi subdividida em **2.4a e 2.4b** (decisão do dono) para ter uma etapa dedicada a microanimações e feedback visual em todas as telas, que hoje têm quase nenhuma animação.
-  - 2.4a **Microanimações e feedback visual em todas as telas** (2.3a a 2.3g): feedback de toque (`:active` por `transform`/`opacity`, <100 ms), transições de estado (cor/contorno 120–160 ms), entrada/saída de folhas, diálogos, sheets e toast, expansão/recolhimento (edições, tópicos, listas), seleção de chips/alternativas/toggles, barras de progresso e pulso de skeletons. Só `transform`/`opacity` (e cor/contorno já existentes), sem novos tokens fora de `DESIGN.md`, sem reintroduzir a transição de entrada de tela nem fade da `BottomNav` removidos pelo dono (`docs/registro-telas.md`), respeitando `prefers-reduced-motion`. Skills: `emil-design-eng`, `android-design-guidelines`, `react-best-practices`.
-  - 2.4b **Feedback tátil e estados de rede**: Haptics em confirmações relevantes (incluindo a troca Semana Tranquila ↔ Modo Sobrevivência no Início), atualização otimista (resposta, marcação de erro e salvar configuração sem esperar a “rede”), skeletons nos pontos de carregamento e indicador discreto de sincronização (salvo/pendente, com “tentar sincronizar”), além de re-renderização controlada em listas. Skills: `capacitor-plugins` (Haptics), `emil-design-eng`, `react-best-practices`.
+- 2.4 Implementar feedback tátil: Haptics, atualização otimista, skeletons e indicador de sincronização. Skills: `capacitor-plugins`, `emil-design-eng`, `react-best-practices`.
 - 2.5 Revisar a sensação no aparelho e ajustar: área segura, teclado em campos longos e botão voltar. Skill: `impeccable`.
 - 2.1 a 2.4: modelo bom. Se travar, subir para o melhor modelo possível.
 - Revisão 2.5: melhor modelo possível.
@@ -107,7 +105,7 @@ Ler: `docs/vinganca-de-erros.md`, `docs/sessoes.md`.
 Ler: `docs/ia-e-redacao.md`, `docs/dados-e-acervo.md`.
 - 8.1 Integrar os provedores de IA com chamadas pelo HTTP nativo do Capacitor e validação de JSON por schema. Skill: `capacitor-plugins` (Http).
 - 8.2 Implementar o Esqueleto Guiado (C2, C3, C5) e a Redação Completa (C1 a C5), com o bloqueio de edição após o envio.
-- 8.3 Implementar a média entre as IAs, o aviso "n de m IAs", a repetição das IAs que falharam, as competências pendentes e o aviso de divergência alta.
+- 8.3 Implementar a banca de redação com 2 IAs principais + 3ª IA de desempate acionada quando houver divergência > 80 pontos em alguma competência (notas individuais de 40 em 40; sem divergência, média exata das 2; com divergência, mantém as 2 notas mais próximas e descarta a mais distante), o aviso "n de m IAs" (incluindo `2 de 3 IAs` quando o desempate falha), a repetição das IAs que falharam, as competências pendentes e o aviso de divergência alta.
 - 8.4 Implementar a Memória Dinâmica e o Radar, com as regras por competência.
 - 8.5 Escrever os prompts de correção e de classificação.
 - Integração (8.1 a 8.4): modelo bom.
@@ -116,7 +114,7 @@ Ler: `docs/ia-e-redacao.md`, `docs/dados-e-acervo.md`.
 
 ## Fase 9 — Configurações e chaves · Modelo bom
 Ler: `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
-- 9.1 Tela de configuração dos modelos: até 3 para chat e até 4 para redação, com endpoint, chave, ID do modelo, nome de exibição, ativação e ordem da banca.
+- 9.1 Tela de configuração dos modelos: até 3 para chat e até 3 para redação (2 principais + 1 de desempate), com endpoint, chave, ID do modelo, nome de exibição, ativação e ordem da banca.
 - 9.2 Armazenamento das chaves no Keystore. Plugin a escolher antes da implementação (ver tabela de skills).
 - 9.3 Exportação de configuração com cifração opcional por senha.
 - 9.4 Aviso único sobre uso de dados pelos provedores gratuitos.
