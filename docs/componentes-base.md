@@ -1,60 +1,60 @@
 # Componentes-base da Fase 1.3
 
-Define a forma, os estados e o alvo de toque mínimo de 48dp dos sete componentes-base que a casca da Fase 2 vai implementar. Os valores de cor, tipografia, espaçamento, raio e sombra vêm de `DESIGN.md`; este documento não cria novos valores de token.
+Forma, estados e alvo de toque mínimo de **48 dp** dos componentes da casca. Cores, tipografia, espaçamento, raios e sombras vêm de `DESIGN.md`; este documento não cria tokens. Medições históricas e comparativos de rodadas já concluídas ficam em `docs/historico/registro-telas-2.3.md`.
 
-## Regras gerais (todos os componentes)
+## Regras gerais
 
-- Alvo de toque mínimo: **48 × 48 dp**, mesmo quando o desenho visível for menor. O padding externo deve impedir sobreposição entre áreas interativas vizinhas (DESIGN.md, seção Layout).
+- Alvo de toque mínimo **48 × 48 dp**, mesmo com desenho menor; o padding externo impede sobreposição de alvos vizinhos.
 - Estados: `default`, `hover`, `focus`, `active/pressed`, `disabled`, `selected` (quando aplicável).
-- Feedback de toque dentro de 100ms; ripple/opacidade apenas no pressionado, nunca como decoração repetida (emil-design-eng).
-- Tipografia funcional em **Karla** (400/700); **Dongle 600** só para títulos e números grandes (The Two Voices Rule).
-- Estados de foco usam `color-focus` com contraste de não texto ≥ 3:1.
-- Sem usar `border` como único limite de um controle; quando o contorno for necessário para reconhecer a área interativa, usar `border-strong` (Strong Boundary Rule).
-- Curvatura contínua (decisão do dono, 2026-12-10; regra normativa em `DESIGN.md`, seção Shapes): `corner-shape: superellipse(1.3)` em superfícies não circulares com `border-radius >= 16px` — card, painel de conteúdo, modal, folha/drawer e indicador ativo grande —, sempre com o `border-radius` declarado junto como fallback. Não aplicar em `radius-full` (pílula, avatar, toggle) nem em controles pequenos com raio < 16px (chips, tags, badges, botões menores). Em containers aninhados com raio >= 16px nos dois níveis, manter a concentricidade (`raio_interno = raio_externo - padding`) e o mesmo expoente. Só CSS nativo: sem `clip-path`, overlay SVG ou JS. Onde houver contorno próprio, usar `box-shadow: inset` em vez de `border` para evitar o corte subpixel do arco.
-- Cada componente interativo expõe rótulo acessível (contentDescription/aria-label) e segue a ordem de foco top-down, start-end.
-- Textos usam tokens `rem`; não bloquear zoom nem escala de fonte do sistema.
+- Feedback de toque em até 100 ms (`--motion-press`, 90 ms; `emil-design-eng`); ripple/opacidade só no pressionado, nunca como decoração repetida. Ação por teclado não anima; foco é imediato.
+- Movimento segue os tokens de *Motion & Micro-interactions* (`DESIGN.md`) e o catálogo da seção 10; toda animação tem fallback explícito em `prefers-reduced-motion`.
+- Tipografia funcional em **Karla** (400/700); **Dongle 600** só em títulos e números grandes.
+- Foco usa `color-focus` com contraste de não texto ≥ 3:1.
+- Sem usar `border` como único limite de controle; quando necessário, `border-strong` para reconhecer a área interativa.
+- **Curvatura contínua:** `corner-shape: superellipse(1.3)` em superfícies não circulares com `border-radius >= 16px` (card, painel de conteúdo, modal, folha/drawer, indicador ativo grande, sheet), sempre declarando o `border-radius` como fallback. Não aplicar em `radius-full` (pílula, avatar, toggle) nem em controles pequenos com raio < 16px. Em containers aninhados com raio ≥ 16px nos dois níveis, manter `raio_interno = raio_externo - padding` e o mesmo expoente. Onde houver contorno próprio, usar `box-shadow: inset` em vez de `border` para evitar corte subpixel. Só CSS nativo: sem `clip-path`, overlay SVG ou JS.
+- Todo controle interativo expõe rótulo acessível (`aria-label`/descrição) e segue ordem de foco top-down, start-end.
+- Textos em `rem`; não bloquear zoom nem escala de fonte do sistema.
+- Qualquer par novo de preenchimento/texto deve ser medido contra os tokens de `DESIGN.md` antes de entrar na casca.
 
 ---
 
 ## 1. Botão
 
-Variantes: `primary`, `secondary` (text), `danger`.
+Variantes: `primary`, `secondary` (texto), `danger`.
 
 | Estado | Preenchimento | Texto | Borda |
-|--------|--------------|-------|-------|
-| default | primary | on-primary | — |
-| hover | primary com opacidade 0,92 | on-primary | — |
-| focus | primary | on-primary | anel com `color-focus`, 2 px, interno (`outline-offset: -2px`); no `primary`, anel `on-primary` |
-| active/pressed | primary escurecido ~8% | on-primary | — |
-| disabled | surface-alt | text-muted | — |
-| selected (apenas secondary) | surface-alt | primary | border-strong |
+| --- | --- | --- | --- |
+| default | `primary` | `on-primary` | — |
+| hover | `primary` a 0,92 | `on-primary` | — |
+| focus | `primary` | `on-primary` | anel `color-focus` interno (`outline-offset: -2px`); no `primary`, anel `on-primary` |
+| active/pressed | `primary` escurecido ~8% | `on-primary` | — |
+| disabled | `surface-alt` | `text-muted` | — |
+| selected (só secondary) | `surface-alt` | `primary` | `border-strong` |
 
-- Tamanho: texto `action` (15/20 px, Karla 700), padding interno `space-3` × `space-5` (12 × 20 px).
-- Raio: `radius-md` (16 px) por padrão; `radius-full` (999 px) só quando semanticamente adequado (ex.: toggle de modo Semana Tranquila/Sobrevivência). Sem `corner-shape`: botão é controle pequeno, fica fora da regra de curvatura contínua.
-- Largura: 100% do container pai em telas de celular; limitar a ~320 px em telas largas.
-- Alvo de toque: altura mínima 48 dp.
-- Uso: ação principal por tela (no máximo um destaque orgânico); ação secundária como texto sem preenchimento.
-- Acessibilidade: tipo `button`, rótulo descritivo da ação, não incluir "botão" no rótulo.
+- Texto `action` (15/20 px, Karla 700 700), padding `space-3 × space-5` (12 × 20 px).
+- Raio `radius-md` (16 px) por padrão; `radius-full` (999 px) só quando semanticamente adequado (ex.: alternar Semana Tranquila/Sobrevivência). Sem `corner-shape`: é controle pequeno.
+- Largura 100% do container no celular; limitar a ~320 px em telas largas. Altura mínima 48 dp.
+- Ação principal da tela tem no máximo um destaque orgânico; ação secundária é texto sem preenchimento. Se houver mais de uma ação secundária, empilhar em coluna de largura total (não usar wrap).
+- Acessibilidade: tipo `button`, rótulo descritivo sem a palavra “botão”.
 
 ---
 
 ## 2. Card
 
-Contêiner regular de superfície para agrupamento de conteúdo.
+Contêiner regular de superfície para agrupar conteúdo.
 
 | Propriedade | Valor |
-|-------------|-------|
+| --- | --- |
 | Preenchimento | `surface` |
-| Borda | `border` (1 px), só quando separar regiões vizinhas da mesma cor |
+| Borda | `border` (1 px), só para separar regiões vizinhas da mesma cor |
 | Raio | `radius-md` (16 px) |
-| Sombra | `none` por padrão (Flat-by-Default Rule); `shadow-low` apenas se for camada elevada sobre o conteúdo |
+| Sombra | `none` por padrão; `shadow-low` só em camada elevada |
 | Padding interno | `space-5` (20 px) |
-| Espaçamento entre cards | `space-6` (24 px) vertical |
+| Espaçamento vertical entre cards | `space-6` (24 px) |
 
-- Superfície não circular com raio >= 16 px: aplicar `corner-shape: superellipse(1.3)` junto do `border-radius`; se houver um filho também com raio >= 16 px, ajustar `raio_interno = raio_externo - padding` com o mesmo expoente.
-- Nunca aplicar sombra a cada item de lista, alternativa ou questão.
-- `radius-organic` (56/32/48/24 px) só no bloco de revisões do Início, no máximo um destaque orgânico por tela; questões, alternativas, listas, filtros e campos não recebem esse token.
-- Acessibilidade: container sem papel interativo; se for clicável, expor `button` e rotear o clique para a ação principal do item.
+- Superfície não circular com raio ≥ 16 px recebe `corner-shape: superellipse(1.3)`. Nunca aplicar sombra a item de lista, alternativa ou questão.
+- `radius-organic` (56/32/48/24 px) só no bloco de revisões do Início — no máximo um destaque orgânico por tela. Questões, alternativas, listas, filtros e campos não recebem esse token.
+- Acessibilidade: container sem papel interativo; se clicável, expor `button` e rotear o clique para a ação principal do item.
 
 ---
 
@@ -63,19 +63,18 @@ Contêiner regular de superfície para agrupamento de conteúdo.
 Linha interativa de uma lista (questão, erro, revisão, sessão).
 
 | Estado | Preenchimento | Indicador |
-|--------|--------------|-----------|
+| --- | --- | --- |
 | default | `surface` (ou `bg` em listas densas) | — |
 | hover | `surface-alt` | — |
-| focus | `surface` | anel com `color-focus` |
+| focus | `surface` | anel `color-focus` |
 | active/pressed | `surface-alt` com opacidade reduzida | — |
 | selected | `accent` suave | `on-accent` no texto principal |
-| disabled | `bg` com opacidade 0,5 | ícone/texto em `text-muted` |
+| disabled | `bg` a 0,5 | `text-muted` |
 
-- Altura mínima do item: 48 dp (alvo de toque completo da linha).
-- Layout: ícone/avatar à esquerda (opcional), texto principal `body` ou `body-strong`, informação auxiliar `auxiliary` à direita, seta de chevron só quando houver navegação para detalhe.
-- Divisor entre itens: `border` com 1 px, `space-4` (16 px) de padding horizontal.
-- Sem sombra por item (Flat-by-Default Rule).
-- Acessibilidade: `mergeDescendants` para ícone + texto + subtítulo formar uma unidade de foco; rótulo descreve a ação ("Revisar questão 12", não "item da lista").
+- Altura mínima 48 dp (alvo de toque completo).
+- Layout: ícone/avatar opcional à esquerda, texto principal `body` ou `body-strong`, auxiliar `auxiliary` à direita, chevron só quando houver navegação para detalhe.
+- Divisor entre itens: `border` 1 px com padding horizontal `space-4` (16 px).
+- Sem sombra por item. Acessibilidade: `mergeDescendants` para ícone + texto + subtítulo formarem uma unidade; rótulo descreve a ação (“Revisar questão 12”, não “item da lista”).
 
 ---
 
@@ -84,130 +83,119 @@ Linha interativa de uma lista (questão, erro, revisão, sessão).
 Entrada de texto com rótulo visível sempre presente.
 
 | Estado | Borda | Preenchimento | Texto |
-|--------|-------|--------------|-------|
+| --- | --- | --- | --- |
 | default | `border` | `surface` | `text` |
 | focus | `border-strong` (ou anel `color-focus`) | `surface` | `text` |
 | active/pressed | `border-strong` | `surface` | `text` |
 | error | `danger` | `surface` | `danger` |
-| disabled | `border` com opacidade 0,4 | `surface-alt` | `text-muted` |
+| disabled | `border` a 0,4 | `surface-alt` | `text-muted` |
 
-- Rótulo: `auxiliary` (13/18 px, Karla 400), sempre visível, acima do campo.
-- Texto de entrada: `body` (16/24 px, Karla 400).
-- Altura mínima do campo: 48 dp (incluindo rótulo e texto, o toque deve ser confortável).
-- Padding interno: `space-3` vertical, `space-4` horizontal.
-- Raio: `radius-md` (16 px). Campo implementado com esse raio entra na regra de curvatura contínua: declarar `corner-shape: superellipse(1.3)` junto do `border-radius`; chips e tags compactos com raio < 16 px ficam de fora.
-- Helper/erro: `auxiliary` abaixo do campo, alinhado à esquerda; erro acompanhado de ícone (não confiar só na cor).
+- Rótulo: `auxiliary` (13/18 px, Karla 400), acima do campo. Texto de entrada: `body` (16/24 px, Karla 400).
+- Altura mínima 48 dp; padding interno `space-3` vertical, `space-4` horizontal; raio `radius-md` (16 px) com `corner-shape: superellipse(1.3)`.
+- Helper/erro em `auxiliary` abaixo do campo, alinhado à esquerda; erro com ícone (não depender só da cor).
+- Erro: borda/texto mudam em `--motion-fast` (120 ms); a mensagem entra por `opacity` + `translateY(6–8px)` em `--motion-short` (160 ms, `--ease-out`), sem shake; em `prefers-reduced-motion`, aparece imediatamente.
 - `font-variant-numeric: tabular-nums` para números variáveis.
-- Acessibilidade: rótulo associado ao input, `aria-invalid` em estados de erro, anunciar mudanças de conteúdo dinamicamente.
+- Acessibilidade: rótulo associado ao input, `aria-invalid` em erro, anunciar mudanças dinâmicas.
 
 ---
 
 ## 5. Toggle
 
-Interruptor binário (ex.: Semana Tranquila ↔ Modo Sobrevivência nas Configurações).
-
-No **Início**, o mesmo estado usa um **controle segmentado** (decisão do dono, 2026-12-10): trilha `surface-alt` com `radius-full`, **48 dp de altura** — a mesma altura da engrenagem de Configurações ao lado —, dois botões de 48 dp dividindo a largura e a pílula ativa ocupando a altura inteira. Rótulos **Normal** e **Sobrevivência**. O segmento ativo de Normal usa `surface` com `color-primary` e `shadow-low`; o de Sobrevivência usa `secondary` com `on-secondary` e fogo na base (seção 8), sem sombra no texto. Cada botão expõe `aria-pressed`, e a troca anima apenas cor/fundo (160 ms), respeitando `prefers-reduced-motion`. O controle fica no topo, dividindo a linha com a engrenagem de Configurações (48 × 48 dp). O `Toggle` de interruptor continua sendo o componente das Configurações, onde o mesmo estado aparece como opção explícita.
-Com o modo Sobrevivência ativo, o topo da tela recebe um **véu damasco** fixo (decisão do dono, 2026-12-10) que nasce no topo da janela e desce até `--sat` + 340 px, dissolvendo no fundo. Ele é fixo justamente para tingir a **área da barra de status**, que antes ficava com o creme do tema; o véu fica atrás do conteúdo (z-index -1 dentro do contexto isolado da tela) e não tinge as demais telas.
+Interruptor binário (`role="switch"`), usado nas Configurações (ex.: Modo Sobrevivência).
 
 | Estado | Alavanca | Trilha |
-|--------|----------|--------|
-| default (desligado) | `surface` | `border` |
-| default (ligado) | `primary` | `primary` |
-| focus (desligado) | `surface` | anel `color-focus` |
-| focus (ligado) | `primary` | anel `color-focus` |
-| active/pressed | alavanca reduzida ~4% | trilha inalterada |
-| disabled | `text-muted` | `border` com opacidade 0,4 |
+| --- | --- | --- |
+| default desligado | `surface` | `border` |
+| default ligado | `primary` | `primary` |
+| focus desligado | `surface` | anel `color-focus` |
+| focus ligado | `primary` | anel `color-focus` |
+| active/pressed | alavanca ~4% menor | trilha inalterada |
+| disabled | `text-muted` | `border` a 0,4 |
 
-- Dimensões visuais: alavanca 28 × 28 px, trilha 52 × 28 px.
-- Alvo de toque: envolver o toggle em área mínima de 48 × 48 dp (padding externo se necessário).
-- Raio: `radius-full` (999 px) para alavanca e trilha — forma circular, sem `corner-shape`.
-- Animação: transição da alavanca por `transform` (translateX) e `opacity`, duração curta (~200ms), respeitar `prefers-reduced-motion`.
-- Texto do toggle: `action` ou `body-strong`, posicionado ao lado do controle, nunca dentro da alavanca.
-- Acessibilidade: tipo `switch`, estado comunicado por texto e cor (não só por cor), rótulo descritivo.
+- Dimensões visuais: alavanca 28 × 28 px; trilha 52 × 28 px; alvo externo mínimo 48 × 48 dp.
+- Raio `radius-full` (999 px), sem `corner-shape`. Animação da alavanca por `transform`/`opacity` em `--motion-short` (160 ms), respeitando `prefers-reduced-motion` (troca imediata).
+- Texto `action` ou `body-strong` ao lado, nunca dentro da alavanca. Estado comunicado por texto e cor, não só cor; rótulo descritivo.
+
+### Variante: controle segmentado do Início
+
+- Trilha `surface-alt` com `radius-full`, altura **48 dp**, dois botões de 48 dp dividindo a largura; a pílula ativa ocupa a altura inteira. Rótulos **Normal** e **Sobrevivência**.
+- Ativo Normal: `surface` + `color-primary` + `shadow-low`. Ativo Sobrevivência: `secondary` + `on-secondary` + fogo (`Flame`) na base, sem sombra no texto.
+- Cada botão expõe `aria-pressed`; a troca anima cor/fundo e a pílula ativa desliza por `transform: translateX` em `--motion-short` (160 ms, `--ease-out`) — decisão do dono, 2026-12-25. Em `prefers-reduced-motion`, posição e cores mudam sem deslize. Divide a linha com a engrenagem de Configurações (48 × 48 dp).
+- **Véu damasco do Modo Sobrevivência:** fixo, nasce no topo da janela (`top: 0`) e desce até `--sat` + 340 px, dissolvendo no fundo; fica atrás do conteúdo (`z-index: -1` em contexto isolado) e é local ao Início. Tingir a barra de status é intencional.
 
 ---
 
 ## 6. Navegação principal
 
-Navegação de fundo com 3 a 5 destinos de nível superior (Android Navigation Bar padrão).
+Barra inferior com 5 destinos (Início, Estudo, Prova, Erros, Redação); Configurações fica fora da barra, pelo atalho do Início.
 
-Forma (decisão do dono, 2026-12-09): **pílula flutuante** descolada das bordas, com margem lateral `space-5`, recuada da barra do sistema por `space-3` acima do inset inferior, fundo `surface`, `radius-full` e `shadow-low`. Não ocupa a largura total da tela nem encosta na borda inferior.
-
-| Estado | Ícone | Rótulo | Indicador ativo |
-|--------|-------|--------|-----------------|
-| não selecionado | `text-muted` | `text-muted` | — |
-| selecionado | `primary` | `primary` | contorno interno de 2 px em `primary` (`border-radius: 22px` + `corner-shape: superellipse(1.3)`, desenhado com `box-shadow: inset`) envolvendo ícone + rótulo |
-
-- Itens: ícone preenchido quando selecionado, contornado quando não selecionado; os dois estados precisam ter o mesmo tamanho óptico e o mesmo centro (as caixas de path diferentes — ajustar `transform` por estado, como em `PencilIcon`).
-- Rótulo sempre visível (navigation bar sem rótulo não é permitida; android-design-guidelines R2.2).
-- Altura da barra: 68 dp (pílula: 8 px de padding + item de 52 dp de altura fixa) — todos os itens com a mesma caixa, para o contorno não deslocar a linha; alvo de toque ≥ 48 × 48 dp e espaçamento entre alvos ≥ 8 dp.
-- Fonte dos rótulos: 14/18 px, Karla 700, a 2 px do ícone (contorno abraça ícone e rótulo juntos).
-- O contorno do item tem `inset: 0 -6px` (2 px a mais que a caixa do item em cada lado) para a curva não encostar nos rótulos longos — folga verificada no aparelho (2026-12-10): Estudo 30/29 px e Redação 17/16 px device. Sem essa folga, o texto encosta na borda (decisão do dono, 2026-12-10).
-- Contorno ativo em curvatura contínua: `border-radius: 22px` + `corner-shape: superellipse(1.3)` — valor escolhido pelo dono em 2026-12-10 depois de comparar 1.2, 1.3, 1.4 e 1.5 (`comparativo-elipses.png`), e adotado como expoente padrão do sistema (regra global em `DESIGN.md`). Sem `clip-path`, SVG overlay ou JS. O traçado usa `box-shadow: inset 0 0 0 2px` no `::before` em vez de `border: 2px solid`: com `border`, o arco superelíptico abria um corte subpixel na junção com a reta (nos quatro cantos, dependendo da posição da aba). Ajustar raio para 21px/23px ou `inset: 0 -5.5px` não resolveu todos os cantos; o `box-shadow` resolveu e preservou a aparência aprovada, inclusive com raio 22px. Verificado nas cinco abas, nos quatro cantos e nos dois modos de navegação. O container externo continua `radius-full` sem `corner-shape`. WebView sem suporte a `corner-shape` cai automaticamente no `border-radius` padrão.
-- Feedback de toque: nenhuma animação de opacidade na barra e nenhuma animação na troca de aba ou de tela (removidas a pedido do dono, 2026-12-10); sem escala. A troca de estado muda só cor e contorno (120–160 ms).
-- Atalho Configurações (decisão do dono, 2026-12-10): na tela Início, o atalho deixa de ser texto cru e passa a ser um botão `secondary` com ícone de engrenagem no **canto superior direito** da área de conteúdo. Alvo de toque de 48 × 48 dp, ícone de 24 px contornado e `aria-label="Configurações"`; mantém o mesmo destino (`configuracoes`) e a mesma ação. Não entra na barra inferior.
-- Não usar FAB junto com a navegação principal em telas pequenas; se houver ação primária, colocá-la no topo da tela ou como ação da própria tela.
-- Acessibilidade: cada item com rótulo descrevendo o destino ("Início", "Estudo", "Configurações"); estado selecionado anunciado ao leitor de tela.
+- **Forma:** pílula flutuante descolada das bordas, margem lateral `space-5`, recuada da barra do sistema por `space-3` acima do inset inferior, fundo `surface`, `radius-full` e `shadow-low`. Não ocupa a largura total nem encosta na borda inferior.
+- **Cada item:** ícone preenchido quando selecionado e contornado quando não, com o mesmo tamanho óptico e centro nos dois estados (ajustar `transform` por estado quando os paths diferem). Rótulo sempre visível (14/18 px, Karla 700), a 2 px do ícone.
+- **Barra:** 68 dp de altura (pílula com 8 px de padding + item de 52 dp fixo); todos os itens com a mesma caixa; alvo ≥ 48 × 48 dp e espaçamento ≥ 8 dp entre alvos.
+- **Indicador ativo:** contorno interno de 2 px em `primary` no `::before` com `border-radius: 22px`, `corner-shape: superellipse(1.3)` e `box-shadow: inset 0 0 0 2px` (não `border`), `inset: 0 -6px` para não encostar nos rótulos longos.
+- Estados não selecionado: ícone e rótulo em `text-muted`; selecionado: `primary`. Sem animação de opacidade na barra ou na troca de aba; só cor/contorno (120–160 ms). Nunca FAB junto da barra.
+- Acessibilidade: rótulo descrevendo o destino (“Início”, “Estudo”, “Configurações”) e estado selecionado anunciado.
+- **Atalho Configurações no Início:** botão `secondary` com engrenagem de 24 px, alvo 48 × 48 dp, `aria-label="Configurações"`, no canto superior direito da linha do controle de modo; abre `configuracoes` fora da barra.
 
 ---
 
 ## 7. Skeleton
 
-Placeholder de carregamento no lugar de spinners que bloqueiam a tela.
+Placeholder de carregamento inline, no lugar de spinner que bloqueia a tela; nunca cobre a tela toda.
 
-- Forma: bloco com preenchimento `surface-alt` e raio `radius-sm` (10 px) para texto, `radius-md` (16 px) para blocos maiores.
-- Animação: pulso de opacidade entre 0,4 e 0,8, duração ~1,4s, `ease-in-out`, infinito; respeitar `prefers-reduced-motion` (sem animação nesse caso).
-- Larguras variantes: 100% (título), 60% (linha de texto), 40% (auxiliar), 48 × 48 dp (avatar/ícone).
-- Espaçamento entre skeletons: `space-4` (16 px) vertical, `space-6` (24 px) entre blocos de seção.
-- Não usar skeleton para cobrir a tela toda; usar inline, no lugar do conteúdo que ainda não carregou.
-- Acessibilidade: `aria-busy="true"` no container pai enquanto o esqueleto estiver visível; anunciar quando o conteúdo real substituir o skeleton.
+- Bloco `surface-alt`, raio `radius-sm` (10 px) para texto e `radius-md` (16 px) para blocos maiores.
+- Pulso de opacidade 0,4 ↔ 0,8, `--motion-skeleton` (1400 ms), `ease-in-out`, infinito; shimmer linear só em progresso indeterminado, não como segundo padrão de skeleton. Em `prefers-reduced-motion`, skeleton estático. A troca skeleton → conteúdo é imediata (sem animar layout); em bloco simples, o conteúdo pode entrar por `opacity` em `--motion-fast`.
+- Larguras: 100% (título), 60% (linha de texto), 40% (auxiliar), 48 × 48 dp (avatar/ícone). Espaço vertical `space-4` (16 px) entre linhas e `space-6` (24 px) entre seções.
+- Acessibilidade: `aria-busy="true"` no container enquanto visível; anunciar quando o conteúdo real substituir.
 
 ---
 
 ## 8. Fogo do Modo Sobrevivência e ícones de área
 
-Adicionados em 2026-12-10 para a tela Início (terceira rodada da 2.3b, com ajustes na quarta). São dois componentes novos, fora dos sete originais.
+### `Flame`
 
-### Fogo do modo (componente `Flame`)
+- **Onde:** dentro da pílula ativa do controle segmentado, atrás do rótulo; só com o Modo Sobrevivência ativo, nunca em outra tela.
+- **Motor:** um único canvas WebGL em resolução reduzida (`min(dpr, 2) × 0,85`), ruído fbm de 4 oitavas, chama de contorno nítido com línguas irregulares e 26 faíscas com rastro; alfa normal, sem `mix-blend` (o fundo já é laranja). Laranja nas pontas → branco-amarelo na base, com clarão quente; faíscas claras, sem escurecer para vermelho.
+- **Burst:** ~0,5 s de chama mais alta e faíscas mais numerosas/rápidas ao ligar o modo; depois regime contínuo.
+- **Custo/fallback:** teto de 30 fps; só monta com o modo ativo, pausa com aba oculta ou elemento fora da tela e para ao voltar a Normal. Sem WebGL ou falha de shader, cair para gradiente radial alaranjado que respira (estático com movimento reduzido). `prefers-reduced-motion: reduce` desenha um único frame estático (incluindo o gradiente âmbar da camada de fundo).
+- **Acessibilidade/rótulo:** `aria-hidden="true"` e `pointer-events: none`; estado comunicado por `aria-pressed` e pelo rótulo. Texto em `on-secondary`, sem `text-shadow`; contraste vem do amarelo claro das chamas contra o marrom escuro.
 
-- **Onde:** dentro da pílula ativa do controle segmentado, atrás do rótulo. Não aparece em nenhuma outra tela nem fora do modo Sobrevivência.
-- **Motor:** um único canvas WebGL desenhado em resolução reduzida (`min(dpr, 2) × 0,85`), o que deixa a chama suave — nada de pixelado. Ruído fbm de 4 oitavas, chama de contorno nítido com línguas irregulares e **26 faíscas com rastro**; sem o loop pesado do componente de referência (`streak-fire-card`).
-- **Cores:** laranja nas pontas, clareando até o **branco-amarelo** na base, com um clarão quente acima das línguas. Desenhado em alfa normal, sem `mix-blend`, porque o fundo (a pílula) já é laranja. As faíscas **permanecem claras** durante toda a vida: brasa avermelhada desaparece sobre o laranja.
-- **Burst:** ~0,5 s de chama mais alta (e faíscas mais numerosas, compridas e rápidas) ao ligar o modo, além do fogo contínuo.
-- **Custo:** teto de 30 fps; o canvas só monta com o modo ativo, pausa quando a aba fica oculta ou o elemento sai da tela e o loop para ao voltar para Normal.
-- **Fallback:** sem WebGL (ou falha ao compilar o shader), o componente cai para um gradiente radial alaranjado que respira (parado com movimento reduzido). `prefers-reduced-motion: reduce` desenha um único frame estático.
-- **Acessibilidade:** `aria-hidden="true"` e `pointer-events: none`; o estado do modo continua comunicado por `aria-pressed` e pelo rótulo.
-- **Rótulo:** o texto fica acima do fogo, em `on-secondary`, sem sombra (o dono pediu para tirar; o contraste vem do amarelo claro das chamas contra o marrom escuro do texto).
+### `SubjectIcon`
 
-### Ícones de área (componente `SubjectIcon`)
-
-- **Quatro ícones gerais**, um por área do ENEM: Linguagens (página com linhas), Ciências Humanas (globo), Matemática (régua) e Ciências da Natureza (folha). Traço 1.7, grid 24, `currentColor`, alinhados ao traço dos ícones de navegação.
-- **Uso:** apenas onde a área for informação útil. Hoje, só na lista de revisões do Início (24 px, `text-muted`, ao lado do nome da disciplina). **Não espalhar de forma decorativa** — decisão do dono, 2026-12-10: usar só onde fizer sentido, sem repetir em toda tela que citar uma disciplina.
-- **Mapeamento:** por trecho do nome da disciplina (`lingua`, `matem`, `natureza`, `human`), com `null` quando não reconhecer — nesse caso o texto aparece sem ícone. Atenção: tem de ser `lingua`, não `linguagem` — o plural “Linguagens” tem N antes do S e não casa com `linguagem` (defeito corrigido na quarta rodada da 2.3b).
+- Quatro ícones gerais, um por área: Linguagens (página), Ciências Humanas (globo), Matemática (régua) e Ciências da Natureza (folha); traço 1.7, grid 24, `currentColor`.
+- **Uso:** apenas onde a área for informação útil — hoje, na lista de revisões do Início, 24 px em `text-muted` ao lado da disciplina. Não espalhar de forma decorativa.
+- **Mapeamento por trecho do nome** (`lingua`, `matem`, `natureza`, `human`; `null` quando não reconhecer, exibindo só o texto). Usar `lingua`, não `linguagem`, para casar com “Linguagens”.
 
 ---
 
 ## 9. Toast de desfazer
 
-Aviso temporário no rodapé da tela para confirmar uma ação destrutiva e oferecer reversão (decisão do dono, 2026-12-18; visual invertido e compacto definido pelo dono em 2026-12-18).
+Aviso temporário no rodapé para confirmar ação destrutiva e oferecer reversão; usado no abandono de sessão (5 s).
 
-- **Forma:** pílula alta e compacta (`height: 48px`), cantos de 13 px, sem borda, `overflow: hidden` para a barra respeitar o recorte dos cantos e `shadow-medium` de elevação. Largura `calc(100% - 40px)` centralizada (`20px` de margem lateral + áreas seguras), posicionada 12 px acima da `BottomNav` (`bottom: calc(var(--sab) + 92px)`). O conteúdo usa `display: flex; align-items: center; justify-content: space-between; padding: 0 16px` com `line-height: 1` no texto e no botão para centralização vertical exata; a barra de progresso fica fora do fluxo (`position: absolute; left: 0; bottom: 0; height: 2px`).
-- **Aparência invertida (alto contraste):** fundo escuro `--color-text` do tema claro (`#20332F`; no tema escuro, equivalente harmônico `#34483F`), texto principal claro `#F6F6F2` em Karla 400 `0.875rem` e ação **Desfazer** em Karla 700 `0.9375rem` verde-claro **`#A7D7C8`** (o `focus` do tema escuro; ajuste do dono em 2026-12-18 para reforçar o contraste), com alvo de toque mínimo de 48 dp. Não se parece com os cards claros da tela (`surface`/`surface-alt`).
-- **Duração:** 5 s, com barra de contagem regressiva `position: absolute; left: 0; bottom: 0; height: 3px`, trilha `rgba(255, 255, 255, 0.16)` e preenchimento sólido **`#91C5B5`** (sem opacidade reduzida), recortada pelos cantos, diminuindo da esquerda para a direita via `transform: scaleX()`.
-- **Movimento:** entrada por `transform` (`translateY(8px)`) + `opacity` em ~220 ms; `prefers-reduced-motion` remove as animações e mantém a barra estática.
-- **Acessibilidade:** `role="status"` e `aria-live="polite"`; a ação visível é **Desfazer**; foco de teclado com contorno na cor da ação desenhado por dentro.
-- **Texto:** mensagem curta `Sessão abandonada` (sem “e apagada” e sem ponto final).
+- **Forma:** pílula compacta de 48 px de altura, cantos de 13 px, sem borda, `overflow: hidden`, `shadow-medium`, largura `calc(100% - 40px)` centralizada, 12 px acima da `BottomNav` (`bottom: calc(var(--sab) + 92px)`). Conteúdo em flex, `padding: 0 16px`, `line-height: 1`; barra de progresso fora do fluxo, 2–3 px no rodapé.
+- **Aparência invertida:** fundo `--color-text` do tema claro (`#20332F`; no escuro equivalente `#34483F`), texto `#F6F6F2` em Karla 400 0.875rem, ação **Desfazer** em Karla 700 0.9375rem `#A7D7C8` com alvo mínimo 48 dp. Barra em trilha `rgba(255,255,255,0.16)` e preenchimento sólido `#91C5B5`, recortada pelos cantos e diminuindo da esquerda para a direita via `transform: scaleX()`.
+- **Movimento:** entrada por `translateY(8px)` + `opacity` em `--motion-medium` (220 ms); saída em `--motion-short` (160 ms), mais rápida; barra diminui por `transform: scaleX()` ligada ao tempo de exibição; `prefers-reduced-motion` remove o deslocamento e mantém o estado estático.
+- **Conteúdo/acessibilidade:** mensagem curta `Sessão abandonada` (sem ponto final), `role="status"`, `aria-live="polite"`; ação visível **Desfazer** e foco de teclado com contorno interno na cor da ação.
 
 ---
 
-## Regras de contraste a medir antes da implementação
+## 10. Movimento e microinterações — catálogo obrigatório (2.4a)
 
-Pares já verificados em `DESIGN.md`: texto principal sobre surface (12,97:1 claro / 14,16:1 escuro), texto auxiliar sobre surface (5,43:1 / 8,43:1), conteúdo sobre primary/accent/secondary, success/warning/danger sobre surface, border-strong sobre surface (3,73:1 claro / 4,66:1 escuro, ≥ 3:1 para não texto) e focus sobre surface (5,67:1 / 10,01:1, ≥ 3:1 para não texto).
+Fonte dos tokens, curvas e limites: `DESIGN.md`, seção *Motion & Micro-interactions*. A 2.4a inventaria cada tela/componente e entrega o antes/depois contra este catálogo, sem criar valores locais novos. Em `prefers-reduced-motion: reduce`, cada linha usa o fallback indicado; a regra global de `app/src/index.css` é só rede de segurança.
 
-Qualquer novo par de preenchimento/texto introduzido pelos componentes deve ser medido antes de entrar na casca.
+| Componente / estado | Movimento | Token / easing | Fallback em movimento reduzido |
+| --- | --- | --- | --- |
+| Toque (botão, ícone, chip, alternativa, item, card clicável, tab) | `:active` de ponteiro com escala 0,97; itens/ícones podem usar opacidade 0,9; nunca `scale(0)`; alvo ≥48 dp preservado | `--motion-press` (90 ms), `--ease-out` | Sem escala/transição; cor/contorno ou opacidade final imediata |
+| Cor/contorno/hover | Preenchimento, contorno e anel de foco; foco por teclado é imediato; hover só em `@media (hover: hover) and (pointer: fine)` | `--motion-fast` (120 ms), `--ease-out` | Troca imediata de cor/contorno |
+| Seleção (chip, alternativa, toggle, pílula segmentada) | Cor/contorno e marca por escala 0,9→1/opacidade; alavanca do toggle e pílula do segmentado por `transform` (`translateX`/`scale`) | `--motion-short` (160 ms), `--ease-out` | Estado final imediato, sem deslize/escala |
+| Menu/popover pequeno (Estudo, Prova Inteira, editor) | `opacity` + `translateY(4–8px)`/`scale(0.96–0.98)` com origem no gatilho; `data-state`; desmonta após a saída | entrada `--motion-short` (160 ms), saída `--motion-fast` (120 ms), `--ease-out` | Opacidade (ou imediato), sem deslocamento |
+| Folha/diálogo/lightbox (`Sheet`, `ConfirmDialog`, topics-sheet, caderno-sheet, Cola de Bolso + modal, prévia/lightbox, pausa, Ver proposta) | Backdrop só `opacity`; painel `opacity` + `translateY`/`scale(0.98→1)` via `data-state`; fechamento (X, toque fora, Escape/voltar, arrasto) usa a saída antes de desmontar; arrasto segue o dedo 1:1 | backdrop 220 ms; entrada `--motion-long` (300 ms); saída `--motion-medium` (220 ms); `--ease-drawer`/`--ease-out` | Sem deslocamento/escala; estado final imediato (ou só opacidade), desmonte imediato |
+| Toast | Entrada `translateY(8px)` + `opacity`; saída mais rápida; barra via `scaleX` | entrada `--motion-medium` (220 ms); saída `--motion-short` (160 ms); `--ease-out` | Estático, sem deslocamento; barra estática |
+| Feedback de questão/campo | Faixa de acerto/erro e mensagem de campo com `opacity` + `translateY(6–8px)`; check/ícone com escala 0,9→1; sem shake | `--motion-short` (160 ms), `--ease-out` | Aparece imediatamente (ou só opacidade), sem deslocamento/escala |
+| Expansão/recolhimento | Só ícone (rotação via `transform`) e conteúdo (`opacity`/`translateY(4px)`); nunca animar `height` | `--motion-fast`/`--motion-short` (120–160 ms), `--ease-out` | Abre/fecha imediatamente, sem movimento |
+| Skeleton/carregamento | Pulso 0,4↔0,8; shimmer linear só em progresso indeterminado; substituição skeleton → conteúdo sem animar layout | `--motion-skeleton` (1400 ms), `ease-in-out` | Skeleton estático e conteúdo imediato |
+| Barras de progresso/competência | Preenchimento por `transform: scaleX()`, origem à esquerda; nunca `width` | inicial `--motion-long` (300 ms), atualização `--motion-short` (160 ms), `--ease-out` | Preenchimento final imediato |
+| Arcos, check SVG e nota | `stroke-dashoffset` one-shot em SVG funcional; contagem de nota/resultado opcional, ≤300 ms | `--motion-draw`/`--motion-long` (300 ms), `--ease-out` | Arco cheio/check final e valor numérico final imediatos, sem contagem |
+| Listas longas e troca de aba | Sem stagger nem animação de dezenas de nós; `BottomNav` só cor/contorno; proibidos `screen__enter` e fade/opacidade na barra ou troca de aba | `--motion-fast`/`--motion-short` (120–160 ms) | Troca imediata de cor/contorno/estado |
 
-Medições de 2026-12-10 (segunda rodada da 2.3b): `on-secondary` (#2b211b) sobre o novo `secondary` (#e08a52) dá **5,91:1**, acima do mínimo de 4,5:1 para o rótulo do segmento Sobrevivência. O `secondary` **claro** mudou de #e9a87c para #e08a52, a pedido do dono (“um pouco mais forte”); se ficar forte demais no aparelho, basta voltar ao valor anotado em `app/src/index.css`. O bloco escuro não é usado pelo app (não há seletor de tema) e ficou com os valores originais. O véu damasco do Modo Sobrevivência é a mesma cor em gradiente, com opacidade alta na quarta rodada (0.42); o rótulo continua sobre a pílula cheia, então o par medido acima é o que vale.
-
-## Próximo passo
-
-Essa definição é a entrada da Fase 2.1 (criar o projeto Capacitor e gerar APK de teste). Não há código a escrever nesta etapa; a implementação dos componentes acontece na casca, a partir da Fase 2.2.
+Fora deste catálogo: `Flame` (regras próprias na seção 8) e ilustrações pós-core (`DESIGN.md`, *Illustrations & Micro-motion*); a 2.4a não os refaz. Haptics e estados de rede pertencem à 2.4b.

@@ -22,7 +22,7 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - Fonte: repositório público `yunger7/enem-api`, baixando os dados brutos da pasta `public/` (a API tem limite de 1 requisição por segundo e não deve ser usada para montar o pacote).
 - Anos: todos os disponíveis na fonte, 2009 a 2023.
 - O acervo completo é baixado; não há download por ano nem por sessão. Medir o tamanho real do pacote (incluindo imagens) antes do primeiro build.
-- Reaplicações e outras aplicações ficam **fora da primeira versão**. Quando forem incluídas, só entram se a fonte identificar claramente ano e tipo de aplicação, mantidas separadas da prova regular.
+- Reaplicações entram no acervo quando a fonte identifica claramente ano e tipo de aplicação, mantidas separadas da prova regular (`edicao`: `regular` ou `reaplicacao`).
 - Licença: os dados são públicos e o uso foi autorizado pelo dono do projeto; o repositório declara GPL-2.0 e esse aviso fica registrado.
 
 ## Ordem e idiomas
@@ -53,7 +53,9 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - A Cola de Bolso abre no tópico da questão. Se não houver conteúdo para esse tópico, abre a visão geral com todas as grandes áreas, para ir adentrando pelos tópicos até achar. A busca aceita grande área, tópico e nome da fórmula.
 
 ## Propostas de redação
-- A apostila de redação (~70 propostas) e o texto completo das propostas ficam **fora da primeira versão**.
+- O acervo real cobre **100+ propostas** com imagem da folha (`imagem_webp`): `ENEM Regular`, `ENEM Reaplicação` (2009–2026) e `Apostila` (~70 páginas). Reaplicações e a apostila deixaram de ficar fora da primeira versão (decisão do Lote 0 da Redação, 2026-12-24).
+- O campo `texto_proposta` continua opcional/nulo quando a proposta é apresentada por imagem.
+- Valores de `edicao` aceitos pelo filtro: `regular`, `reaplicacao`, `apostila`.
 - A redação usa a proposta associada ao acervo quando existir, com identificação de ano e proposta; também aceita tema livre com título informado pela pessoa.
 
 ## Armazenamento no aparelho

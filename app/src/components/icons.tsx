@@ -254,6 +254,74 @@ export function CloseIcon({ className }: { className?: string }) {
   )
 }
 
+export function InsightsIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M4 19.4V15" />
+        <path d="M9.4 19.4v-7.8" />
+        <path d="M14.8 19.4V9.6" />
+        <path d="M20.2 19.4V5.4" />
+        <path d="m3.6 9.4 5.6-4.4 4.4 3 6.4-4.2" />
+      </g>
+    </svg>
+  )
+}
+
+export function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="10.8" cy="10.8" r="6.4" />
+        <path d="m15.4 15.4 4.4 4.4" />
+      </g>
+    </svg>
+  )
+}
+
+export function DocumentPenIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M6.4 3.4h6.4l3.4 3.4v4" />
+        <path d="M12.8 3.4V6.8h3.4" />
+        <path d="M6.4 3.4v16.2h4.6" />
+        <path d="m18.6 11.2 1.9 1.9-5.4 5.4-2.4.5.5-2.4 5.4-5.4Z" />
+        <path d="M9 9.6h3.2" />
+        <path d="M9 12.8h2.2" />
+      </g>
+    </svg>
+  )
+}
+
+export function DocumentIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M6.4 3.4h7.2l4 4v13.2H6.4V3.4Z" />
+        <path d="M13.6 3.4v4h4" />
+        <path d="M9 11.2h6" />
+        <path d="M9 14.6h6" />
+        <path d="M9 18h3.8" />
+      </g>
+    </svg>
+  )
+}
+
+export function TrashIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M4.6 7h14.8" />
+        <path d="M9.4 7V4.6h5.2V7" />
+        <path d="M6.6 7l.9 12.4h9l.9-12.4" />
+        <path d="M10.2 10.6v5.6" />
+        <path d="M13.8 10.6v5.6" />
+      </g>
+    </svg>
+  )
+}
+
 export function MoreHorizontalIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
@@ -402,6 +470,121 @@ export function VisibilityOffIcon({ className }: { className?: string }) {
         <path d="M7.6 5.6C9 5 10.4 4.6 12 4.6c5.9 0 9.4 6 9.4 6s-.6 1.1-1.8 2.5" />
         <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
         <path d="m4 4 16 16" />
+      </g>
+    </svg>
+  )
+}
+
+export function ZoomInIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="10.8" cy="10.8" r="6.4" />
+        <path d="m15.4 15.4 4.4 4.4" />
+        <path d="M10.8 8v5.6" />
+        <path d="M8 10.8h5.6" />
+      </g>
+    </svg>
+  )
+}
+
+export function GroupIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="9.2" cy="8.6" r="3.2" />
+        <path d="M3.6 19c0-3 2.5-5.2 5.6-5.2s5.6 2.2 5.6 5.2" />
+        <circle cx="16.4" cy="9.4" r="2.5" />
+        <path d="M16.2 14c2.4.1 4.2 1.9 4.2 4.6" />
+      </g>
+    </svg>
+  )
+}
+
+export function BalanceIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M12 4v15.4" />
+        <path d="M7.8 19.4h8.4" />
+        <path d="M4.6 7.4h14.8" />
+        <path d="m6.4 7.4-2.6 6a2.8 2.8 0 0 0 5.2 0l-2.6-6Z" />
+        <path d="m17.6 7.4-2.6 6a2.8 2.8 0 0 0 5.2 0l-2.6-6Z" />
+      </g>
+    </svg>
+  )
+}
+
+export function LockIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <rect x="5" y="10.4" width="14" height="9.6" rx="2.2" />
+        <path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6" />
+        <circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  )
+}
+
+export function HelpIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="12" cy="12" r="8.6" />
+        <path d="M9.6 9.3a2.5 2.5 0 0 1 4.7 1.1c0 1.4-2.3 2-2.3 3.3" />
+        <path d="M12 16.7h.01" />
+      </g>
+    </svg>
+  )
+}
+
+export function TargetIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <circle cx="12" cy="12" r="8.6" />
+        <circle cx="12" cy="12" r="4.8" />
+        <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  )
+}
+
+export function NotesIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M4.6 7h14.8" />
+        <path d="M4.6 12h14.8" />
+        <path d="M4.6 17h9.8" />
+      </g>
+    </svg>
+  )
+}
+
+export function LightbulbIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M9.4 16.6c-.4-1.6-1.4-2.6-2.4-3.8a6 6 0 1 1 10 0c-1 1.2-2 2.2-2.4 3.8" />
+        <path d="M9.4 16.6h5.2" />
+        <path d="M9.8 19.6h4.4" />
+        <path d="M10.8 21.6h2.4" />
+      </g>
+    </svg>
+  )
+}
+
+export function FactCheckIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.2" />
+        <path d="M7.2 9.2h4" />
+        <path d="M7.2 12.6h4" />
+        <path d="M7.2 16h2.6" />
+        <path d="m13.6 12.4 1.8 1.8 3.2-3.6" />
       </g>
     </svg>
   )

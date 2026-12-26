@@ -17,6 +17,7 @@ import type {
 } from './repository'
 import type {
   Alternativa,
+  BlocosEsqueleto,
   ColaDeBolso,
   ConfigIA,
   Correcao,
@@ -646,9 +647,18 @@ const marcacoes: MarcacaoQuestao[] = [
   },
 ]
 
-const redacoes: Redacao[] = [
+const TEXTO_COMPLETA_A =
+  '     A divisão sexual do trabalho continua marcando profundamente a organização social brasileira. Enquanto o mercado formal valoriza jornadas extensas e produtividade mensurável, as tarefas domésticas e de cuidado permanecem invisibilizadas dentro do espaço privado. Essa invisibilidade não decorre de escolha individual, mas de um arranjo histórico que atribui às mulheres a responsabilidade quase exclusiva por sustentar a vida cotidiana.\n     Nesse sentido, a teoria da economia do cuidado permite compreender o problema como questão estrutural. Autoras como Nancy Fraser apontam que a sobrecarga de trabalho não remunerado limita a autonomia econômica das mulheres e restringe sua participação política. Quando a dedicação ao lar consome a maior parte da jornada diária, restam menos oportunidades de qualificação profissional e de descanso adequado.\n     Além disso, a precarização dos serviços públicos de apoio agrava essa desigualdade. A insuficiência de creches em tempo integral e de centros de apoio a idosos transfere novamente às famílias, sobretudo às mulheres, o custo de garantir bem-estar. O resultado é um ciclo de dependência econômica e de sobrecarga física e mental que se reproduz entre gerações.\n     Por conseguinte, enfrentar a invisibilidade do trabalho de cuidado exige políticas públicas articuladas. Cabe ao Estado investir em creches e serviços de apoio comunitário, além de ampliar a licença parental compartilhada, fiscalizada pela legislação trabalhista. Somente com a corresponsabilidade efetiva entre homens, famílias e governo será possível reconhecer o valor social do cuidado.'
+
+const TEXTO_COMPLETA_B =
+  '     Reconhecer a dimensão social do trabalho de cuidado é condição indispensável para avançar na igualdade de gênero. Historicamente, as atividades de alimentação, limpeza e assistência às crianças foram tratadas como obrigação natural feminina, e não como contribuição econômica indispensável ao funcionamento da sociedade. Tal concepção apaga o esforço e oculta os custos sociais dessa dedicação.\n     Sob a ótica da socióloga Arlie Hochschild, a chamada segunda jornada expõe o desequilíbrio que atravessa os lares. Mesmo quando exercem empregos remunerados em tempo integral, muitas mulheres retornam para casa e assumem outra extensa jornada de tarefas domésticas. Essa dupla carga compromete a saúde, limita projetos de carreira e reforça a desigualdade salarial entre os gêneros.\n     Outro fator decisivo reside na distribuição desigual do tempo disponível para lazer e formação. Levantamentos do IBGE demonstram que mulheres dedicam mais horas semanais às atividades domésticas do que os homens. Com menos horas livres, torna-se mais difícil buscar capacitação, participar de redes comunitárias ou apenas preservar o bem-estar psíquico.\n     Diante desse cenário, medidas concretas são urgentes e necessárias. O poder público deve ampliar a rede de creches de período integral e criar programas de incentivo à divisão equitativa das tarefas dentro dos lares, por meio de campanhas educativas nas escolas e na mídia. Apenas assim o reconhecimento do trabalho de cuidado deixará de ser discurso e se tornará prática social.'
+
+const TEXTO_COMPLETA_C =
+  '     A invisibilidade que recai sobre o trabalho doméstico e de cuidado revela uma contradição persistente da modernidade. De um lado, a economia formal depende diretamente da reprodução cotidiana da força de trabalho; de outro, as pessoas que garantem essa sustentação raramente recebem reconhecimento financeiro ou prestígio social por sua atuação. Essa contradição atinge especialmente mulheres negras e periféricas.\n     Para elucidar essa realidade, a filósofa Silvia Federici argumenta que o trabalho reprodutivo sustenta os alicerces do próprio sistema produtivo. Ao zelar pela alimentação, pela saúde e pela educação familiar, o cuidado assegura condições materiais para que outras atividades ocorram. Contudo, por ser executado gratuitamente no âmbito doméstico, costuma ser desconsiderado nas estatísticas oficiais de riqueza.\n     Paralelamente, o modelo cultural de masculinidade reforça a permanência desse quadro. A identificação do homem apenas como provedor financeiro reduz sua participação nas tarefas afetivas e domésticas, alimentando estereótipos prejudiciais a todos. Quando instituições e empresas não oferecem licenças parentais igualitárias, consolidam-se expectativas que penalizam a maternidade e desvalorizam o paternar.\n     Portanto, superar a desvalorização do cuidado demanda transformação institucional e cultural simultâneas. São necessários políticas públicas que financiem serviços de cuidado acessíveis e incentivos trabalhistas à licença compartilhada, fiscalizados pelos órgãos competentes, aliados à educação para a igualdade. Desse modo, o cuidado passará a ser entendido como responsabilidade coletiva.'
+
+const REDACOES_BASE: Redacao[] = [
   {
-    id: 'redacao-rascunho',
+    id: 'redacao-rascunho-completa',
     usuario_id: USUARIO_ID,
     tipo: 'completa',
     proposta_id: null,
@@ -656,57 +666,912 @@ const redacoes: Redacao[] = [
     proposta_edicao: null,
     titulo: 'Tema livre — rascunho',
     texto: 'A cidadania e a participação social no Brasil contemporâneo...',
+    blocos_esqueleto: null,
     status: 'rascunho',
     enviada_em: null,
     criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
     atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
   },
   {
-    id: 'redacao-corrigida',
+    id: 'redacao-rascunho-esqueleto',
+    usuario_id: USUARIO_ID,
+    tipo: 'esqueleto_guiado',
+    proposta_id: null,
+    proposta_ano: null,
+    proposta_edicao: null,
+    titulo: 'Esqueleto guiado — rascunho',
+    texto: '',
+    blocos_esqueleto: {
+      tese: 'A tecnologia digital amplia o acesso à informação.',
+      repertorio: '',
+      argumento_1: '',
+      argumento_2: '',
+      proposta: '',
+    },
+    status: 'rascunho',
+    enviada_em: null,
+    criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-corrigida-normal',
     usuario_id: USUARIO_ID,
     tipo: 'completa',
     proposta_id: 'proposta-1',
     proposta_ano: 2023,
     proposta_edicao: 'regular',
     titulo: 'Desafios para a invisibilidade do trabalho de cuidado no Brasil',
-    texto: 'O trabalho de cuidado, realizado majoritariamente por mulheres...',
+    texto: TEXTO_COMPLETA_A,
+    blocos_esqueleto: null,
     status: 'corrigida',
     enviada_em: new Date(Date.now() - 2 * DIAS).toISOString(),
     criado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
     atualizado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
   },
+  {
+    id: 'redacao-divergencia-simples',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    proposta_id: 'proposta-2',
+    proposta_ano: 2024,
+    proposta_edicao: 'reaplicacao',
+    titulo: 'Desafios da valorização do trabalho de cuidado no Brasil',
+    texto: TEXTO_COMPLETA_B,
+    blocos_esqueleto: null,
+    status: 'corrigida',
+    enviada_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 6 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-divergencia-multipla',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    proposta_id: 'proposta-3',
+    proposta_ano: 2025,
+    proposta_edicao: 'apostila',
+    titulo: 'Invisibilidade do trabalho de cuidado e desigualdade de gênero',
+    texto: TEXTO_COMPLETA_C,
+    blocos_esqueleto: null,
+    status: 'corrigida',
+    enviada_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 7 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-carregando-desempate',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    proposta_id: null,
+    proposta_ano: null,
+    proposta_edicao: null,
+    titulo: 'Tema livre — desempate em aberto',
+    texto: TEXTO_COMPLETA_A,
+    blocos_esqueleto: null,
+    status: 'enviada',
+    enviada_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-parcial-2de3',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    proposta_id: null,
+    proposta_ano: null,
+    proposta_edicao: null,
+    titulo: 'Tema livre — parcial 2 de 3',
+    texto: TEXTO_COMPLETA_B,
+    blocos_esqueleto: null,
+    status: 'enviada',
+    enviada_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-parcial-1de2',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    proposta_id: null,
+    proposta_ano: null,
+    proposta_edicao: null,
+    titulo: 'Tema livre — parcial 1 de 2',
+    texto: TEXTO_COMPLETA_C,
+    blocos_esqueleto: null,
+    status: 'enviada',
+    enviada_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-esqueleto-corrigida',
+    usuario_id: USUARIO_ID,
+    tipo: 'esqueleto_guiado',
+    proposta_id: 'proposta-4',
+    proposta_ano: 2023,
+    proposta_edicao: 'regular',
+    titulo: 'Desafios para a valorização de comunidades e povos tradicionais no Brasil',
+    texto: '',
+    blocos_esqueleto: {
+      tese: 'A valorização dos povos tradicionais no Brasil depende do reconhecimento de seus saberes, territórios e modos de vida pela política pública e pela sociedade.',
+      repertorio: 'A Convenção 169 da OIT reconhece o direito desses povos à consulta prévia, ao território e à preservação cultural.',
+      argumento_1: 'A exclusão social e o apagamento histórico limitam o acesso dessas comunidades à saúde, à educação e aos serviços básicos.',
+      argumento_2: 'O desconhecimento dos saberes tradicionais empobrece o debate público sobre sustentabilidade e diversidade cultural.',
+      proposta: 'Criar programas governamentais de fortalecimento comunitário com consulta aos lideranças locais, financiamento adequado e fiscalização do Ministério dos Direitos Humanos.',
+    },
+    status: 'corrigida',
+    enviada_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 6 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'redacao-esqueleto-corrigida-2',
+    usuario_id: USUARIO_ID,
+    tipo: 'esqueleto_guiado',
+    proposta_id: 'proposta-5',
+    proposta_ano: 2021,
+    proposta_edicao: 'reaplicacao',
+    titulo: 'Invisibilidade e registro civil: garantia de acesso à cidadania no Brasil',
+    texto: '',
+    blocos_esqueleto: {
+      tese: 'A falta de registro civil impede milhões de brasileiros de exercerem plenamente a cidadania e exige políticas públicas de inclusão documental.',
+      repertorio: 'O artigo 5º da Constituição Federal garante a nacionalidade e os direitos civis fundamentais a todos os brasileiros.',
+      argumento_1: 'Sem certidão de nascimento, pessoas em situação de rua ou em comunidades isoladas ficam à margem dos serviços públicos.',
+      argumento_2: 'A burocracia dos cartórios e a desinformação sobre o Direito ao Nome perpetuam a invisibilidade jurídica desses grupos.',
+      proposta: 'Instituir mutirões itinerantes de registro civil em parceria com defensorias públicas e municípios, com atendimento gratuito e campanhas de orientação nas comunidades.',
+    },
+    status: 'corrigida',
+    enviada_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+    criado_em: new Date(Date.now() - 7 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+  },
 ]
 
-const correcoes: Correcao[] = [
+const CORRECOES_BASE: Correcao[] = [
   {
-    id: 'correcao-1',
-    redacao_id: 'redacao-corrigida',
+    id: 'correcao-normal',
+    redacao_id: 'redacao-corrigida-normal',
     usuario_id: USUARIO_ID,
     tipo: 'completa',
     status: 'final',
-    ias_responderam: 4,
-    ias_total: 4,
-    notas_competencias: { C1: 160, C2: 180, C3: 160, C4: 120, C5: 200 },
-    total: 820,
+    ias_responderam: 2,
+    ias_total: 2,
+    notas_competencias: { C1: 160, C2: 160, C3: 160, C4: 160, C5: 200 },
+    total: 840,
     parcial_esqueleto: null,
     divergencia_alta: false,
+    competencias_divergentes: [],
     criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
     atualizado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
   },
+  {
+    id: 'correcao-divergencia-simples',
+    redacao_id: 'redacao-divergencia-simples',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    status: 'final',
+    ias_responderam: 3,
+    ias_total: 3,
+    notas_competencias: { C1: 160, C2: 160, C3: 180, C4: 120, C5: 200 },
+    total: 820,
+    parcial_esqueleto: null,
+    divergencia_alta: true,
+    competencias_divergentes: ['C3'],
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-divergencia-multipla',
+    redacao_id: 'redacao-divergencia-multipla',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    status: 'final',
+    ias_responderam: 3,
+    ias_total: 3,
+    notas_competencias: { C1: 160, C2: 180, C3: 180, C4: 120, C5: 160 },
+    total: 800,
+    parcial_esqueleto: null,
+    divergencia_alta: true,
+    competencias_divergentes: ['C2', 'C3'],
+    criado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-carregando-desempate',
+    redacao_id: 'redacao-carregando-desempate',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    status: 'parcial',
+    ias_responderam: 2,
+    ias_total: 3,
+    notas_competencias: { C1: 160, C2: 140, C3: 140, C4: 160, C5: 180 },
+    total: null,
+    parcial_esqueleto: null,
+    divergencia_alta: true,
+    competencias_divergentes: ['C2', 'C3'],
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-parcial-2de3',
+    redacao_id: 'redacao-parcial-2de3',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    status: 'parcial',
+    ias_responderam: 2,
+    ias_total: 3,
+    notas_competencias: { C1: 160, C2: 180, C3: null, C4: 140, C5: 180 },
+    total: null,
+    parcial_esqueleto: null,
+    divergencia_alta: true,
+    competencias_divergentes: ['C3'],
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-parcial-1de2',
+    redacao_id: 'redacao-parcial-1de2',
+    usuario_id: USUARIO_ID,
+    tipo: 'completa',
+    status: 'parcial',
+    ias_responderam: 1,
+    ias_total: 2,
+    notas_competencias: { C1: 160, C2: 160, C3: 160, C4: 120, C5: 200 },
+    total: null,
+    parcial_esqueleto: null,
+    divergencia_alta: false,
+    competencias_divergentes: [],
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-esqueleto-corrigida',
+    redacao_id: 'redacao-esqueleto-corrigida',
+    usuario_id: USUARIO_ID,
+    tipo: 'esqueleto_guiado',
+    status: 'final',
+    ias_responderam: 2,
+    ias_total: 2,
+    notas_competencias: { C1: null, C2: 140, C3: 160, C4: null, C5: 120 },
+    total: null,
+    parcial_esqueleto: 420,
+    divergencia_alta: false,
+    competencias_divergentes: [],
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'correcao-esqueleto-corrigida-2',
+    redacao_id: 'redacao-esqueleto-corrigida-2',
+    usuario_id: USUARIO_ID,
+    tipo: 'esqueleto_guiado',
+    status: 'final',
+    ias_responderam: 2,
+    ias_total: 2,
+    notas_competencias: { C1: null, C2: 120, C3: 160, C4: null, C5: 120 },
+    total: null,
+    parcial_esqueleto: 400,
+    divergencia_alta: false,
+    competencias_divergentes: [],
+    criado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+    atualizado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+  },
 ]
 
-const correcoesPorIA: CorrecaoPorIA[] = [
+const CORRECOES_POR_IA_BASE: CorrecaoPorIA[] = [
+  // correcao-normal (2 de 2, sem divergência)
   {
-    id: 'cpia-1',
-    correcao_id: 'correcao-1',
-    nome_exibicao: 'IA Exemplo A',
+    id: 'cpia-normal-1',
+    correcao_id: 'correcao-normal',
+    nome_exibicao: 'Corretor 1',
     provedor: 'exemplo',
-    modelo_id: 'modelo-exemplo-a',
-    notas_competencias: { C1: 160, C2: 180, C3: 160, C4: 120, C5: 200 },
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Texto com boa estrutura argumentativa e domínio da norma culta.',
+    feedback_competencias: {
+      C1: 'Bom vocabulário e concordância precisa ao longo do texto. Houve apenas duas vírgulas ausentes após adjuntos adverbiais deslocados no 2º parágrafo e uma repetição leve de "sociedade".',
+      C2: 'Aborda o trabalho de cuidado com clareza e mobiliza a Constituição de 1988 de forma pertinente. Para chegar a 200, vale articular melhor o repertório à tese desde a introdução.',
+      C3: 'Projeto de texto consistente e boa defesa da invisibilidade do trabalho de cuidado. No D2, o argumento econômico aparece citado, mas falta desenvolver o motivo pelo qual ele se mantém.',
+      C4: 'Houve repetição de "além disso" na abertura dos dois parágrafos de desenvolvimento e retomada fraca entre períodos no 3º parágrafo. Variar com operadores como "ademais" ou "sob essa ótica" resolve bem.',
+      C5: 'Apresenta todos os 5 elementos exigidos pelo ENEM de forma articulada: agente, ação, meio/modo, detalhamento da política pública e finalidade clara.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 160, C4: 160, C5: 200 },
     erro: null,
     criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
   },
+  {
+    id: 'cpia-normal-2',
+    correcao_id: 'correcao-normal',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Argumentação coerente, mas poderia explorar mais o repertório sociocultural.',
+    feedback_competencias: {
+      C1: 'Norma culta bem dominada, com pontuação adequada na maior parte dos períodos. Faltou revisar duas vírgulas em adjuntos deslocados.',
+      C2: 'Compreensão clara do tema, mas o repertório sociocultural aparece pouco explorado ao longo dos parágrafos.',
+      C3: 'Argumentação coerente e bem organizada; o segundo argumento poderia dialogar melhor com o repertório citado.',
+      C4: 'Coesão satisfatória, com conectivos variados. Há uma retomada pronominal ambígua no terceiro parágrafo.',
+      C5: 'Proposta de intervenção completa, com os cinco elementos presentes e bem articulados.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 160, C4: 160, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 2 * DIAS).toISOString(),
+  },
+  // correcao-divergencia-simples (desempate em C3, descartada a mais distante)
+  {
+    id: 'cpia-divsimples-1',
+    correcao_id: 'correcao-divergencia-simples',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: { C3: true },
+    feedback: 'Texto com argumentação sólida.',
+    feedback_competencias: {
+      C1: 'Escrita formal adequada, com poucos desvios de pontuação.',
+      C2: 'Tema compreendido e delimitado, com repertório pertinente.',
+      C3: 'Argumentação frágil: o primeiro argumento fica no senso comum e não se sustenta com repertório.',
+      C4: 'Coesão com repetições de conectivos e transições pouco variadas entre os parágrafos.',
+      C5: 'Proposta completa, com agente, ação, meio, detalhamento e finalidade.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 80, C4: 120, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-divsimples-2',
+    correcao_id: 'correcao-divergencia-simples',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: { C3: false },
+    feedback: 'Repertório sociocultural poderia ser mais rico.',
+    feedback_competencias: {
+      C1: 'Boa escrita formal, com desvios pontuais de acentuação.',
+      C2: 'Compreensão do tema com repertório bem mobilizado.',
+      C3: 'Argumentação consistente e bem desenvolvida nos dois parágrafos.',
+      C4: 'Coesão adequada, mas com repetição de "além disso" na abertura dos parágrafos.',
+      C5: 'Proposta de intervenção completa e detalhada.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 200, C4: 120, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-divsimples-3',
+    correcao_id: 'correcao-divergencia-simples',
+    nome_exibicao: 'Corretor 3 · Desempate',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-3',
+    papel: 'desempate',
+    descartada: { C3: false },
+    feedback: 'Na análise de desempate, a argumentação tem exemplo pertinente, embora a análise do exemplo seja irregular.',
+    feedback_competencias: {
+      C3: 'O argumento central é pertinente, mas o desenvolvimento é irregular: há um exemplo concreto sem análise e uma generalização sem comprovação.',
+    },
+    competencias_avaliadas: ['C3'],
+    notas_competencias: { C1: null, C2: null, C3: 160, C4: null, C5: null },
+    erro: null,
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  // correcao-divergencia-multipla (desempate em C2 e C3)
+  {
+    id: 'cpia-divmultipla-1',
+    correcao_id: 'correcao-divergencia-multipla',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: { C2: true, C3: true },
+    feedback: 'Boa estrutura, mas recorte e argumentação ficaram abaixo do esperado.',
+    feedback_competencias: {
+      C1: 'Escrita formal adequada, com desvios pontuais.',
+      C2: 'Recorte do tema amplo, com trechos que se afastam da proposta e repertório citado sem desenvolvimento.',
+      C3: 'Argumento central frágil: exemplo isolado sem análise e segunda causa apenas mencionada.',
+      C4: 'Transições entre parágrafos pouco variadas e algumas retomadas repetitivas.',
+      C5: 'Proposta presente, mas o detalhamento do meio é genérico.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 80, C3: 80, C4: 120, C5: 160 },
+    erro: null,
+    criado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-divmultipla-2',
+    correcao_id: 'correcao-divergencia-multipla',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: { C2: false, C3: false },
+    feedback: 'Argumentação bem articulada com a tese ao longo dos desenvolvimentos.',
+    feedback_competencias: {
+      C1: 'Boa norma culta, com pontuação adequada na maior parte do texto.',
+      C2: 'Tema bem delimitado, com repertório mobilizado de forma pertinente.',
+      C3: 'Argumentação bem construída, com repertório articulado à tese.',
+      C4: 'Coesão satisfatória, com repetições de conectivos.',
+      C5: 'Proposta com os cinco elementos, mas com detalhamento superficial.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 200, C3: 200, C4: 120, C5: 160 },
+    erro: null,
+    criado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-divmultipla-3',
+    correcao_id: 'correcao-divergencia-multipla',
+    nome_exibicao: 'Corretor 3 · Desempate',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-3',
+    papel: 'desempate',
+    descartada: { C2: false, C3: false },
+    feedback: 'Competências divergentes avaliadas com o texto inteiro como contexto; as notas mais próximas formam a média.',
+    feedback_competencias: {
+      C2: 'O texto se mantém no tema proposto e mobiliza repertório pertinente; a delimitação é adequada, ainda que a introdução demore a apresentar a tese.',
+      C3: 'A argumentação é consistente: os dois argumentos dialogam com a tese, embora o segundo precise de maior aprofundamento.',
+    },
+    competencias_avaliadas: ['C2', 'C3'],
+    notas_competencias: { C1: null, C2: 160, C3: 160, C4: null, C5: null },
+    erro: null,
+    criado_em: new Date(Date.now() - 4 * DIAS).toISOString(),
+  },
+  // correcao-carregando-desempate (C2 e C3 divergem; Corretor 3 ainda não respondeu)
+  {
+    id: 'cpia-carregando-1',
+    correcao_id: 'correcao-carregando-desempate',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Texto com boa organização geral, mas com oscilação na argumentação.',
+    feedback_competencias: {
+      C1: 'Boa escrita formal, com desvios pontuais de pontuação.',
+      C2: 'O tema é reconhecido, mas a delimitação do recorte fica imprecisa em alguns trechos.',
+      C3: 'Argumentação bem construída, com repertório articulado à tese.',
+      C4: 'Coesão adequada, com conectivos variados.',
+      C5: 'Proposta de intervenção com os cinco elementos presentes.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 80, C3: 200, C4: 160, C5: 160 },
+    erro: null,
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-carregando-2',
+    correcao_id: 'correcao-carregando-desempate',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Bom domínio do tema, embora a argumentação perca força na segunda metade.',
+    feedback_competencias: {
+      C1: 'Escrita formal segura ao longo do texto.',
+      C2: 'Compreensão clara do tema, com repertório pertinente e bem mobilizado.',
+      C3: 'O segundo argumento não se desenvolve e repete a introdução.',
+      C4: 'Boa articulação entre os parágrafos, com conectivos variados.',
+      C5: 'Proposta bem detalhada, com agente e finalidade claros.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 200, C2: 200, C3: 80, C4: 160, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  // correcao-parcial-2de3 (desempate falhou)
+  {
+    id: 'cpia-2de3-1',
+    correcao_id: 'correcao-parcial-2de3',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Texto com boa estrutura, mas argumentação irregular na C3.',
+    feedback_competencias: {
+      C1: 'Boa escrita formal, com desvios pontuais de pontuação.',
+      C2: 'Tema bem compreendido, com repertório pertinente.',
+      C3: 'Argumento principal mal desenvolvido: a ideia fica resumida, sem exemplos ou repertório que a sustente.',
+      C4: 'Coesão adequada, com conectivos variados.',
+      C5: 'Proposta de intervenção completa.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 80, C4: 120, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-2de3-2',
+    correcao_id: 'correcao-parcial-2de3',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Texto bem argumentado e com boa mobilização de repertório.',
+    feedback_competencias: {
+      C1: 'Norma culta bem dominada ao longo do texto.',
+      C2: 'Compreensão clara do tema e repertório bem articulado à tese.',
+      C3: 'Argumentação sólida, com dois argumentos desenvolvidos e exemplos pertinentes.',
+      C4: 'Boa coesão, com transições variadas entre parágrafos.',
+      C5: 'Proposta completa, com meio/modo bem detalhado.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 200, C3: 200, C4: 160, C5: 160 },
+    erro: null,
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-2de3-3',
+    correcao_id: 'correcao-parcial-2de3',
+    nome_exibicao: 'Corretor 3 · Desempate',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-3',
+    papel: 'desempate',
+    descartada: null,
+    feedback: null,
+    feedback_competencias: null,
+    competencias_avaliadas: null,
+    notas_competencias: { C1: null, C2: null, C3: null, C4: null, C5: null },
+    erro: 'Falha na conexão com o provedor',
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  // correcao-parcial-1de2 (1 corretor principal falhou)
+  {
+    id: 'cpia-1de2-1',
+    correcao_id: 'correcao-parcial-1de2',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Texto com boa estrutura e tema bem compreendido.',
+    feedback_competencias: {
+      C1: 'Escrita formal adequada, com pontuação precisa na maior parte dos períodos.',
+      C2: 'Tema compreendido e delimitado com clareza; o repertório poderia dialogar mais com a tese.',
+      C3: 'Argumentação consistente, com os dois argumentos articulados à tese.',
+      C4: 'Coesão adequada, com repetição pontual de conectivos.',
+      C5: 'Proposta de intervenção com todos os elementos exigidos.',
+    },
+    competencias_avaliadas: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    notas_competencias: { C1: 160, C2: 160, C3: 160, C4: 120, C5: 200 },
+    erro: null,
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-1de2-2',
+    correcao_id: 'correcao-parcial-1de2',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: null,
+    feedback_competencias: null,
+    competencias_avaliadas: null,
+    notas_competencias: { C1: null, C2: null, C3: null, C4: null, C5: null },
+    erro: 'Erro inesperado do provedor',
+    criado_em: new Date(Date.now() - 1 * DIAS).toISOString(),
+  },
+  // correcao-esqueleto-corrigida (apenas C2, C3, C5)
+  {
+    id: 'cpia-esqueleto-1',
+    correcao_id: 'correcao-esqueleto-corrigida',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Esqueleto com bom repertório e proposta de intervenção.',
+    feedback_competencias: {
+      C2: 'Tese clara e repertório pertinente ao tema, mas a relação entre os dois ainda está implícita.',
+      C3: 'Argumento 1 bem encaminhado; o argumento 2 precisa de repertório que sustente a afirmação.',
+      C5: 'Proposta apresenta agente, ação e finalidade, mas falta detalhamento do meio/modo.',
+    },
+    competencias_avaliadas: ['C2', 'C3', 'C5'],
+    notas_competencias: { C1: null, C2: 120, C3: 160, C4: null, C5: 120 },
+    erro: null,
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-esqueleto2-1',
+    correcao_id: 'correcao-esqueleto-corrigida-2',
+    nome_exibicao: 'Corretor 1',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-1',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Esqueleto claro sobre registro civil e cidadania.',
+    feedback_competencias: {
+      C2: 'Tema bem delimitado, embora o repertório ainda possa se conectar melhor à tese.',
+      C3: 'Os dois argumentos apresentam boa causa e consequência para o problema.',
+      C5: 'Proposta apresenta agente, ação e meio viáveis, com finalidade explícita.',
+    },
+    competencias_avaliadas: ['C2', 'C3', 'C5'],
+    notas_competencias: { C1: null, C2: 120, C3: 160, C4: null, C5: 120 },
+    erro: null,
+    criado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-esqueleto2-2',
+    correcao_id: 'correcao-esqueleto-corrigida-2',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Boa estrutura de esqueleto argumentativo, com proposta pertinente.',
+    feedback_competencias: {
+      C2: 'Delimitação adequada do tema; convém explicitar mais o recorte jurídico.',
+      C3: 'Argumentos coerentes, com bons encadeamentos lógicos.',
+      C5: 'Proposta detalhada, com parceria institucional bem definida.',
+    },
+    competencias_avaliadas: ['C2', 'C3', 'C5'],
+    notas_competencias: { C1: null, C2: 120, C3: 160, C4: null, C5: 120 },
+    erro: null,
+    criado_em: new Date(Date.now() - 5 * DIAS).toISOString(),
+  },
+  {
+    id: 'cpia-esqueleto-2',
+    correcao_id: 'correcao-esqueleto-corrigida',
+    nome_exibicao: 'Corretor 2',
+    provedor: 'exemplo',
+    modelo_id: 'modelo-exemplo-correcao-2',
+    papel: 'principal',
+    descartada: null,
+    feedback: 'Estrutura clara, com argumentação que pode se aprofundar mais.',
+    feedback_competencias: {
+      C2: 'Boa delimitação do tema e tese clara, com repertório aplicado ao ponto.',
+      C3: 'O argumento central se sustenta, mas o segundo argumento precisa de maior desenvolvimento.',
+      C5: 'Proposta viável e bem delimitada, embora o detalhamento do meio seja breve.',
+    },
+    competencias_avaliadas: ['C2', 'C3', 'C5'],
+    notas_competencias: { C1: null, C2: 160, C3: 160, C4: null, C5: 120 },
+    erro: null,
+    criado_em: new Date(Date.now() - 3 * DIAS).toISOString(),
+  },
 ]
+
+/* ------------------------------------------------------------------ */
+/* Cenários de desenvolvimento da Redação (temporário)                */
+/* ------------------------------------------------------------------ */
+
+// Padrão de CenarioCaderno: o controle visual (DevEstadoRedacao em
+// Configurações) entra no Lote 1 da Redação e sai na Fase 2.3g.
+export type CenarioRedacao =
+  | 'populado'
+  | 'vazio'
+  | 'divergencia_simples'
+  | 'divergencia_multipla'
+  | 'carregando_desempate'
+  | 'parcial_2de3'
+  | 'parcial_1de2'
+
+let cenarioRedacao: CenarioRedacao = 'populado'
+
+export function getCenarioRedacao(): CenarioRedacao {
+  return cenarioRedacao
+}
+
+export function setCenarioRedacao(cenario: CenarioRedacao): CenarioRedacao {
+  cenarioRedacao = cenario
+  aplicarCenarioRedacao(cenario)
+  return cenarioRedacao
+}
+
+const RASCUNHOS_IDS = ['redacao-rascunho-completa', 'redacao-rascunho-esqueleto']
+
+/** Filtra as fixtures base por cenário (Hub, Resultado e Radar). */
+function dadosCenarioRedacao(cenario: CenarioRedacao): {
+  redacoes: Redacao[]
+  correcoes: Correcao[]
+  correcoesPorIA: CorrecaoPorIA[]
+} {
+  if (cenario === 'vazio') return { redacoes: [], correcoes: [], correcoesPorIA: [] }
+
+  // Base comum: rascunhos + corrigida normal + esqueleto corrigido.
+  const mantidas = new Set<string>([
+    ...RASCUNHOS_IDS,
+    'redacao-corrigida-normal',
+    'redacao-esqueleto-corrigida',
+  ])
+  if (cenario === 'divergencia_simples') mantidas.add('redacao-divergencia-simples')
+  if (cenario === 'divergencia_multipla') mantidas.add('redacao-divergencia-multipla')
+  if (cenario === 'carregando_desempate') mantidas.add('redacao-carregando-desempate')
+  if (cenario === 'parcial_2de3') mantidas.add('redacao-parcial-2de3')
+  if (cenario === 'parcial_1de2') mantidas.add('redacao-parcial-1de2')
+
+  // O cenário `populado` mostra o histórico completo (Hub e Radar ricos).
+  const listaRedacoes =
+    cenario === 'populado'
+      ? REDACOES_BASE
+      : REDACOES_BASE.filter((r) => mantidas.has(r.id))
+  const idsRedacoes = new Set(listaRedacoes.map((r) => r.id))
+  const listaCorrecoes = CORRECOES_BASE.filter((c) => idsRedacoes.has(c.redacao_id))
+  const idsCorrecoes = new Set(listaCorrecoes.map((c) => c.id))
+  const listaPorIA = CORRECOES_POR_IA_BASE.filter((c) => idsCorrecoes.has(c.correcao_id))
+
+  return {
+    redacoes: clonarRedacoes(listaRedacoes),
+    correcoes: listaCorrecoes.map((c) => ({
+      ...c,
+      notas_competencias: { ...c.notas_competencias },
+      competencias_divergentes: [...c.competencias_divergentes],
+    })),
+    correcoesPorIA: listaPorIA.map((c) => ({
+      ...c,
+      notas_competencias: { ...c.notas_competencias },
+      descartada: c.descartada ? { ...c.descartada } : null,
+      feedback_competencias: c.feedback_competencias ? { ...c.feedback_competencias } : c.feedback_competencias,
+      competencias_avaliadas: c.competencias_avaliadas ? [...c.competencias_avaliadas] : null,
+    })),
+  }
+}
+
+function clonarRedacoes(lista: readonly Redacao[]): Redacao[] {
+  return lista.map((r) => ({
+    ...r,
+    blocos_esqueleto: r.blocos_esqueleto ? { ...r.blocos_esqueleto } : null,
+  }))
+}
+
+const redacoes: Redacao[] = []
+const correcoes: Correcao[] = []
+const correcoesPorIA: CorrecaoPorIA[] = []
+
+function aplicarCenarioRedacao(cenario: CenarioRedacao): void {
+  const dados = dadosCenarioRedacao(cenario)
+  redacoes.length = 0
+  correcoes.length = 0
+  correcoesPorIA.length = 0
+  redacoes.push(...dados.redacoes)
+  correcoes.push(...dados.correcoes)
+  correcoesPorIA.push(...dados.correcoesPorIA)
+}
+
+aplicarCenarioRedacao(cenarioRedacao)
+
+/** Média da competência divergente pelas 2 notas mais próximas (ou valor do meio). */
+function resultadoDesempateLocal(a: number, b: number, c: number): { media: number; descartado: number } {
+  const d12 = Math.abs(a - b)
+  const d13 = Math.abs(a - c)
+  const d23 = Math.abs(b - c)
+  const min = Math.min(d12, d13, d23)
+  if (c * 2 === a + b && min > 0) return { media: c, descartado: 1 }
+  if (d12 === min) return { media: (a + b) / 2, descartado: 2 }
+  if (d13 === min) return { media: (a + c) / 2, descartado: 1 }
+  return { media: (b + c) / 2, descartado: 0 }
+}
+
+/**
+ * Simulação mock do botão `Tentar novamente` da Tela 12: repete apenas os
+ * corretores com `erro`, atualiza a MESMA execução de correção e fecha o
+ * resultado final quando todas as competências ficam com nota.
+ */
+export async function repetirCorretoresFalhantes(redacaoId: string): Promise<Correcao | null> {
+  const redacao = redacoes.find((item) => item.id === redacaoId)
+  const listaCorrecoes = correcoes
+    .filter((item) => item.redacao_id === redacaoId)
+    .sort((a, b) => Date.parse(b.atualizado_em) - Date.parse(a.atualizado_em))
+  const correcao = listaCorrecoes.find((item) => item.status === 'parcial') ?? listaCorrecoes[0]
+  if (!redacao || !correcao) return null
+
+  const porIA = correcoesPorIA.filter((item) => item.correcao_id === correcao.id)
+  const siglas =
+    correcao.tipo === 'esqueleto_guiado' ? ['C2', 'C3', 'C5'] : ['C1', 'C2', 'C3', 'C4', 'C5']
+  const principais = porIA.filter((item) => item.papel === 'principal')
+  const principalOk = principais.find((item) => !item.erro)
+
+  for (const item of porIA.filter((entry) => entry.erro)) {
+    const momento = agora()
+    if (item.papel === 'principal') {
+      const notasNovas: Record<string, number> = {}
+      const feedbacks: Record<string, string> = {}
+      for (const sigla of siglas) {
+        const base = principalOk?.notas_competencias[sigla] ?? 160
+        const ajuste = sigla === 'C2' || sigla === 'C5' ? -40 : 0
+        notasNovas[sigla] = Math.min(200, Math.max(40, base + ajuste))
+        feedbacks[sigla] = 'Nota atribuída na nova tentativa de correção, após leitura integral do texto.'
+      }
+      item.notas_competencias = { ...item.notas_competencias, ...notasNovas }
+      item.competencias_avaliadas = [...siglas]
+      item.feedback = 'Correção concluída com sucesso na nova tentativa.'
+      item.feedback_competencias = feedbacks
+      item.erro = null
+    } else {
+      const alvos =
+        correcao.competencias_divergentes.length > 0
+          ? [...correcao.competencias_divergentes]
+          : siglas.filter((sigla) => {
+              const a = principais[0]?.notas_competencias[sigla]
+              const b = principais[1]?.notas_competencias[sigla]
+              return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) > 80
+            })
+      const notasNovas: Record<string, number> = {}
+      const feedbacks: Record<string, string> = {}
+      for (const sigla of alvos) {
+        const a = principais[0]?.notas_competencias[sigla] ?? 160
+        const b = principais[1]?.notas_competencias[sigla] ?? 160
+        const mediaBase = (a + b) / 2
+        notasNovas[sigla] = Math.min(200, Math.max(0, Math.round(mediaBase / 40) * 40))
+        feedbacks[sigla] = 'Reavaliação de desempate concluída na nova tentativa, com o texto completo como contexto.'
+      }
+      item.notas_competencias = { ...item.notas_competencias, ...notasNovas }
+      item.competencias_avaliadas = [...alvos]
+      item.feedback = 'Desempate concluído com sucesso na nova tentativa.'
+      item.feedback_competencias = feedbacks
+      item.erro = null
+    }
+    item.criado_em = item.criado_em || momento
+  }
+
+  const principaisOk = principais.filter((item) => !item.erro)
+  const terceiroOk = porIA.find((item) => item.papel === 'desempate' && !item.erro)
+  const completasParaFechar =
+    principaisOk.length >= 2 &&
+    siglas.every((sigla) => {
+      const a = principaisOk[0].notas_competencias[sigla]
+      const b = principaisOk[1].notas_competencias[sigla]
+      return typeof a === 'number' && typeof b === 'number'
+    })
+
+  if (completasParaFechar) {
+    const aNotas = principaisOk[0].notas_competencias
+    const bNotas = principaisOk[1].notas_competencias
+    const cNotas = terceiroOk?.notas_competencias ?? {}
+    const notasFinais: Record<string, number | null> = { ...correcao.notas_competencias }
+    const divergentesFinais: string[] = []
+    const descartePorId = new Map<string, Record<string, boolean>>()
+
+    for (const sigla of siglas) {
+      const a = aNotas[sigla] as number
+      const b = bNotas[sigla] as number
+      const c = cNotas[sigla]
+      if (Math.abs(a - b) > 80 && typeof c === 'number') {
+        const res = resultadoDesempateLocal(a, b, c)
+        notasFinais[sigla] = res.media
+        divergentesFinais.push(sigla)
+        const ordemIds = [principaisOk[0].id, principaisOk[1].id, terceiroOk!.id]
+        ordemIds.forEach((id, indice) => {
+          const mapa = descartePorId.get(id) ?? {}
+          mapa[sigla] = indice === res.descartado
+          descartePorId.set(id, mapa)
+        })
+      } else {
+        notasFinais[sigla] = (a + b) / 2
+      }
+    }
+
+    correcao.notas_competencias = notasFinais
+    correcao.competencias_divergentes = divergentesFinais
+    correcao.divergencia_alta = divergentesFinais.length > 0
+    correcao.status = 'final'
+    correcao.ias_responderam = Math.min(correcao.ias_total, porIA.filter((item) => !item.erro).length)
+    const soma = siglas.reduce((acc, sigla) => acc + (notasFinais[sigla] ?? 0), 0)
+    correcao.total = correcao.tipo === 'esqueleto_guiado' ? null : soma
+    correcao.parcial_esqueleto = correcao.tipo === 'esqueleto_guiado' ? soma : null
+    correcao.atualizado_em = agora()
+
+    for (const item of porIA) {
+      if (item.papel === 'principal' || item.papel === 'desempate') {
+        item.descartada = descartePorId.get(item.id) ?? (item.papel === 'desempate' ? null : item.descartada)
+      }
+    }
+
+    redacao.status = 'corrigida'
+    redacao.atualizado_em = correcao.atualizado_em
+  }
+
+  return correcao
+}
 
 const configsIA: ConfigIA[] = [
   {
@@ -774,6 +1639,46 @@ const propostasRedacao: PropostaRedacao[] = [
     ano: 2023,
     edicao: 'regular',
     titulo: 'Desafios para a invisibilidade do trabalho de cuidado no Brasil',
+    texto_proposta: null,
+    imagem_webp: null,
+  },
+  {
+    id: 'proposta-2',
+    ano: 2024,
+    edicao: 'reaplicacao',
+    titulo: 'Desafios da valorização do trabalho de cuidado no Brasil',
+    texto_proposta: null,
+    imagem_webp: null,
+  },
+  {
+    id: 'proposta-3',
+    ano: 2025,
+    edicao: 'apostila',
+    titulo: 'Invisibilidade do trabalho de cuidado e desigualdade de gênero',
+    texto_proposta: null,
+    imagem_webp: null,
+  },
+  {
+    id: 'proposta-4',
+    ano: 2022,
+    edicao: 'regular',
+    titulo: 'Desafios para a valorização de comunidades e povos tradicionais no Brasil',
+    texto_proposta: null,
+    imagem_webp: null,
+  },
+  {
+    id: 'proposta-5',
+    ano: 2021,
+    edicao: 'reaplicacao',
+    titulo: 'Invisibilidade e registro civil: garantia de acesso à cidadania no Brasil',
+    texto_proposta: null,
+    imagem_webp: null,
+  },
+  {
+    id: 'proposta-6',
+    ano: 2020,
+    edicao: 'regular',
+    titulo: 'O estigma associado às doenças mentais na sociedade brasileira',
     texto_proposta: null,
     imagem_webp: null,
   },
@@ -1208,6 +2113,7 @@ export class MockRepositorio implements Repositorio {
       proposta_edicao: dados.proposta_edicao,
       titulo: dados.titulo,
       texto: dados.texto,
+      blocos_esqueleto: dados.blocos_esqueleto,
       status: 'rascunho',
       enviada_em: null,
       criado_em: agora(),
@@ -1225,13 +2131,112 @@ export class MockRepositorio implements Repositorio {
     return redacao
   }
 
+  async atualizarBlocosEsqueleto(
+    redacaoId: string,
+    blocos: Partial<BlocosEsqueleto>,
+  ): Promise<Redacao> {
+    const redacao = await this.getRedacao(redacaoId)
+    if (!redacao) throw new Error(`Redação não encontrada: ${redacaoId}`)
+    if (redacao.tipo !== 'esqueleto_guiado') {
+      throw new Error(`Redação ${redacaoId} não é do tipo esqueleto_guiado.`)
+    }
+    const atuais = redacao.blocos_esqueleto ?? {
+      tese: '',
+      repertorio: '',
+      argumento_1: '',
+      argumento_2: '',
+      proposta: '',
+    }
+    redacao.blocos_esqueleto = { ...atuais, ...blocos }
+    redacao.atualizado_em = agora()
+    return redacao
+  }
+
   async enviarRedacao(redacaoId: string): Promise<Redacao> {
     const redacao = await this.getRedacao(redacaoId)
     if (!redacao) throw new Error(`Redação não encontrada: ${redacaoId}`)
     redacao.status = 'enviada'
     redacao.enviada_em = agora()
     redacao.atualizado_em = agora()
+
+    // Simulação da banca no mock: a redação enviada já recebe uma correção
+    // final (2 corretores, sem divergência), para a Tela 10 avançar para a
+    // Tela 9 depois do carregamento breve.
+    const esqueleto = redacao.tipo === 'esqueleto_guiado'
+    const notas = esqueleto
+      ? { C1: null, C2: 160, C3: 160, C4: null, C5: 120 }
+      : { C1: 160, C2: 160, C3: 160, C4: 160, C5: 160 }
+    const feedbackCompetencias: Record<string, string> = esqueleto
+      ? {
+          C2: 'Tese clara e repertório pertinente ao tema, mas a relação entre os dois ainda está implícita.',
+          C3: 'Argumento 1 bem encaminhado; o argumento 2 precisa de repertório que sustente a afirmação.',
+          C5: 'Proposta apresenta agente, ação e finalidade, mas falta detalhamento do meio/modo.',
+        }
+      : {
+          C1: 'Boa escrita formal, com pontuação adequada e poucos desvios de concordância.',
+          C2: 'Tema bem compreendido, com repertório pertinente mobilizado ao longo do texto.',
+          C3: 'Argumentação consistente, com os dois argumentos articulados à tese.',
+          C4: 'Coesão adequada, com conectivos variados entre os parágrafos.',
+          C5: 'Proposta de intervenção completa, com os cinco elementos exigidos.',
+        }
+    const competenciasAvaliadas = esqueleto ? ['C2', 'C3', 'C5'] : ['C1', 'C2', 'C3', 'C4', 'C5']
+    const momento = agora()
+    const correcao: Correcao = {
+      id: novoId(),
+      redacao_id: redacao.id,
+      usuario_id: redacao.usuario_id,
+      tipo: redacao.tipo,
+      status: 'final',
+      ias_responderam: 2,
+      ias_total: 2,
+      notas_competencias: { ...notas },
+      total: esqueleto ? null : 800,
+      parcial_esqueleto: esqueleto ? 440 : null,
+      divergencia_alta: false,
+      competencias_divergentes: [],
+      criado_em: momento,
+      atualizado_em: momento,
+    }
+    correcoes.push(correcao)
+    for (let indice = 0; indice < 2; indice++) {
+      correcoesPorIA.push({
+        id: novoId(),
+        correcao_id: correcao.id,
+        nome_exibicao: `Corretor ${indice + 1}`,
+        provedor: 'exemplo',
+        modelo_id: `modelo-exemplo-correcao-${indice + 1}`,
+        papel: 'principal',
+        descartada: null,
+        feedback:
+          indice === 0
+            ? 'Texto com boa estrutura argumentativa e domínio da norma culta.'
+            : 'Argumentação coerente e bem organizada ao longo dos parágrafos.',
+        feedback_competencias: { ...feedbackCompetencias },
+        competencias_avaliadas: [...competenciasAvaliadas],
+        notas_competencias: { ...notas },
+        erro: null,
+        criado_em: momento,
+      })
+    }
+    redacao.status = 'corrigida'
+    redacao.atualizado_em = momento
     return redacao
+  }
+
+  async excluirRedacao(redacaoId: string): Promise<void> {
+    const indice = redacoes.findIndex((r) => r.id === redacaoId)
+    if (indice < 0) throw new Error(`Redação não encontrada: ${redacaoId}`)
+    redacoes.splice(indice, 1)
+
+    const idsCorrecoes = correcoes
+      .filter((c) => c.redacao_id === redacaoId)
+      .map((c) => c.id)
+    for (let i = correcoes.length - 1; i >= 0; i--) {
+      if (correcoes[i].redacao_id === redacaoId) correcoes.splice(i, 1)
+    }
+    for (let i = correcoesPorIA.length - 1; i >= 0; i--) {
+      if (idsCorrecoes.includes(correcoesPorIA[i].correcao_id)) correcoesPorIA.splice(i, 1)
+    }
   }
 
   async getCorrecoesDaRedacao(redacaoId: string): Promise<Correcao[]> {
@@ -1251,6 +2256,7 @@ export class MockRepositorio implements Repositorio {
       total: null,
       parcial_esqueleto: dados.parcial_esqueleto,
       divergencia_alta: dados.divergencia_alta,
+      competencias_divergentes: [...dados.competencias_divergentes],
       criado_em: agora(),
       atualizado_em: agora(),
     }

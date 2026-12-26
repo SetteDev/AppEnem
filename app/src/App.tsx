@@ -13,11 +13,13 @@ function App() {
   const [estudoEmSessao, setEstudoEmSessao] = useState(false)
   const [provaEmSessao, setProvaEmSessao] = useState(false)
   const [errosEmLista, setErrosEmLista] = useState(false)
+  const [redacaoEmFluxo, setRedacaoEmFluxo] = useState(false)
   const sheetOpen = nav.overlays.includes(TEST_SHEET)
   const fullscreen =
     (nav.current === 'estudo' && estudoEmSessao) ||
     (nav.current === 'prova' && provaEmSessao) ||
-    (nav.current === 'erros' && errosEmLista)
+    (nav.current === 'erros' && errosEmLista) ||
+    (nav.current === 'redacao' && redacaoEmFluxo)
 
   return (
     <div className={`app-shell${fullscreen ? ' app-shell--fullscreen' : ''}`}>
@@ -32,6 +34,7 @@ function App() {
             if (routeId === 'estudo') setEstudoEmSessao(ativo)
             else if (routeId === 'prova') setProvaEmSessao(ativo)
             else if (routeId === 'erros') setErrosEmLista(ativo)
+            else if (routeId === 'redacao') setRedacaoEmFluxo(ativo)
           }}
           onRegisterBackHandler={nav.setBackHandler}
         />

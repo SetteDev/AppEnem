@@ -14,12 +14,15 @@ export {
   setAcervoVazioMock,
   getCenarioCaderno,
   setCenarioCaderno,
+  getCenarioRedacao,
+  setCenarioRedacao,
+  repetirCorretoresFalhantes,
   getUltimaTentativaAcerto,
   getUltimaTentativaErrada,
   simularAcertoElegibilidade,
   limparSimulacaoElegibilidade,
 } from './mock-repository'
-export type { CenarioInicio, CenarioCaderno } from './mock-repository'
+export type { CenarioInicio, CenarioCaderno, CenarioRedacao } from './mock-repository'
 export { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
 export type { Repositorio, SessaoExcluida } from './repository'
 export type {
@@ -46,6 +49,9 @@ export type {
   StatusRedacao,
   StatusCorrecao,
   PapelIA,
+  PapelCorretor,
+  EdicaoPropostaRedacao,
+  BlocosEsqueleto,
   OperacaoSync,
   IdiomaTexto,
   MarcacaoErro,

@@ -10,6 +10,12 @@
   background: var(--color-bg);
 }
 
+/* O header/rodapé internos já usam margem negativa para cruzar a viewport;
+   sem o corte do overflow, as divisórias vão de ponta a ponta como no Estudo. */
+.screen.study.study--session.caderno-rev {
+  overflow: visible;
+}
+
 .caderno-rev .study__session-frame {
   flex: 1;
   min-height: 0;

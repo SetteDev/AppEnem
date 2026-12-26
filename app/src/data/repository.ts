@@ -3,6 +3,7 @@
 // é trocada pela real sem reescrever a UI.
 
 import type {
+  BlocosEsqueleto,
   ColaDeBolso,
   ConfigIA,
   Correcao,
@@ -96,7 +97,12 @@ export interface Repositorio {
     redacaoId: RedacaoId,
     texto: string,
   ): Promise<Redacao>
+  atualizarBlocosEsqueleto(
+    redacaoId: RedacaoId,
+    blocos: Partial<BlocosEsqueleto>,
+  ): Promise<Redacao>
   enviarRedacao(redacaoId: RedacaoId): Promise<Redacao>
+  excluirRedacao(redacaoId: RedacaoId): Promise<void>
 
   /* Correções */
   getCorrecoesDaRedacao(redacaoId: RedacaoId): Promise<Correcao[]>
@@ -144,6 +150,7 @@ export interface NovaRedacao {
   proposta_edicao: string | null
   titulo: string
   texto: string
+  blocos_esqueleto: BlocosEsqueleto | null
 }
 
 export interface NovaCorrecao {
@@ -155,6 +162,7 @@ export interface NovaCorrecao {
   notas_competencias: Record<string, number | null>
   parcial_esqueleto: number | null
   divergencia_alta: boolean
+  competencias_divergentes: string[]
 }
 
 export interface FiltroQuestoes {

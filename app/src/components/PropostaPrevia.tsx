@@ -1,0 +1,380 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
+} from 'react'
+import type { PropostaRedacao } from '../data'
+import { Button } from './Button'
+import { ArrowBackIcon, CloseIcon, ZoomInIcon } from './icons'
+import { subtituloProposta, type ModoRedacao } from './redacaoFormat'
+import './PropostaPrevia.css'
+
+export type PropostaPreviaProps = {
+  proposta: PropostaRedacao
+  modo: ModoRedacao
+  lightboxAberto: boolean
+  onAbrirLightbox: () => void
+  onFecharLightbox: () => void
+  onVoltar: () => void
+  onComecar: () => void
+}
+
+function rotuloCta(modo: ModoRedacao): string {
+  return modo === 'esqueleto' ? 'Começar esqueleto' : 'Começar a escrever'
+}
+
+export function PropostaPrevia({
+  proposta,
+  modo,
+  lightboxAberto,
+  onAbrirLightbox,
+  onFecharLightbox,
+  onVoltar,
+  onComecar,
+}: PropostaPreviaProps) {
+  const subtitulo = subtituloProposta(proposta)
+
+  return (
+    <section className="redacao previa-proposta" aria-label={proposta.titulo}>
+      <header className="previa-proposta__header">
+        <button type="button" className="redacao__back" aria-label="Voltar" onClick={onVoltar}>
+          <ArrowBackIcon className="redacao__back-icon" />
+        </button>
+        <div className="previa-proposta__heading">
+          <h1 className="previa-proposta__title">{proposta.titulo}</h1>
+          <p className="previa-proposta__subtitle">{subtitulo}</p>
+        </div>
+      </header>
+
+      <main className="previa-proposta__scroll">
+        <button
+          type="button"
+          className="previa-proposta__sheet-btn"
+          aria-label="Ampliar folha da proposta"
+          onClick={onAbrirLightbox}
+        >
+          <FolhaProposta proposta={proposta} />
+        </button>
+
+        <p className="previa-proposta__hint">
+          <ZoomInIcon className="previa-proposta__hint-icon" />
+          <span>Toque na imagem para ampliar</span>
+        </p>
+      </main>
+
+      <footer className="previa-proposta__footer">
+        <Button className="previa-proposta__cta" onClick={onComecar}>
+          {rotuloCta(modo)}
+        </Button>
+      </footer>
+
+      {lightboxAberto ? (
+        <PropostaLightbox proposta={proposta} onFechar={onFecharLightbox} />
+      ) : null}
+    </section>
+  )
+}
+
+export function FolhaProposta({ proposta }: { proposta: PropostaRedacao }) {
+  if (proposta.imagem_webp) {
+    return (
+      <img
+        src={proposta.imagem_webp}
+        alt={`Folha da proposta: ${proposta.titulo}`}
+        className="previa-proposta__img"
+        draggable={false}
+      />
+    )
+  }
+
+  const subtitulo = subtituloProposta(proposta)
+  const textoMotivador = proposta.texto_proposta?.trim()
+
+  return (
+    <div className="proposta-folha">
+      <div className="proposta-folha__top">
+        <p className="proposta-folha__kicker">{subtitulo} · Proposta de redação</p>
+        <p className="proposta-folha__title">{proposta.titulo}</p>
+      </div>
+
+      <div className="proposta-folha__section">
+        <p className="proposta-folha__label">Texto I</p>
+        <p className="proposta-folha__text">
+          {textoMotivador ||
+            'A discussão proposta convida a analisar causas estruturais, impactos sociais e caminhos possíveis de enfrentamento no contexto brasileiro contemporâneo.'}
+        </p>
+      </div>
+
+      <div className="proposta-folha__section">
+        <p className="proposta-folha__label">Texto II</p>
+        <p className="proposta-folha__text">
+          Diferentes instituições e estudos apontam que o acesso à informação, políticas públicas
+          contínuas e a participação social são fatores determinantes para transformar esse cenário.
+        </p>
+      </div>
+
+      <div className="proposta-folha__box">
+        <strong>Proposta:</strong> a partir da leitura dos textos motivadores e com base nos
+        conhecimentos construídos ao longo de sua formação, redija texto dissertativo-argumentativo
+        em modalidade escrita formal da língua portuguesa sobre o tema{' '}
+        <strong>“{proposta.titulo}”</strong>.
+      </div>
+
+      <p className="proposta-folha__note">
+        Prévia ilustrativa. Quando o acervo oficial com imagem estiver sincronizado, a folha
+        digitalizada aparecerá aqui.
+      </p>
+    </div>
+  )
+}
+
+/* --------------------- Lightbox com pinça, pan e double-tap --------------------- */
+
+const MIN_SCALE = 1
+const MAX_SCALE = 4
+const DOUBLE_TAP_SCALE = 2
+const DOUBLE_TAP_MS = 300
+const DOUBLE_TAP_DIST = 24
+
+function clamp(valor: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, valor))
+}
+
+function distanciaToques(a: { clientX: number; clientY: number }, b: { clientX: number; clientY: number }): number {
+  return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+}
+
+export function PropostaLightbox({
+  proposta,
+  onFechar,
+}: {
+  proposta: PropostaRedacao
+  onFechar: () => void
+}) {
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const canvasRef = useRef<HTMLDivElement | null>(null)
+
+  const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 })
+  const transformRef = useRef({ scale: 1, x: 0, y: 0 })
+
+  function atualizarTransform(proximo: { scale: number; x: number; y: number }) {
+    transformRef.current = proximo
+    setTransform(proximo)
+  }
+
+  const pinchRef = useRef<{
+    distanciaInicial: number
+    escalaInicial: number
+    centroX: number
+    centroY: number
+    xInicial: number
+    yInicial: number
+  } | null>(null)
+
+  const panRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    xInicial: number
+    yInicial: number
+  } | null>(null)
+
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onFechar()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onFechar])
+
+  function limitarOffset(scale: number, x: number, y: number): { x: number; y: number } {
+    const stage = stageRef.current
+    const canvas = canvasRef.current
+    if (!stage || !canvas || scale <= 1) return { x: 0, y: 0 }
+
+    const scaledW = canvas.offsetWidth * scale
+    const scaledH = canvas.offsetHeight * scale
+    const maxX = Math.max(0, (scaledW - stage.clientWidth) / 2 + 24)
+    const maxY = Math.max(0, (scaledH - stage.clientHeight) / 2 + 24)
+
+    return {
+      x: clamp(x, -maxX, maxX),
+      y: clamp(y, -maxY, maxY),
+    }
+  }
+
+  function aplicarZoom(novaEscala: number, focoX?: number, focoY?: number) {
+    const atual = transformRef.current
+    const scale = clamp(novaEscala, MIN_SCALE, MAX_SCALE)
+    if (scale <= 1) {
+      atualizarTransform({ scale: 1, x: 0, y: 0 })
+      return
+    }
+    const stage = stageRef.current
+    if (stage && focoX !== undefined && focoY !== undefined) {
+      const rect = stage.getBoundingClientRect()
+      const cx = focoX - (rect.left + rect.width / 2)
+      const cy = focoY - (rect.top + rect.height / 2)
+      const ratio = scale / atual.scale
+      const proxX = cx - (cx - atual.x) * ratio
+      const proxY = cy - (cy - atual.y) * ratio
+      const clamped = limitarOffset(scale, proxX, proxY)
+      atualizarTransform({ scale, x: clamped.x, y: clamped.y })
+      return
+    }
+    const clamped = limitarOffset(scale, atual.x, atual.y)
+    atualizarTransform({ scale, x: clamped.x, y: clamped.y })
+  }
+
+  function registrarToqueDuplo(x: number, y: number) {
+    const agora = Date.now()
+    const anterior = lastTapRef.current
+    if (
+      anterior &&
+      agora - anterior.time < DOUBLE_TAP_MS &&
+      Math.hypot(x - anterior.x, y - anterior.y) < DOUBLE_TAP_DIST
+    ) {
+      lastTapRef.current = null
+      if (transformRef.current.scale > 1.05) {
+        atualizarTransform({ scale: 1, x: 0, y: 0 })
+      } else {
+        aplicarZoom(DOUBLE_TAP_SCALE, x, y)
+      }
+      return true
+    }
+    lastTapRef.current = { time: agora, x, y }
+    return false
+  }
+
+  function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
+    if (event.touches.length === 2) {
+      const [t1, t2] = [event.touches[0], event.touches[1]]
+      pinchRef.current = {
+        distanciaInicial: Math.max(1, distanciaToques(t1, t2)),
+        escalaInicial: transformRef.current.scale,
+        centroX: (t1.clientX + t2.clientX) / 2,
+        centroY: (t1.clientY + t2.clientY) / 2,
+        xInicial: transformRef.current.x,
+        yInicial: transformRef.current.y,
+      }
+      lastTapRef.current = null
+      panRef.current = null
+    }
+  }
+
+  function handleTouchMove(event: ReactTouchEvent<HTMLDivElement>) {
+    if (event.touches.length === 2 && pinchRef.current) {
+      const [t1, t2] = [event.touches[0], event.touches[1]]
+      const dist = distanciaToques(t1, t2)
+      const pinch = pinchRef.current
+      const scale = clamp(pinch.escalaInicial * (dist / pinch.distanciaInicial), MIN_SCALE, MAX_SCALE)
+      if (scale <= 1) {
+        atualizarTransform({ scale: 1, x: 0, y: 0 })
+        return
+      }
+      const centroAtualX = (t1.clientX + t2.clientX) / 2
+      const centroAtualY = (t1.clientY + t2.clientY) / 2
+      const dx = centroAtualX - pinch.centroX
+      const dy = centroAtualY - pinch.centroY
+      const clamped = limitarOffset(scale, pinch.xInicial + dx, pinch.yInicial + dy)
+      atualizarTransform({ scale, x: clamped.x, y: clamped.y })
+    }
+  }
+
+  function handleTouchEnd(event: ReactTouchEvent<HTMLDivElement>) {
+    if (event.touches.length < 2) {
+      pinchRef.current = null
+    }
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (pinchRef.current) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+
+    if (registrarToqueDuplo(event.clientX, event.clientY)) return
+
+    if (transformRef.current.scale > 1) {
+      panRef.current = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        xInicial: transformRef.current.x,
+        yInicial: transformRef.current.y,
+      }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const pan = panRef.current
+    if (!pan || pan.pointerId !== event.pointerId || pinchRef.current) return
+    const dx = event.clientX - pan.startX
+    const dy = event.clientY - pan.startY
+    const scale = transformRef.current.scale
+    const clamped = limitarOffset(scale, pan.xInicial + dx, pan.yInicial + dy)
+    atualizarTransform({ scale, x: clamped.x, y: clamped.y })
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    if (panRef.current && panRef.current.pointerId === event.pointerId) {
+      panRef.current = null
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    }
+  }
+
+  return (
+    <div
+      className="proposta-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Folha ampliada: ${proposta.titulo}`}
+    >
+      <button
+        type="button"
+        className="proposta-lightbox__close"
+        aria-label="Fechar ampliação"
+        onClick={onFechar}
+      >
+        <CloseIcon className="proposta-lightbox__close-icon" />
+      </button>
+
+      <div
+        ref={stageRef}
+        className="proposta-lightbox__stage"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        <div
+          ref={canvasRef}
+          className="proposta-lightbox__canvas"
+          style={{
+            transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`,
+          }}
+        >
+          {proposta.imagem_webp ? (
+            <img
+              src={proposta.imagem_webp}
+              alt={`Folha da proposta: ${proposta.titulo}`}
+              className="proposta-lightbox__img"
+              draggable={false}
+            />
+          ) : (
+            <FolhaProposta proposta={proposta} />
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

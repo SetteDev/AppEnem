@@ -5,9 +5,11 @@ import { CadernoDeErros } from './CadernoDeErros'
 import { DevEstadoErros } from './DevEstadoErros'
 import { DevEstadoEstudo } from './DevEstadoEstudo'
 import { DevEstadoInicio } from './DevEstadoInicio'
+import { DevEstadoRedacao } from './DevEstadoRedacao'
 import { Estudo } from './Estudo'
 import { Inicio } from './Inicio'
 import { ProvaInteira } from './ProvaInteira'
+import { Redacao } from './Redacao'
 import './Screen.css'
 
 type Props = {
@@ -67,6 +69,17 @@ export function Screen({
     )
   }
 
+  if (routeId === 'redacao') {
+    return (
+      <Redacao
+        onSessionModeChange={(fullscreen) =>
+          onSessionModeChange?.('redacao', fullscreen)
+        }
+        onRegisterBackHandler={onRegisterBackHandler}
+      />
+    )
+  }
+
   return (
     <section className="screen" aria-label={route.title}>
       <p className="screen__placeholder">
@@ -78,6 +91,7 @@ export function Screen({
           <DevEstadoInicio />
           <DevEstadoEstudo />
           <DevEstadoErros />
+          <DevEstadoRedacao />
         </>
       ) : null}
 

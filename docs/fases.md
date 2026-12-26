@@ -1,142 +1,131 @@
 # Plano de fases e níveis de modelo
 
-Esta seção descreve como construir, não o que o app faz. É uma proposta: pode ser revista no outro chat de planejamento.
-
-Cada fase indica quais arquivos de `docs/` ler antes de começar, além do `documentacao.md`.
+Descreve como construir, não o que o app faz. Cada fase indica quais arquivos de `docs/` ler antes de começar, além de `AGENTS.md`, `documentacao.md`, `DESIGN.md` e `docs/estado-atual.md`.
 
 ## Níveis de modelo
 
-Todos os modelos usados no projeto são gratuitos. O que muda é a capacidade e a cota disponível, então o trabalho é dividido em três níveis:
+Todos os modelos usados no projeto são gratuitos; o que muda é capacidade e cota.
 
-- **Melhor modelo possível** — o modelo mais forte a que houver acesso na hora. Usar onde errar custa caro: arquitetura, design system, revisão de código crítico, algoritmo de revisão, prompts de correção. A cota é menor: usar em etapas curtas e revisões, não no trabalho do dia a dia.
-- **Modelo bom** — modelo sólido de código, com cota razoável. É o padrão para implementar as fases.
-- **Modelo médio** — modelo rápido e com cota folgada. Para tarefas mecânicas: scripts, renomeações, ajustes repetitivos, geração em lote do pipeline e classificação de questões.
+- **Melhor modelo possível** — o mais forte a que houver acesso na hora, em etapas curtas: arquitetura, design system, revisões críticas, algoritmo de revisão, prompts de correção.
+- **Modelo bom** — modelo sólido de código com cota razoável; padrão de implementação.
+- **Modelo médio** — rápido e com cota folgada; tarefas mecânicas (scripts, renomeações, ajustes repetitivos, pipeline em lote e classificação de questões).
 
-Referência de capacidade da linha do Claude, em dezembro de 2026: Fable 5.2 > Opus 5.5 > Sonnet 5.5 > Haiku 5.5. A documentação anterior usava Opus nas revisões críticas e Sonnet na implementação; a substituição mantém essa proporção: Opus → melhor modelo possível, Sonnet → modelo bom, Haiku e agente gratuito → modelo médio.
-
-Os nomes concretos dos modelos podem mudar; vale o nível, não o nome.
+Os nomes concretos podem mudar; vale o nível. Em dezembro de 2026 a referência era Fable 5.2 > Opus 5.5 > Sonnet 5.5 > Haiku 5.5, mantendo a proporção: Opus → melhor, Sonnet → bom, Haiku/gratuito → médio.
 
 ## Fase 0 — Planta e fundação · Concluída
-- 0.1 Planta: escopo, usuários e funções principais. Fechado.
-- 0.2 Dados: modelo completo e lista de tipos do repositório congelada.
-- 0.3 Acesso: Auth com cadastro aberto, RLS por usuário (`usuario_id = auth.uid()`) e vários aparelhos por conta, com as regras de sincronização, exportação e exclusão de dados (LGPD) definidas. As políticas de RLS por tabela serão escritas junto com o schema, na Fase 3.1, porque dependem das tabelas reais.
-- 0.4 Pendências de Fase 0: encerradas. Dataset e vagas de IA não são mais pendências.
-- Critério de saída atendido: lista de tipos congelada. A Fase 1 e a Fase 2 podem começar.
+- 0.1 Escopo, usuários e funções principais.
+- 0.2 Modelo de dados e lista de tipos do repositório congelada.
+- 0.3 Auth com cadastro aberto, RLS por usuário (`usuario_id = auth.uid()`), vários aparelhos por conta, sincronização, exportação e exclusão (LGPD). As políticas de RLS por tabela são escritas na Fase 3.1.
+- 0.4 Pendências de Fase 0 encerradas; dataset e vagas de IA não são pendências.
 
-## Fase 1 — Direção visual e design system · Melhor modelo possível
+## Fase 1 — Direção visual e design system · Melhor modelo possível · Concluída
 Ler: `docs/interface-e-android.md`, `docs/pendencias.md`.
-- 1.0 `/impeccable init`: gravar o contexto do produto em `PRODUCT.md` (quem usa, tarefa principal, sensação, plataforma = web na WebView do Capacitor). O init não escolhe direção visual e não cria `DESIGN.md`.
+- 1.0 `/impeccable init`: contexto do produto em `PRODUCT.md` (sem escolher direção visual nem criar `DESIGN.md`). Skill: `impeccable`.
 - 1.1 Propor 3 direções de identidade e escolher uma. Skill: `frontend-design`.
-- 1.2 `/impeccable new-work`: expandir a direção escolhida em `DESIGN.md`, com a estrutura dos tokens (cores, tipografia, espaçamento, raios, sombras, tema claro e escuro). Os valores são decididos aqui, não antes.
-- 1.3 Definir componentes-base (botão, card, item de lista, campo, toggle, navegação principal, skeleton) com estados e alvos de toque de no mínimo 48dp.
-- 1.4 `/impeccable shape` por tela: brief de hierarquia e ação principal de cada tela (Início, Estudo, Prova Inteira, Caderno de Erros, Redação, Configurações). O shape não escolhe direção visual nem escreve código.
-- Modelo: melhor modelo possível.
-- Saída: `PRODUCT.md` + `DESIGN.md` (tokens e regras) usados por todas as telas seguintes.
+- 1.2 `/impeccable new-work`: expandir a direção em `DESIGN.md` (tokens, tema claro/escuro).
+- 1.3 Componentes-base (botão, card, item de lista, campo, toggle, navegação principal, skeleton) com estados e alvo mínimo de 48dp → `docs/componentes-base.md`.
+- 1.4 `/impeccable shape` por tela → `docs/brief-telas.md` (hierarquia e ação principal, sem direção visual nem código).
+- Saída: `PRODUCT.md` + `DESIGN.md` usados por todas as telas seguintes.
 
 ## Fase 2 — Casca visual · Modelo bom, com revisão no melhor
-Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
-- 2.1 Criar o projeto Capacitor e gerar um APK de teste. Conferir `viewport-fit=cover` e a área segura. Fazer isso já aqui, para validar no celular real. Skills: `capacitor-plugins`, `safe-area-handling`.
-- 2.2 Implementar o repositório com interface fixa e dados falsos, com os tipos derivados do modelo de dados.
-- 2.3 Implementar a navegação principal, o comportamento do botão voltar, transições e as telas da fase 1.4 com dados falsos. Skills: `android-design-guidelines` (regras), `capacitor-keyboard`, `emil-design-eng`. Em 2026-12-08 a etapa foi dividida em 2.3a a 2.3g para caber um bloco por vez no agente de código gratuito; os blocos autocontidos de cada uma estão em `docs/prompts-fase-2.md`.
-  - 2.3a Casca de navegação: barra de 5 itens (Início, Estudo, Prova, Erros, Redação), Configurações fora da barra pelo atalho do Início, botão voltar (modal/folha/painel → tela → sair), transições e área segura. Telas placeholder com o título. Concluída em 2026-12-09.
-  - 2.3b Tela Início. Concluída em 2026-12-10; polimentos até a oitava rodada em 2026-12-11.
-  - 2.3c Tela Estudo.
-  - 2.3d Tela Prova Inteira.
-  - 2.3e Tela Caderno de Erros.
-  - 2.3f Tela Redação.
-  - 2.3g Tela Configurações.
-- 2.4 Implementar feedback tátil: Haptics, atualização otimista, skeletons e indicador de sincronização. Skills: `capacitor-plugins`, `emil-design-eng`, `react-best-practices`.
-- 2.5 Revisar a sensação no aparelho e ajustar: área segura, teclado em campos longos e botão voltar. Skill: `impeccable`.
-- 2.1 a 2.4: modelo bom. Se travar, subir para o melhor modelo possível.
-- Revisão 2.5: melhor modelo possível.
-- Duração prevista: 1 a 2 dias.
+Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/brief-telas.md`, `docs/interface-e-android.md`, `docs/modelo-de-dados.md`, `docs/sessoes.md`, `docs/vinganca-de-erros.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
+- 2.1 Projeto Capacitor e APK de teste; `viewport-fit=cover` e área segura. Skills: `capacitor-plugins`, `safe-area-handling`. **Concluída.**
+- 2.2 Repositório com interface fixa e dados falsos, tipos derivados do modelo. **Concluída.**
+- 2.3 Navegação principal, botão voltar, transições e as telas da 1.4 com dados falsos. Skills: `android-design-guidelines`, `capacitor-keyboard`, `emil-design-eng`. Dividida em 2.3a–2.3g. **Fluxo real desde a 2.3b:** o dono gera as telas por fora (design primeiro) e um chat externo (Gemini) gera o prompt de implementação a partir das telas + código; os blocos em `docs/prompts-fase-2.md` são referência/fallback, não o prompt usado nem fonte de verdade (concluídos em `docs/historico/prompts-fase-2-concluidos.md`). O prompt externo não prevalece sobre regras de produto/dados de `docs/` nem sobre os tokens de `DESIGN.md`; o agente executor lê o código atual do repositório.
+  - 2.3a Casca de navegação (barra de 5 itens, Configurações fora da barra pelo atalho do Início, voltar modal/folha → tela → sair, transições, área segura, placeholders). **Concluída (2026-12-09, +2.3a.1).**
+  - 2.3b Início. **Concluída (2026-12-10, polida até 2026-12-11).**
+  - 2.3c Estudo. **Concluída.**
+  - 2.3d Prova Inteira. **Concluída.**
+  - 2.3e Caderno de Erros. **Concluída.**
+  - 2.3f Redação. **Concluída (2026-12-25, Lotes 0–6):** Hub, Nova redação, Prévia/Lightbox, Intros, Editores, `Ver proposta`, `ConfirmDialog`, Resultado normal, Ver análise, Carregamento, Resultado com desempate, Parcial/falha, Leitura bloqueada e Radar.
+  - 2.3g Configurações. **Pendente** (inclui remover os controles temporários de cenário listados em `docs/pendencias.md`).
+- 2.4 subdividida em **2.4a e 2.4b** (decisão do dono, 2026-12-18, restaurada em 2026-12-25 após se perder na compactação de 2026-12-24):
+  - 2.4a **Microanimações e feedback visual em todas as telas** (2.3a–2.3g): inventário por tela/componente; feedback de toque (`:active` por `transform`/`opacity`, <100 ms), transições de estado por cor/contorno, entrada/saída via `data-state`, expansão/recolhimento, seleção de chips/alternativas/segmentos/toggles, barras de progresso, arcos/checks SVG funcionais e pulso dos skeletons. Tokens de duração em `DESIGN.md` (*Motion & Micro-interactions*) e catálogo obrigatório em `docs/componentes-base.md` (§10). Só `transform`/`opacity` + cor/contorno existentes, com exceção one-shot de `stroke-dashoffset` em SVG funcional; sem `screen__enter`/fade da `BottomNav`; `prefers-reduced-motion` com fallback explícito por componente. Executar depois da 2.3g. Skills: `emil-design-eng`, `android-design-guidelines`, `react-best-practices`.
+    - **Decisões do dono (2026-12-25):** tokens de duração aprovados; exceção de `stroke-dashoffset` só em SVG funcional; catálogo de movimento obrigatório; pílula do segmentado deslizando por `transform`; contagem animada de nota/resultado (≤300 ms); execução em até 2 lotes por abas dentro da mesma etapa se o prompt ficar grande (não é fase nova). `docs/prompts-fase-2.md` traz o bloco de referência atualizado.
+  - 2.4b **Feedback tátil e estados de rede**: Haptics em confirmações relevantes (incluindo a troca Semana Tranquila ↔ Modo Sobrevivência no Início), atualização otimista (resposta, marcação de erro e salvar configuração sem esperar a “rede”), skeletons nos pontos de carregamento restantes e indicador discreto de sincronização (salvo/pendente, com “tentar sincronizar”), além de re-renderização controlada em listas. Skills: `capacitor-plugins` (Haptics), `emil-design-eng`, `react-best-practices`.
+- 2.5 Revisão da sensação no aparelho: área segura, teclado em campos longos e botão voltar. Skill: `impeccable`. No fim da 2.5: consistência entre telas (matriz componente × tela com medidas reais; corrigir só deriva não intencional, mantendo variações justificadas) e **auditoria pontual de ícones** em `icons.tsx` (traço 1.7, pares contorno/preenchido com mesmo tamanho óptico; **sem migrar em massa para pacote externo** — decisão do dono, 2026-12-25). Skills: `impeccable` (`audit`, `polish`) e `ui-ux-polish-mobile` como referência.
+- 2.6 Auditoria de lógica, bugs e testes por aba (decisão do dono, 2026-12-25), depois da 2.5 e antes da Fase 5. Duas etapas por aba: (1) auditoria única da IA com o checklist de `.qoder/commands/code-review.md` adaptado (corretude, type safety, padrão, performance, completude, manutenibilidade; severidade `CRITICAL`/`HIGH`/`MEDIUM`/`LOW` com arquivo:linha; **sem a seção de segurança**, sem bloquear por tamanho/JSDoc), somente leitura, entregando bugs/desvios + checklist de testes manuais; (2) o dono testa no aparelho e envia 1 prompt cirúrgico de correção.
+  - 2.6a Início: contagens e atalhos alinhados ao repositório, estados vazio/normal/cheio e consistência com as demais abas.
+  - 2.6b Estudo: filtros, geração da sessão, elegibilidade (acerto sem chute sai do Estudo; com `chutei: true` continua elegível), rascunho, conclusão e anel SVG.
+  - 2.6c Prova Inteira: cronômetro, ordem do caderno azul, anuladas, ausência do filtro de elegibilidade, rascunho, conclusão e mapa pós-conclusão somente leitura.
+  - 2.6d Caderno de Erros: saída com 1 acerto (com ou sem `chutei` → `fora_da_fila`), `sem_classificacao` (carência cheia a partir da classificação, cai em `Próximas`, fecha em `Classificação concluída`), recálculo pela maior carência (10 d só Atenção/Conta; 21 d com Conteúdo/Distrator), `Já revisadas` somente leitura, rascunho avaliado no `Concluir` e mapa somente leitura.
+  - 2.6e Redação: fluxo de escrita (Esqueleto Guiado e Completa), bloqueio após envio, estados de correção/memória dinâmica no mock e teclado em campos longos.
+  - 2.6f Configurações: navegação fora da `BottomNav`, preferências no mock, estados de provedores/IA e validações.
+  - 2.6g Casca nativa e fechamento (execução única): `capacitor-plugins` (APIs nativas, `backButton`, áreas seguras, ciclo de vida); limpeza de código morto/artefatos e confirmação de que não sobrou controle temporário (`DevEstadoInicio`, `DevEstadoEstudo`, `DevEstadoErros`, `DevEstadoRedacao`) nem helper de simulação do `mock-repository.ts`.
+  - Fora da 2.6: `build-fix` só se `tsc`/`vite`/build quebrar; `agent-self-evaluation` e `repo-scan` não entram. Segurança fica para a Fase 5, 9.2 e 11.1.
+- Modelos: 2.1–2.4 modelo bom (subir para o melhor se travar); 2.5 e auditoria `code-review` da 2.6 no melhor; correções/`build-fix` no bom; limpeza da 2.6g no médio.
+- **Decisões de 2026-12-25:** (a) ícones atuais de `app/src/components/icons.tsx` permanecem como base; pacote externo é decisão futura fora da 2.5; (b) regra 7 de `documentacao.md` (referências externas) é condicional e não gera etapa retroativa; (c) consistência entre telas e auditoria de ícones ficam no fim da 2.5 e a 2.6 é auditoria de lógica/bugs/testes por aba; (d) a 2.6 não adiciona runner de testes nesta fase — validação manual no aparelho + casos escritos à mão para lógica pura; Vitest (só lógica pura) fica como decisão futura.
 
 ## Fase 3 — Infraestrutura · Concluída (2026-12-18)
 Ler: `docs/contas-e-sync.md`, `docs/dados-e-acervo.md`, `docs/modelo-de-dados.md`.
-- 3.1 Criar o projeto Supabase (plano Free, região São Paulo `sa-east-1`), o schema completo (incluindo `sessoes`, o rascunho de sessão e as marcações pessoais) e as políticas de RLS por tabela. **Concluída (2026-12-17)**, revisada e aplicada com `sync_lww`, locks, checks, grants e RLS.
-- 3.2 Configurar Auth com cadastro aberto (signup público ativado) e recuperação de senha por e-mail. **Concluída (2026-12-17)** (Email ativo, senha mín. 8, OTP/magic link e login anônimo desativados; Google Sign-In pode ser adicionado até a Fase 5 sem retrabalho).
-- 3.3 Definir hospedagem do acervo versionado no **GitHub Releases** (decisão de 2026-12-18, substituindo Cloudflare R2: grátis, sem cartão, até 2 GB/arquivo e sem cota mensal de egress; primeira release `acervo-v1` será publicada na Fase 4.6). **Concluída (2026-12-18)**.
-- 3.4 Configurar a rotina semanal de ping no GitHub Actions para evitar a pausa por inatividade (7 dias) do plano Free. **Concluída (2026-12-17)** (`.github/workflows/supabase-ping.yml`, executada e aprovada).
-- Agente: modelo médio para 3.2 a 3.4; schema no modelo bom.
-- Revisão das políticas de acesso (3.1): melhor modelo possível, porque erro aqui vaza dados.
+- 3.1 Projeto Supabase (plano Free, `sa-east-1`), schema completo (incluindo `sessoes`, rascunho e marcações pessoais) e RLS por tabela. **Concluída (2026-12-17):** 11 tabelas pessoais com RLS, triggers `sync_lww()`, locks de limite, bloqueio de redação enviada, proteção de `tentativas` e `revoke` em `anon`.
+- 3.2 Auth com cadastro aberto e recuperação de senha por e-mail. **Concluída (2026-12-17).** Google Sign-In pode entrar até a Fase 5.
+- 3.3 Acervo versionado no GitHub Releases (substituiu Cloudflare R2). **Concluída (2026-12-18).**
+- 3.4 Ping semanal no GitHub Actions contra pausa do plano Free. **Concluída (2026-12-17).**
+- Modelos: schema no bom; 3.2–3.4 no médio; revisão de RLS no melhor.
 
 ## Fase 4 — Pipeline de dados · Modelo médio
 Ler: `docs/dados-e-acervo.md`.
-- 4.1 Extrair as questões dos dados brutos de `public/` do `yunger7/enem-api` (anos 2009–2023), na ordem do caderno azul, com as variantes de inglês e espanhol.
-- 4.2 Montar a taxonomia fechada a partir da Matriz de Referência do INEP.
-- 4.3 Classificar cada questão dentro da taxonomia, com validação de schema e repetição automática em caso de JSON inválido. Questões sem correspondência vão para revisão manual.
-- 4.4 Gerar a Cola de Bolso inicial, com revisão por amostragem humana.
-- 4.5 Gerar as imagens WebP e marcar o status de anulada por questão.
-- 4.6 Empacotar a versão do acervo e publicar como release no GitHub Releases (tag `acervo-vX`).
-- Fora do escopo desta fase na primeira versão: reaplicações, apostila de redação e texto completo das propostas.
-- Geração em lote: modelo médio. Essa é a fase que mais economiza.
-- Scripts: modelo médio.
-- Saída: acervo versionado pronto para o app.
+- 4.1 Extrair questões dos dados brutos de `public/` do `yunger7/enem-api` (2009–2023), na ordem do caderno azul e com variantes de idioma.
+- 4.2 Taxonomia fechada a partir da Matriz de Referência do INEP.
+- 4.3 Classificar questões, validar schema e repetir automaticamente JSON inválido; sem correspondência vai para revisão manual.
+- 4.4 Cola de Bolso inicial com revisão por amostragem humana.
+- 4.5 Imagens WebP e status de anulada por questão.
+- 4.6 Empacotar e publicar release `acervo-vX`.
+- Fora desta fase na primeira versão: reaplicações, apostila de redação e texto completo das propostas.
 
 ## Fase 5 — Banco local e sincronização · Modelo bom na lógica crítica
 Ler: `docs/contas-e-sync.md`, `docs/dados-e-acervo.md`, `docs/sessoes.md`, `docs/modelo-de-dados.md`.
-- 5.1 Implementar o Dexie com metadados e dados do usuário, e as imagens no sistema de arquivos do Capacitor. Skill: `capacitor-plugins` (Filesystem).
-- 5.2 Implementar o download do acervo no primeiro uso e as atualizações sem novo APK.
-- 5.3 Implementar o envio de `tentativas` (só inserção), a sincronização de dados editáveis por `updated_at`, a fila offline, o aviso de pendência e a sincronização ao sair da conta.
-- 5.4 Ligar o repositório da casca à implementação real, sem reescrever a UI.
-- 5.5 Implementar `navigator.storage.persist()` e o backup.
-- Lógica de sync e conflito (5.3): melhor modelo possível, por ser a parte mais delicada.
-- Resto: modelo bom; tarefas mecânicas no modelo médio.
+- 5.1 Dexie com metadados e dados do usuário; imagens no filesystem do Capacitor (`capacitor-plugins`, Filesystem).
+- 5.2 Download do acervo no primeiro uso e atualizações sem novo APK.
+- 5.3 `tentativas` (só inserção), sincronização por `updated_at`, fila offline, aviso de pendência e sincronização ao sair da conta. Lógica de sync/conflito no melhor modelo.
+- 5.4 Ligar o repositório da casca à implementação real sem reescrever a UI.
+- 5.5 `navigator.storage.persist()` e backup.
 
-## Fase 6 — Questões offline e sessões · Modelo bom, com revisão no melhor
+## Fase 6 — Questões offline e sessões · Modelo bom, revisão no melhor
 Ler: `docs/sessoes.md`, `docs/dados-e-acervo.md`, `docs/vinganca-de-erros.md`.
-- 6.1 Sessão de estudo com filtros, funcionando offline de ponta a ponta, com rascunho retomável.
-- 6.2 Prova Inteira como tipo de sessão, com tempo, ordem padrão e questões anuladas na posição original.
+- 6.1 Sessão de estudo com filtros, offline de ponta a ponta e rascunho retomável.
+- 6.2 Prova Inteira como tipo de sessão, com tempo, ordem padrão e anuladas na posição original.
 - 6.3 Modo Sobrevivência com 5 questões por dia.
-- Agente: modelo bom; partes mecânicas no modelo médio.
-- Primeiro marco de uso real do app: é a primeira versão utilizável.
-- Revisão desta fase: melhor modelo possível, por envolver a lógica de sessões que sustenta as fases seguintes.
+- Primeiro marco de uso real; revisão no melhor modelo.
 
 ## Fase 7 — Erros e revisão (Vingança de Erros) · Modelo bom
 Ler: `docs/vinganca-de-erros.md`, `docs/sessoes.md`.
-- 7.1 Implementar o caderno de erros, as marcações múltiplas com sugestão da IA e a fila de revisão.
-- 7.2 Implementar as carências, os intervalos de 21 → 45 → 90 dias, a regra de 2 acertos consecutivos em sessões distintas e a maior carência entre marcações.
-- 7.3 Implementar o Chute Certo com carência de 14 dias.
-- Revisão da lógica do algoritmo (7.2): melhor modelo possível.
-- Implementação: modelo bom.
-- Testar o algoritmo com casos escritos à mão antes de confiar nele.
+- 7.1 Caderno de erros, marcações múltiplas e fila de revisão.
+- 7.2 Carências pela maior marcação (10 d só Atenção/Conta; 21 d com Conteúdo/Distrator), intervalos 21 → 45 → 90 dias a partir do último acerto, saída da fila na revisão do Caderno com 1 acerto (com ou sem `chutei` → `fora_da_fila`/“Já revisadas”) e agendamento de `sem_classificacao` a partir da data da classificação.
+- 7.3 Chute Certo com carência de 14 dias; não é motivo de erro nem aparece no Caderno; só mantém a questão elegível no Estudo.
+- Algoritmo revisado no melhor modelo; testar com casos escritos à mão.
 
-## Fase 8 — Redação e banca de IAs · Modelo bom, com prompts no melhor
+## Fase 8 — Redação e banca de IAs · Modelo bom, prompts no melhor
 Ler: `docs/ia-e-redacao.md`, `docs/dados-e-acervo.md`.
-- 8.1 Integrar os provedores de IA com chamadas pelo HTTP nativo do Capacitor e validação de JSON por schema. Skill: `capacitor-plugins` (Http).
-- 8.2 Implementar o Esqueleto Guiado (C2, C3, C5) e a Redação Completa (C1 a C5), com o bloqueio de edição após o envio.
-- 8.3 Implementar a banca de redação com 2 IAs principais + 3ª IA de desempate acionada quando houver divergência > 80 pontos em alguma competência (notas individuais de 40 em 40; sem divergência, média exata das 2; com divergência, mantém as 2 notas mais próximas e descarta a mais distante), o aviso "n de m IAs" (incluindo `2 de 3 IAs` quando o desempate falha), a repetição das IAs que falharam, as competências pendentes e o aviso de divergência alta.
-- 8.4 Implementar a Memória Dinâmica e o Radar, com as regras por competência.
-- 8.5 Escrever os prompts de correção e de classificação.
-- Integração (8.1 a 8.4): modelo bom.
-- Prompts (8.5): melhor modelo possível.
-- Em produção, a banca roda com os modelos configurados pela pessoa.
+- 8.1 Provedores via HTTP nativo do Capacitor e validação de JSON por schema (`capacitor-plugins`, Http).
+- 8.2 Esqueleto Guiado (C2, C3, C5) e Redação Completa (C1–C5), com bloqueio de edição após envio.
+- 8.3 Banca de redação: 2 IAs principais + 1 de desempate quando houver divergência > 80 pontos em alguma competência (notas de 40 em 40; sem divergência, média exata das 2; com divergência, mantém as 2 notas mais próximas e descarta a mais distante), aviso “n de m IAs” (incluindo `2 de 3` se o desempate falhar), repetição das IAs que falharam, competências pendentes e aviso de divergência alta.
+- 8.4 Memória Dinâmica e Radar com regras por competência.
+- 8.5 Prompts de correção e classificação (melhor modelo).
+- Em produção a banca roda com os modelos configurados pela pessoa.
 
 ## Fase 9 — Configurações e chaves · Modelo bom
 Ler: `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
-- 9.1 Tela de configuração dos modelos: até 3 para chat e até 3 para redação (2 principais + 1 de desempate), com endpoint, chave, ID do modelo, nome de exibição, ativação e ordem da banca.
-- 9.2 Armazenamento das chaves no Keystore. Plugin a escolher antes da implementação (ver tabela de skills).
+- 9.1 Tela de configuração dos modelos: até 3 para chat e até 3 para redação (2 principais + 1 de desempate), com endpoint, chave, ID do modelo, nome de exibição, ativação e ordem.
+- 9.2 Chaves no Keystore; plugin a escolher antes de implementar.
 - 9.3 Exportação de configuração com cifração opcional por senha.
 - 9.4 Aviso único sobre uso de dados pelos provedores gratuitos.
-- Agente: modelo bom.
 
 ## Fase 10 — Recursos Android e exportação · Modelo bom
 Ler: `docs/interface-e-android.md`, `docs/exportacao-obsidian.md`, `docs/vinganca-de-erros.md`.
-- 10.1 Notificações locais: lembrete diário às 18h e alerta de redação após 21 dias. Skill: `capacitor-plugins` (notificações locais).
+- 10.1 Notificações locais: lembrete diário às 18h e alerta de redação após 21 dias (`capacitor-plugins`).
 - 10.2 Haptics e toggle Semana Tranquila ↔ Modo Sobrevivência.
 - 10.3 Exportação para `Desempenho ENEM.md` com permissão persistida na pasta escolhida.
-- Agente: modelo bom.
 
-## Fase 11 — Polimento e distribuição · Modelo bom, com revisão no melhor
+## Fase 11 — Polimento e distribuição · Modelo bom, revisão no melhor
 Ler: todos os arquivos de `docs/`.
-- 11.1 Revisão visual completa, tela por tela, contra o design system da fase 1. Skills: `ui-ux-polish-mobile`, `impeccable` (audit e polish) e a checklist de Android.
-- 11.2 Testes de uso no celular real: offline, rotação, teclado em campos longos, área segura, botão voltar e navegação por gestos e por três botões. Conferir a versão da WebView do aparelho.
+- 11.1 Revisão visual completa, tela por tela, contra o design system (`ui-ux-polish-mobile`, `impeccable` audit/polish, checklist Android).
+- 11.2 Testes no celular real: offline, rotação, teclado, área segura, botão voltar (gestos e três botões), versão da WebView.
 - 11.3 Build final do APK.
-- Revisão visual (11.1): melhor modelo possível.
-- Ajustes: modelo bom.
 
-## Resumo por nível de modelo
-- **Melhor modelo possível** (cota menor, usar em etapas curtas): a Fase 1 inteira; as revisões de 2.5, 3.1, 5.3, 6, 7.2, 8.5 e 11.1.
-- **Modelo bom** (padrão de implementação): 2.1 a 2.4, schema da 3.1, Fase 5 (menos 5.3), Fase 6, Fase 7, 8.1 a 8.4, Fases 9 e 10 e os ajustes da 11.
-- **Modelo médio** (cota folgada, tarefas mecânicas): geração em lote e scripts da Fase 4, 3.2 a 3.4, renomeações e ajustes repetitivos das demais fases.
-- Se o modelo bom não der conta de uma tarefa, subir para o melhor modelo possível **só naquela tarefa** e voltar depois.
+## Resumo por nível
+- **Melhor modelo possível:** Fase 1; 2.5; auditoria `code-review` da 2.6; revisões de 3.1, 5.3, 6, 7.2, 8.5 e 11.1.
+- **Modelo bom:** 2.1–2.4; schema 3.1; Fases 5 (menos 5.3), 6, 7, 8.1–8.4, 9 e 10; ajustes da 11; correções da 2.6.
+- **Modelo médio:** pipeline e scripts da Fase 4; 3.2–3.4; limpeza da 2.6g; ajustes repetitivos das demais fases.
+- Se o modelo bom não der conta de uma tarefa, subir para o melhor **só naquela tarefa** e voltar depois.

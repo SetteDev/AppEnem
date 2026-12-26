@@ -1,0 +1,404 @@
+/* Telas 7 e 8 — Editores da Redação (Completa e Esqueleto Guiado).
+   A tela ocupa a viewport inteira (mesma sangria de `.nova-redacao`), então
+   header e rodapé cruzam 100% da largura e o conteúdo interno recebe o eixo
+   lateral com as áreas seguras. */
+
+.redacao-editor {
+  display: flex;
+  height: calc(100dvh - var(--sat) - var(--space-1));
+  max-height: calc(100dvh - var(--sat) - var(--space-1));
+  min-height: 0;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  margin: 0 calc(-1 * (var(--space-5) + var(--sar))) 0 calc(-1 * (var(--space-5) + var(--sal)));
+  padding: 0;
+}
+
+/* -------------------------------- Header -------------------------------- */
+
+.redacao-editor__header {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  min-height: 52px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) calc(var(--space-5) + var(--sar)) var(--space-1)
+    calc(var(--space-5) + var(--sal));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.redacao-editor__header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.redacao-editor__icon-btn {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.redacao-editor__icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.redacao-editor__icon-btn:active {
+  background: var(--color-surface-alt);
+}
+
+.redacao-editor__back-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.redacao-editor__action-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--color-text);
+}
+
+.redacao-editor__chip {
+  position: relative;
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  margin-right: var(--space-2);
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-alt);
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1rem;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.redacao-editor__chip::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.redacao-editor__chip:active {
+  transform: scale(0.97);
+  background: var(--color-surface);
+}
+
+.redacao-editor__chip-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Menu ⋯ */
+
+.redacao-editor__menu-wrap {
+  position: relative;
+  display: flex;
+}
+
+.redacao-editor__menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 20;
+  min-width: 200px;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--color-border),
+    var(--shadow-medium);
+  transform-origin: top right;
+  animation: redacao-editor-menu-in 150ms var(--ease-out);
+}
+
+@keyframes redacao-editor-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.redacao-editor__menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-3) 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.redacao-editor__menu-item:active {
+  background: var(--color-surface-alt);
+}
+
+.redacao-editor__menu-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* --------------------------- Tela 7 — Folha ----------------------------- */
+
+.redacao-editor__main {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: var(--space-4) calc(var(--space-5) + var(--sar)) var(--space-3)
+    calc(var(--space-5) + var(--sal));
+}
+
+.redacao-editor__folha {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.redacao-editor__folha-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  padding-top: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--color-surface-alt) 27px,
+    var(--color-surface-alt) 28px
+  );
+  background-position: 0 0;
+  background-origin: content-box;
+  background-attachment: local;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 28px;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  overflow-wrap: normal;
+  word-break: normal;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.redacao-editor__folha-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* ------------------------ Tela 8 — Esqueleto ---------------------------- */
+
+.redacao-editor__blocos {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) calc(var(--space-5) + var(--sar)) var(--space-6)
+    calc(var(--space-5) + var(--sal));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.redacao-editor__bloco {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  transition: border-color 140ms var(--ease-out);
+}
+
+.redacao-editor__bloco:focus-within {
+  border-color: var(--color-primary);
+}
+
+.redacao-editor__bloco-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.redacao-editor__bloco-label {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  cursor: text;
+}
+
+.redacao-editor__bloco-contador {
+  flex: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.redacao-editor__bloco-contador--acima {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.redacao-editor__bloco-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-primary);
+}
+
+.redacao-editor__bloco-input {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 22px;
+  overflow: hidden;
+}
+
+.redacao-editor__bloco-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* -------------------------------- Rodapé -------------------------------- */
+
+.redacao-editor__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) calc(var(--space-5) + var(--sar)) calc(var(--space-3) + var(--sab))
+    calc(var(--space-5) + var(--sal));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.redacao-editor__contador {
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.redacao-editor__contador strong {
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.redacao-editor .redacao-editor__enviar {
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  padding: 0 var(--space-6);
+}
+
+.redacao-editor .redacao-editor__enviar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.redacao-editor .redacao-editor__enviar:disabled:active {
+  transform: none;
+}
+
+/* ------------------------------- Hover ---------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .redacao-editor__icon-btn:hover,
+  .redacao-editor__menu-item:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .redacao-editor__chip:hover {
+    background: color-mix(in srgb, var(--color-surface-alt) 82%, var(--color-surface));
+  }
+}

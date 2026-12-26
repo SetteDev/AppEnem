@@ -1,0 +1,457 @@
+/* Telas 13 (Leitura bloqueada) e 14 (Radar de competências) — Lote 6 da Redação. */
+
+/* ------------------------- Tela 13: Leitura bloqueada -------------------- */
+
+.leitura .resultado__scroll {
+  gap: var(--space-4);
+}
+
+.leitura__selo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
+.leitura__selo-icone {
+  width: 14px;
+  height: 14px;
+}
+
+.leitura__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+}
+
+/* Folha pautada idêntica ao editor (Tela 7): pauta de 28px alinhada ao
+   line-height de 28px, sem edição e sem controles. */
+.leitura-folha {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.leitura-folha__texto {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 28px;
+  text-align: justify;
+  text-justify: inter-word;
+  white-space: pre-wrap;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  overflow-wrap: normal;
+  word-break: normal;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--color-surface-alt) 27px,
+    var(--color-surface-alt) 28px
+  );
+  background-position: 0 0;
+  background-origin: content-box;
+  background-attachment: local;
+}
+
+.leitura-blocos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.leitura-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.leitura-bloco__titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.leitura-bloco__texto {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  line-height: 24px;
+  text-align: justify;
+}
+
+/* ---------------------- Tela 14: Radar de competências ------------------- */
+
+.radar .resultado__scroll {
+  gap: var(--space-4);
+}
+
+.radar {
+  --radar-cor-esqueleto: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+}
+
+.radar-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.radar-card__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.radar-card__titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.radar-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.radar-legenda__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.radar-legenda__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.radar-legenda__dot--completa {
+  background: var(--color-primary);
+}
+
+.radar-legenda__dot--esqueleto {
+  background: var(--radar-cor-esqueleto);
+}
+
+.radar-pent {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.radar-pent__anel,
+.radar-pent__eixo {
+  fill: none;
+  stroke: var(--color-surface-alt);
+  stroke-width: 1.25;
+}
+
+.radar-pent__completa {
+  fill: var(--color-primary);
+  fill-opacity: 0.2;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.radar-pent__esqueleto-traco {
+  fill: none;
+  stroke: var(--radar-cor-esqueleto);
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+
+.radar-pent__esqueleto-solido {
+  fill: var(--radar-cor-esqueleto);
+  fill-opacity: 0.25;
+  stroke: var(--radar-cor-esqueleto);
+  stroke-width: 2;
+}
+
+.radar-pent__rotulo {
+  fill: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.radar-pent__rotulo--esmaecido {
+  fill: var(--color-border);
+}
+
+.radar-mini-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.radar-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.radar-mini__rotulo {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
+.radar-mini__valor {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.radar-mini__valor--forte {
+  color: var(--color-success);
+}
+
+.radar-mini__valor--foco {
+  color: var(--color-warning);
+}
+
+.radar-mini__nome {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.radar-evo__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-alt);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1rem;
+}
+
+.radar-evo__badge.radar-evo__serie--completa {
+  color: var(--color-primary);
+}
+
+.radar-evo__badge.radar-evo__serie--esqueleto {
+  color: var(--radar-cor-esqueleto);
+}
+
+.radar-evo__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.radar-evo__base {
+  stroke: var(--color-surface-alt);
+  stroke-width: 1;
+}
+
+.radar-evo__linha.radar-evo__serie--completa {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.radar-evo__linha.radar-evo__serie--esqueleto {
+  stroke: var(--radar-cor-esqueleto);
+  stroke-width: 2;
+}
+
+.radar-evo__ponto.radar-evo__serie--completa {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.radar-evo__ponto.radar-evo__serie--esqueleto {
+  fill: var(--color-surface);
+  stroke: var(--radar-cor-esqueleto);
+  stroke-width: 2;
+}
+
+.radar-evo__stop-completa {
+  stop-color: var(--color-primary);
+}
+
+.radar-evo__stop-esqueleto {
+  stop-color: var(--radar-cor-esqueleto);
+}
+
+.radar-evo__stop--inicio {
+  stop-opacity: 0.24;
+}
+
+.radar-evo__stop--fim {
+  stop-opacity: 0.02;
+}
+
+.radar-evo__valor {
+  fill: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.radar-evo__data {
+  fill: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-medias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radar-medias__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.radar-medias__barras {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.radar-medias__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.radar-medias__barra {
+  height: 6px;
+  flex: 1 1 auto;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+}
+
+.radar-medias__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.radar-medias__fill--completa {
+  background: var(--color-primary);
+}
+
+.radar-medias__fill--esqueleto {
+  background: var(--radar-cor-esqueleto);
+}
+
+.radar-medias__valor {
+  min-width: 52px;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: right;
+}
+
+.radar-medias__valor--esqueleto {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.radar__nota {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.radar__nota--rodape {
+  margin-top: calc(-1 * var(--space-2));
+  text-align: center;
+}
+
+.radar__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  text-align: center;
+}
+
+.radar__vazio-titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.radar__vazio-texto {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}

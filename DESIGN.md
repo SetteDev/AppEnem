@@ -99,6 +99,14 @@ spacing:
   space-10: "2.5rem"
   space-12: "3rem"
   space-16: "4rem"
+motion:
+  press: "90ms"
+  fast: "120ms"
+  short: "160ms"
+  medium: "220ms"
+  long: "300ms"
+  skeleton: "1400ms"
+  draw: "300ms"
 ---
 
 # Design System: App ENEM
@@ -212,6 +220,49 @@ A margem lateral padrão é `space-5`, incluindo o aparelho de referência com a
 
 Alvos de toque têm no mínimo 48 dp, mesmo quando o desenho visível for menor. O espaçamento externo deve impedir sobreposição entre áreas interativas vizinhas.
 
+## Motion & Micro-interactions
+
+Movimento é funcional, não decorativo: confirma toque, comunica seleção/estado, orienta entrada e saída de camadas suspensas e revela progresso ou resultado. Tokens de duração e curvas vivem aqui; a implementação de referência fica em `app/src/index.css` (a criar/atualizar na 2.4a) e o catálogo por componente em `docs/componentes-base.md` (§10).
+
+Faixas validadas com `emil-design-eng` em 2026-12-25 (decisão do dono):
+
+| Token | Valor | Uso |
+| --- | ---: | --- |
+| `--motion-press` | 90 ms | Feedback de toque (`:active` de ponteiro por `transform`/`opacity`); abaixo da faixa 100–160 ms da skill para cumprir a regra do projeto de <100 ms |
+| `--motion-fast` | 120 ms | Cor/contorno/hover e microestado; saída de menu/popover pequeno |
+| `--motion-short` | 160 ms | Seleção, toggle, chip, pílula segmentada, check/feedback, erro de campo; entrada de menu/popover pequeno; saída de toast |
+| `--motion-medium` | 220 ms | Backdrop, entrada de toast, saída de folha/diálogo/lightbox |
+| `--motion-long` | 300 ms | Entrada de folha/diálogo/lightbox; revelação inicial de barra/arco; teto da contagem de nota/resultado |
+| `--motion-skeleton` | 1400 ms | Pulso de opacidade do skeleton (0,4 ↔ 0,8, `ease-in-out`, infinito; único loop de carregamento) |
+| `--motion-draw` | 300 ms | Desenho one-shot de `stroke-dashoffset` em SVG funcional (arco de pontuação/check) |
+
+Curvas existentes (reutilizar; não criar easing novo):
+
+```css
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --motion-press: 90ms;
+  --motion-fast: 120ms;
+  --motion-short: 160ms;
+  --motion-medium: 220ms;
+  --motion-long: 300ms;
+  --motion-skeleton: 1400ms;
+  --motion-draw: 300ms;
+}
+```
+
+Regras:
+- **Saída mais rápida que entrada:** folha/diálogo/lightbox entram em `--motion-long` (300 ms) e saem em `--motion-medium` (220 ms); menu/popover pequeno entra em `--motion-short` (160 ms) e sai em `--motion-fast` (120 ms); toast entra em 220 ms e sai em 160 ms; backdrop fica em 220 ms. Overlays usam `data-state` e só desmontam depois da saída (em movimento reduzido, imediatamente).
+- **Propriedades:** apenas `transform` e `opacity`, mais cor/contorno/outline já existentes. Exceção única em UI: `stroke-dashoffset` em SVG funcional de progresso/resultado (arco/check), one-shot. Barras de progresso usam `transform: scaleX()`; nunca animar `width`, `height`, `top`, `left` ou `box-shadow`. Sem `transition: all`.
+- **Curvas:** `--ease-out` é o padrão de UI; `--ease-in-out` para movimento em tela e loop; `--ease-drawer` para folhas/drawer e gesto; nunca `ease-in`.
+- **Escala e interrupção:** nunca entrar de `scale(0)`; usar `scale(0.95)` ou mais próximo com `opacity`. Preferir transições CSS (interrompíveis) a keyframes; keyframes só para loops (skeleton/Flame) ou ilustração pós-core. Hover só em `@media (hover: hover) and (pointer: fine)`; ações por teclado não animam e o foco por teclado é imediato.
+- **Movimento reduzido:** cada componente tem fallback explícito em `prefers-reduced-motion: reduce`: estado final imediato ou só opacidade/cor que ajude a compreensão, sem deslocamento, escala, contagem ou loop; nunca esconder conteúdo esperando animação. A regra global de `index.css` é rede de segurança, não substitui o fallback por componente.
+- **Fora de escopo:** sem stagger em listas longas, sem confete/partículas/3D/Lottie/biblioteca nova, sem `will-change` permanente. `screen__enter`, fade/opacidade da `BottomNav` e animação de opacidade na troca de aba continuam proibidos (decisão do dono, 2026-12-10); na barra, só cor/contorno (120–160 ms).
+- **Opções aprovadas (decisão do dono, 2026-12-25):** pílula do controle segmentado pode deslizar por `transform` em `--motion-short`; contagem animada de nota/resultado é opcional, limitada a `--motion-long` (300 ms), nunca atrasa a ação nem esconde o valor final de leitor de tela, e em movimento reduzido mostra o valor final na hora.
+
 ## Elevation & Depth
 
 Clareira é plana por padrão. A hierarquia comum vem de `bg`, `surface`, `surface-alt`, tipografia e espaço. Sombras indicam camadas suspensas ou sobrepostas; não são textura nem contorno universal de cards.
@@ -277,7 +328,7 @@ Diretriz aprovada em 2026-12-18 para uso futuro (escopo extra após o app princi
 - **Estilo editorial minimalista (aberto a duas opções):** traço monoline limpo (~1,75–2 px, próximo à espessura de `icons.tsx`) combinado com 1 ou 2 massas de cor deslocadas em `accent`, `secondary` ou `surface-alt`. Fica em aberto adotar **objetos/formas geométricas abstratas de estudo** (zero personagem) ou **figura humana minimalista** (estilo editorial leve, próximo de unDraw/Storyset simplificado e recolorido) até o momento de produzir ou selecionar as peças.
 - **Formato e temas:** distribuir como **SVG local** (inline ou componente React) consumindo tokens semânticos (`--color-primary`, `--color-accent`, `--color-secondary`, `--color-surface-alt`, `--color-text`). Isso mantém o app 100% offline, leve e com adaptação automática aos temas claro e escuro sem duplicar arquivos.
 - **Evitar:** 3D glossy/clay, fotos reais de pessoas, gradientes/sombras pesadas, cartoon exagerado e ilustrações literais de natureza (folhas, florestas, montanhas), meditação, horóscopo ou papel.
-- **Micro-animações leves em SVG:** permitidas apenas com `transform`, `opacity` e `stroke-dashoffset` opcional (ex.: leve *fade + slide* de 12–16 px ao trocar passo do onboarding ou traço desenhando no download/estado zerado), sempre respeitando `prefers-reduced-motion` e sem exigir biblioteca pesada como Lottie.
+- **Micro-animações leves em SVG (pós-core):** permitidas apenas com `transform`, `opacity` e `stroke-dashoffset` one-shot (ex.: leve *fade + slide* de 12–16 px ao trocar passo do onboarding ou traço desenhando no download/estado zerado), com os tokens de *Motion & Micro-interactions*, sempre respeitando `prefers-reduced-motion` e sem exigir biblioteca pesada como Lottie.
 
 **Onde usar vs. onde não usar:**
 
@@ -303,6 +354,7 @@ Diretriz aprovada em 2026-12-18 para uso futuro (escopo extra após o app princi
 - **Do** deixar telas densas regulares, alinhadas e visualmente tranquilas.
 - **Do** concentrar a assinatura orgânica em um único destaque de grande escala.
 - **Do** distribuir as fontes com o app e manter a interface funcional offline.
+- **Do** usar os tokens de movimento e oferecer fallback explícito em `prefers-reduced-motion`.
 
 ### Don't:
 - **Don't** introduzir violeta, aparência de papel, dashboard, meditação, horóscopo ou ilustrações literais de natureza (ilustrações editoriais minimalistas de estudo são permitidas nos pontos definidos em `Illustrations & Micro-motion`).
@@ -310,4 +362,4 @@ Diretriz aprovada em 2026-12-18 para uso futuro (escopo extra após o app princi
 - **Don't** aplicar Dongle em corpo, botões, navegação ou alternativas.
 - **Don't** usar `border` como único limite de um controle ou transformar sombra em decoração repetida.
 - **Don't** arredondar cada elemento nem repetir `radius-organic` em uma mesma tela.
-- **Don't** criar valores locais de cor, tipografia, espaçamento, raio ou sombra fora desta estrutura.
+- **Don't** criar valores locais de cor, tipografia, espaçamento, raio, sombra ou movimento/duração fora desta estrutura.

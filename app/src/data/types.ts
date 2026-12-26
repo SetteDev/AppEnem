@@ -17,6 +17,15 @@ export type TipoRedacao = 'esqueleto_guiado' | 'completa'
 export type StatusRedacao = 'rascunho' | 'enviada' | 'corrigida'
 export type StatusCorrecao = 'parcial' | 'final'
 export type PapelIA = 'chat' | 'redacao' | 'ambos'
+export type PapelCorretor = 'principal' | 'desempate'
+export type EdicaoPropostaRedacao = 'regular' | 'reaplicacao' | 'apostila'
+export type BlocosEsqueleto = {
+  tese: string
+  repertorio: string
+  argumento_1: string
+  argumento_2: string
+  proposta: string
+}
 export type OperacaoSync = 'inserir' | 'atualizar' | 'excluir'
 
 export type IdiomaTexto = 'pt' | 'en' | 'es'
@@ -120,6 +129,7 @@ export interface Redacao {
   proposta_edicao: string | null
   titulo: string
   texto: string
+  blocos_esqueleto: BlocosEsqueleto | null
   status: StatusRedacao
   enviada_em: string | null
   criado_em: string
@@ -138,6 +148,7 @@ export interface Correcao {
   total: number | null
   parcial_esqueleto: number | null
   divergencia_alta: boolean
+  competencias_divergentes: string[]
   criado_em: string
   atualizado_em: string
 }
@@ -148,6 +159,13 @@ export interface CorrecaoPorIA {
   nome_exibicao: string
   provedor: string
   modelo_id: string
+  papel: PapelCorretor
+  descartada: Record<string, boolean> | null
+  /** Avaliação geral do corretor (bloco `Avaliação geral` da tela Ver análise). */
+  feedback: string | null
+  /** Feedback por competência (C1–C5) exibido na tela Ver análise. */
+  feedback_competencias?: Record<string, string> | null
+  competencias_avaliadas: string[] | null
   notas_competencias: Record<string, number | null>
   erro: string | null
   criado_em: string
@@ -241,7 +259,7 @@ export interface ColaDeBolso {
 export interface PropostaRedacao {
   id: string
   ano: number
-  edicao: string
+  edicao: EdicaoPropostaRedacao
   titulo: string
   texto_proposta: string | null
   imagem_webp: string | null
