@@ -62,8 +62,8 @@ Regra geral: telas densas (questões, alternativas, listas, filtros) usam contê
   2. **Hub Vazio:** estado sem redações.
   3. **Nova redação:** `Acervo` ou `Tema livre`.
   4. **Prévia da proposta:** folha da proposta e início da escrita.
-  5. **Intro Redação Completa:** apresenta competências e fluxo, incluindo avisos de limite diário (versão gratuita) e de não enviar dados sensíveis.
-  6. **Intro Esqueleto Guiado:** apresenta os cinco blocos e o mesmo aviso.
+  5. **Intro Redação Completa:** apresenta competências e fluxo, incluindo os avisos de limite diário (1 correção/dia), de uso de dados por provedores gratuitos e de não enviar dados sensíveis.
+  6. **Intro Esqueleto Guiado:** apresenta os cinco blocos e os mesmos avisos.
   7. **Editor Redação Completa:** campo longo com autosave, menu `⋯`, texto justificado com hifenização em português e recuo visual real de 5 espaços; rodapé só com `{linhas}/30 linhas` e contagem em palavras.
   8. **Editor Esqueleto Guiado:** cinco cards (`Tese`, `Repertório sociocultural`, `Argumento 1`, `Argumento 2`, `Proposta de intervenção`) com autosave; envio só habilita com os cinco preenchidos.
   9. **Resultado Normal (2 corretores):** notas por competência para `Corretor 1` e `Corretor 2`.
@@ -78,7 +78,11 @@ Regra geral: telas densas (questões, alternativas, listas, filtros) usam contê
 
 ## 6. Configurações
 
-- **Quem chega / tarefa:** configurar modelos de IA e preferências, ver sincronização e gerenciar conta.
-- **Hierarquia:** seções gerais **Preferências**, **Sincronização** e **Conta**, mais a seção **IA** com duas subseções independentes: **chat** (até 3 modelos) e **banca de redação** (até 3 modelos: 2 principais + 1 de desempate). Cada modelo configurado tem endpoint, chave, ID do modelo, nome de exibição, ativação e ordem (a ordem de apresentação não altera a média). Em Preferências: idioma padrão, hora do lembrete (padrão 18h) e toggle do Modo Sobrevivência (mesmo estado do Início). Em Conta: sair da conta, Exportar meus dados e Excluir conta, com confirmação; Conta é acessível fora da `BottomNav` pelo atalho do Início.
-- **Estados:** modelo configurado/inativo, chave pendente no Keystore, sincronização salva/pendente; campos com rótulo sempre visível e validações de formulário. As chaves nunca saem do aparelho para o servidor do app (`chave_referencia` aponta ao Keystore); remover configuração não apaga resultados antigos. Cadastro aberto e recuperação de senha por e-mail conforme `docs/contas-e-sync.md`.
+- **Quem chega / tarefa:** ajustar preferências, ver a sincronização e gerenciar a conta.
+- **Hierarquia:** seções gerais **Preferências**, **Sincronização** e **Conta**, sem `BottomNav`. Não há seção de IA, chat ou configuração de modelos: a IA é servida pelo servidor na versão única.
+  - Em Preferências: idioma estrangeiro padrão (`Inglês`/`Espanhol`, `en`/`es`, padrão inicial `en`; vale para sessões novas) e hora do lembrete (`HH:MM`, padrão `18:00`; não há toggle de ativar/desativar — o lembrete é sempre ativo quando há revisões vencidas). O Modo Sobrevivência não é duplicado aqui: continua só no controle segmentado do Início.
+  - Em Sincronização: estado salvo/pendente e ação “tentar sincronizar”.
+  - Em Conta: identificação do perfil somente leitura e não clicável (sem edição de nome e sem e-mail nesta fase; o e-mail virá da sessão do Auth, ainda não integrada ao app); ações sair da conta, Exportar meus dados e Excluir conta. Exportar meus dados dispara direto e dá feedback (status/Toast), sem diálogo extra; Excluir conta usa o `ConfirmDialog` padrão (sem digitação reforçada), avisando que a exclusão é definitiva. Conta é acessível fora da `BottomNav` pelo atalho do Início.
+  - Login, Cadastro e Recuperar senha não fazem parte da 2.3g; entram na etapa futura de integração real do Auth/conta.
+- **Estados:** sincronização salva/pendente; campos com rótulo sempre visível e validações de formulário. O aviso único sobre uso de dados por provedores gratuitos fica nas telas de Intro da Redação (Telas 5 e 6), fora do `ConfirmDialog`. Cadastro aberto e recuperação de senha por e-mail conforme `docs/contas-e-sync.md`.
 - **Limites:** tela densa, contêineres regulares e sem destaque orgânico; alvos ≥48 dp.

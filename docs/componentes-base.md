@@ -101,7 +101,7 @@ Entrada de texto com rótulo visível sempre presente.
 
 ## 5. Toggle
 
-Interruptor binário (`role="switch"`), usado nas Configurações (ex.: Modo Sobrevivência).
+Interruptor binário (`role="switch"`), usado no Estudo (ex.: Cola de Bolso na nova sessão).
 
 | Estado | Alavanca | Trilha |
 | --- | --- | --- |

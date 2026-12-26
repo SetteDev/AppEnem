@@ -5,14 +5,12 @@
 import type {
   BlocosEsqueleto,
   ColaDeBolso,
-  ConfigIA,
   Correcao,
   CorrecaoId,
   CorrecaoPorIA,
   FilaSync,
-  IdiomaTexto,
+  IdiomaEstrangeiro,
   MarcacaoQuestao,
-  PapelIA,
   Perfil,
   Preferencia,
   PropostaRedacao,
@@ -109,10 +107,6 @@ export interface Repositorio {
   registrarCorrecao(dados: NovaCorrecao): Promise<Correcao>
   getCorrecaoPorIA(correcaoId: CorrecaoId): Promise<CorrecaoPorIA[]>
 
-  /* Configs de IA */
-  getConfigsIA(usuarioId: UsuarioId, papel?: PapelIA): Promise<ConfigIA[]>
-  salvarConfigIA(config: Omit<ConfigIA, 'id' | 'criado_em' | 'atualizado_em'>): Promise<ConfigIA>
-
   /* Preferências */
   getPreferencias(usuarioId: UsuarioId): Promise<Preferencia | null>
   salvarPreferencias(preferencia: Omit<Preferencia, 'criado_em' | 'atualizado_em'>): Promise<Preferencia>
@@ -136,7 +130,7 @@ export interface Repositorio {
 export interface NovaSessao {
   usuario_id: UsuarioId
   tipo: TipoSessao
-  idioma_texto: IdiomaTexto
+  idioma_texto: IdiomaEstrangeiro
   filtros_json: SessaoFiltros
   versao_acervo: VersaoAcervo
   tempo_limite_min?: number | null
@@ -174,10 +168,12 @@ export interface FiltroQuestoes {
   /** Lista fechada de tópicos do filtro da sessão (docs/sessoes.md). */
   topicos?: TopicoId[]
   /**
-   * Variante do texto. Na casca o acervo falso só tem a linha `pt`; a regra de
-   * usar a linha do idioma escolhido e cair para `pt` é do acervo real (5 e 6).
+   * Idioma estrangeiro preferido. O acervo devolve uma linha por posição: a
+   * variante do idioma escolhido quando a posição tiver versão estrangeira;
+   * senão, a linha `pt`. Nunca filtra a lista inteira por idioma. Sem filtro,
+   * devolve o acervo bruto, necessário para resolver IDs de sessões antigas.
    */
-  idioma_texto?: IdiomaTexto
+  idioma_texto?: IdiomaEstrangeiro
   status?: 'normal' | 'anulada'
   classificacao_confirmada?: boolean
   limite?: number

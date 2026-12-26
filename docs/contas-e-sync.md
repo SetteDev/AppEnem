@@ -33,7 +33,7 @@ Login, vários aparelhos, LGPD (exportação e exclusão), sincronização e bac
 - Indicador discreto de "salvo / pendente de sincronização".
 
 ## Dados locais e troca de conta
-- Os dados pessoais são separados por conta no aparelho: tentativas, sessões e rascunhos, caderno de erros, redações, cartões, configurações e preferências.
+- Os dados pessoais são separados por conta no aparelho: tentativas, sessões e rascunhos, caderno de erros, redações, cartões e preferências.
 - O pacote de questões é compartilhado e permanece no aparelho ao trocar de conta.
 - Um rascunho de sessão vazio fica local, separado por conta; ao entrar de novo naquela conta, a pessoa pode retomar ou excluir.
 

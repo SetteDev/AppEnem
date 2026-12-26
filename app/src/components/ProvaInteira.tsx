@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { repositorio, USUARIO_DESENVOLVIMENTO } from '../data'
+import { repositorio, selecionarUmaPorPosicao, USUARIO_DESENVOLVIMENTO } from '../data'
 import type {
-  IdiomaTexto,
+  IdiomaEstrangeiro,
   MarcacaoErro,
   Questao,
   RespostaRascunho,
@@ -143,7 +143,7 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
   const [resumo, setResumo] = useState<ProvaHubResumo | null>(null)
   const [acervo, setAcervo] = useState<Questao[]>([])
   const [marcas, setMarcas] = useState<Record<string, MarcacaoErro[]>>({})
-  const [idiomaPadrao, setIdiomaPadrao] = useState<IdiomaTexto>('pt')
+  const [idiomaPadrao, setIdiomaPadrao] = useState<IdiomaEstrangeiro>('en')
   const [versao, setVersao] = useState<string | null>(null)
 
   const [sheetAberta, setSheetAberta] = useState(false)
@@ -190,6 +190,10 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
   }, [acervo, marcas])
 
   const mapaAcervo = useMemo(() => new Map(acervo.map((q) => [q.id, q])), [acervo])
+  const acervoNovaProva = useMemo(
+    () => selecionarUmaPorPosicao(acervo, idiomaPadrao),
+    [acervo, idiomaPadrao],
+  )
 
   const emSessao = sessao !== null && sessao.status === 'aberta'
   const concluida = sessao !== null && sessao.status === 'concluida'
@@ -374,7 +378,7 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
 
         setAcervo(acervoCompleto)
         setMarcas(marcasMap)
-        setIdiomaPadrao(preferencias?.idioma_padrao ?? 'pt')
+        setIdiomaPadrao(preferencias?.idioma_padrao ?? 'en')
         setVersao(versaoAtual)
         setResumo(resumoCarregado)
       } catch {
@@ -1156,7 +1160,7 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
       {sheetAberta ? (
         <NovaProvaSheet
           key={sheetKey}
-          acervo={acervo}
+          acervo={acervoNovaProva}
           closeSignal={sheetFecharSignal}
           onClose={fecharSheet}
           onIniciar={iniciarProva}

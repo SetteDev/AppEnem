@@ -31,8 +31,8 @@ Cadastro aberto no Supabase Auth; vários aparelhos por conta sincronizam os mes
 | tipo | texto | `estudo` ou `prova_inteira` |
 | status | texto | `aberta`, `concluida`, `abandonada` |
 | arquivada | booleano | sessão concluída não se exclui, só oculta/arquiva |
-| idioma_texto | texto | variante do texto usada na sessão (`en`/`es`), fixada no início |
-| filtros_json | json | tipo, ano/edição, disciplinas, tópicos, idioma do texto, modo de seleção |
+| idioma_texto | texto | idioma estrangeiro escolhido na sessão (`en`/`es`), fixado no início |
+| filtros_json | json | tipo, ano/edição, disciplinas, tópicos, idioma estrangeiro escolhido, modo de seleção |
 | ordem_questoes | json | ordem das questões desta sessão |
 | posicao_atual | inteiro | índice em `ordem_questoes` da questão exibida; `0` = começo. Gravada imediatamente no Dexie local a cada navegação e enviada ao Supabase em lotes/debounce pela `fila_sync` |
 | versao_acervo | texto | fixada no início; não muda ao retomar |
@@ -50,7 +50,7 @@ No máximo 3 sessões abertas `estudo` e 1 `prova_inteira` por usuário; cada es
 | sessao_id | uuid | FK único (1 por sessão) |
 | usuario_id | uuid | FK |
 | respostas_json | json | mapa `questao_id` → `{ alternativa, chutei, confirmada }` |
-| idioma_texto | texto | variante usada na sessão |
+| idioma_texto | texto | idioma estrangeiro escolhido na sessão (`en`/`es`) |
 | criado_em / atualizado_em | data/hora | |
 
 Apagado do servidor depois que as tentativas finais são confirmadas como sincronizadas.
@@ -152,29 +152,32 @@ Não pode ser reenviada nem editada após o envio; escrever de novo = nova reda�
 | erro | texto | nulo se respondeu; permite repetir só as que falharam |
 | criado_em | data/hora | |
 
-Remover configuração de IA não apaga estes registros. `descartada` é por competência porque a mesma IA de desempate pode ficar entre as duas mais próximas em uma competência e ser descartada em outra; quando a 3ª IA não é acionada, só existem registros `principal` e `descartada` fica vazio.
+Os registros permanecem como proveniência interna dos slots, sem chaves. A mesma IA de desempate pode ficar entre as duas mais próximas em uma competência e ser descartada em outra; quando a 3ª IA não é acionada, só existem registros `principal` e `descartada` fica vazio. Na mesma correção nenhum modelo se repete: os dois principais usam modelos diferentes e toda nova chamada (desempate, fallback, hedge, retry de JSON inválido, `Tentar novamente`) usa outro modelo ainda não usado.
 
-### configs_ia
+### chamadas_ia — telemetria de chamadas (servidor)
 
 | Campo | Tipo | Regra |
 | --- | --- | --- |
 | id | uuid | PK |
-| usuario_id | uuid | FK |
-| nome_exibicao / endpoint / modelo_id | texto | |
-| chave_referencia | texto | referência ao item no Keystore; **a chave nunca é sincronizada** |
-| papel | texto | `chat`, `redacao` ou `ambos` |
-| ativa | booleano | |
-| ordem | inteiro | ordem de apresentação na banca; não muda a média |
-| criado_em / atualizado_em | data/hora | |
+| correcao_id | uuid | FK; agrupa as chamadas da mesma correção |
+| provedor / modelo_id | texto | API/provedor e identificador do modelo chamado |
+| chave_apelido | texto | apelido da chave nos Secrets; **nunca o segredo** |
+| etapa | texto | `principal`, `desempate`, `fallback`, `hedge`, `retry_json` ou `retry_manual` |
+| inicio | data/hora | início da chamada |
+| latencia_ms | inteiro | duração da chamada |
+| status_http | inteiro | nulo quando não houve resposta HTTP |
+| resultado | texto | `sucesso`, `erro_rede`, `timeout`, `cota`, `auth`, `servidor` ou `json_invalido` |
+| tokens_entrada / tokens_saida | inteiro | opcionais; preenchidos quando o provedor informa |
+| criado_em | data/hora | |
 
-Limites: até 3 para chat, até 3 para redação (2 principais + 1 de desempate); a mesma configuração pode servir aos dois papéis.
+Gravada somente pela Edge Function com service role, para cada chamada de modelo, inclusive falhas, fallback e hedge. Sem acesso pelo app e sem RLS de leitura/escrita para `anon`/`authenticated`. Não guarda o texto da redação nem dados pessoais sensíveis. Serve para análise futura via SQL/service role no Supabase: provedores mais usados, latência, erros, disponibilidade e cruzamento de qualidade/descarte com `correcoes_por_ia`.
 
 ### preferencias
 
 | Campo | Tipo | Regra |
 | --- | --- | --- |
 | usuario_id | uuid | PK e FK |
-| idioma_padrao | texto | vale para sessões novas |
+| idioma_padrao | texto | idioma estrangeiro escolhido (`en` ou `es`); padrão inicial `en`; vale para sessões novas |
 | lembrete_hora | texto | padrão 18h |
 | modo_sobrevivencia | booleano | toggle do Início |
 | criado_em / atualizado_em | data/hora | |
@@ -212,7 +215,7 @@ Não é dado pessoal: pacote versionado no GitHub Releases (repositório públic
 | ano / edicao | inteiro / texto | edição separa aplicação regular de outras, no futuro |
 | posicao | inteiro | ordem do caderno azul |
 | variante_chave | texto | mesmo valor nas duas linhas quando o trecho difere por idioma |
-| idioma_texto | texto | `pt` sem texto estrangeiro; `en` ou `es` quando o trecho está nessa língua |
+| idioma_texto | texto | etiqueta da língua do conteúdo desta linha: `pt` para questão comum; `en` ou `es` para as variantes da mesma posição estrangeira |
 | disciplina / area / subarea / topico_id | texto | taxonomia fechada do INEP |
 | classificacao_confirmada | booleano | sem confirmação, fora de sessões aleatórias, Sobrevivência e fila |
 | status | texto | `normal` ou `anulada` |
@@ -222,7 +225,7 @@ Não é dado pessoal: pacote versionado no GitHub Releases (repositório públic
 | alternativas | json | letra, texto, arquivo |
 | correta | texto | gabarito vigente na versão; sem recálculo retroativo |
 
-**Uma linha por posição da prova.** Se o trecho é em português, existe **uma linha só** (`idioma_texto = 'pt'`); se é em inglês ou espanhol, existem **duas linhas** (`en` e `es`) com o mesmo `variante_chave`. O pipeline deduplica o que o dataset guarda em pastas separadas. Na sessão vale a linha do idioma escolhido quando existir; senão, a linha `pt`.
+**Uma linha por posição da prova.** Se o trecho é em português, existe **uma linha só** (`idioma_texto = 'pt'`); se é em inglês ou espanhol, existem **duas linhas** (`en` e `es`) com o mesmo `variante_chave`. O pipeline deduplica o que o dataset guarda em pastas separadas. A seleção no app é sempre uma linha por posição: se a posição tem versão estrangeira, mostra a linha do idioma escolhido (`en` ou `es`); se não tem, mostra a linha `pt`. Nunca filtra a lista inteira por idioma. A IA não classifica idioma: `idioma_texto` vem da extração/fonte.
 
 ### topicos
 
@@ -262,6 +265,6 @@ Regra de uso: estrutura padronizada (decisão de 2026-12-15, substituindo texto 
 | texto_proposta | texto | opcional; nulo quando a proposta é apresentada por imagem |
 | imagem_webp | texto | imagem da folha da proposta; acervo ativo (Regular, Reaplicação 2009–2026 e Apostila ~70 páginas), 100+ propostas |
 
-## Notas do schema aplicado na Fase 3.1 (2026-12-17)
+## Notas do schema (Fase 3.1 + migration de 2026-12-26 aplicada)
 
-11 tabelas pessoais com RLS (`(select auth.uid())`), triggers `sync_lww()` (LWW por `atualizado_em`, respeitando timestamp do cliente), `pg_advisory_xact_lock` nos limites de `sessoes` (3 `estudo` abertas) e `configs_ia` (3 chat / 3 redação, 2 principais + 1 de desempate), bloqueio de `redacoes` após `enviada_em`, proteção de `tentativas` contra exclusão por cascata (`sessoes_delete_own` bloqueia `concluida` e sessões com tentativas) e `revoke` em `anon` e em `update/delete/truncate` de `tentativas`. O formato de `questao_id` segue o `idioma_texto`: `2023-12` para `pt`, `2023-12-en` e `2023-12-es` para variantes.
+Modelo lógico: 10 tabelas pessoais com RLS (`(select auth.uid())`), triggers `sync_lww()` (LWW por `atualizado_em`, respeitando timestamp do cliente), `pg_advisory_xact_lock` no limite de `sessoes` (3 `estudo` abertas; saiu o lock de `configs_ia`), bloqueio de `redacoes` após `enviada_em`, proteção de `tentativas` contra exclusão por cascata (`sessoes_delete_own` bloqueia `concluida` e sessões com tentativas) e `revoke` em `anon` e em `update/delete/truncate` de `tentativas`. O formato de `questao_id` segue o `idioma_texto`: `2023-12` para `pt`, `2023-12-en` e `2023-12-es` para variantes. `chamadas_ia` é telemetria de servidor gravada pela Edge Function com service role, sem acesso pelo app. **Migration de 2026-12-26 aplicada pelo dono no SQL Editor** (retorno `Success. No rows returned`): removeu `configs_ia`; criou `chamadas_ia` com FK para `correcoes(id)` (`on delete cascade`), checks de etapa/resultado/latência/status HTTP/tokens, índices por `correcao_id` e `criado_em`, RLS habilitada, `revoke` de `public`/`anon`/`authenticated` e `grant select, insert` para `service_role` (que também mantém os privilégios padrão do papel no Supabase); restringiu `preferencias.idioma_padrao`, `sessoes.idioma_texto` e `rascunhos_sessao.idioma_texto` a `en`/`es` com padrão `en` (valores legados `pt`/nulos viraram `en`).

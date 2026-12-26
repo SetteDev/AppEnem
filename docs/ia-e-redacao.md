@@ -1,20 +1,28 @@
 # IA e redação
 
-Configuração dos modelos, chamadas, tratamento de falhas e regras de correção. Decisões da Fase 0.
+Arquitetura das chamadas de IA, tratamento de falhas, telemetria e regras de correção. Decisões da Fase 0 e de 2026-12-26.
 
-## Configuração dos modelos
-- Sem provedores pré-definidos. Cada modelo é configurado manualmente nas Configurações com: endpoint, chave da API, ID do modelo e nome de exibição.
-- Dois grupos independentes: **até 3 modelos para chat** e **até 3 modelos para a banca de redação (2 principais + 1 de desempate)**. A mesma configuração pode servir aos dois grupos.
-- A pessoa ativa até três modelos para a banca e escolhe a ordem de apresentação; a ordem não muda a média.
-- Chats usam um modelo padrão configurável.
-- Remover uma configuração de IA não apaga resultados antigos: cada resultado guarda cópia do nome, provedor e ID do modelo usados (nunca a chave).
+## Arquitetura no servidor (versão única)
+- Existe uma **versão única**, pública e gratuita, open source, com cadastro aberto. Não há versão completa com IA, chat, configuração de modelos pela pessoa, chaves próprias, Keystore, “Exportar Config” nem seção de IA nas Configurações.
+- Toda chamada aos modelos sai de uma **Edge Function no Supabase**, com as chaves nos Secrets (nunca no APK). O app não chama provedor de IA diretamente nem conhece as chaves.
+- A Edge Function aplica a trava de **1 correção por dia por usuário** no Postgres, o limite de tamanho do texto (ex.: `4000` caracteres) e a proteção contra *prompt injection*: texto delimitado em `<redacao>...</redacao>`, resposta validada com JSON estrito e notas múltiplas de 40.
+
+## Pool de modelos e estratégia de chamadas
+- O pool no servidor reúne modelos gratuitos de qualquer API/provedor disponível. Os **dois principais usam modelos diferentes**; nenhum modelo se repete na mesma correção.
+- A banca lógica continua **2 principais + 1 de desempate**. O desempate só é acionado com divergência **> 80 pontos** em alguma competência (C1–C5; notas de 40 em 40).
+- **Toda nova chamada** — fallback por erro rápido, hedge por lentidão, retry de JSON inválido, desempate e `Tentar novamente` manual — usa **outro modelo ainda não usado naquela correção**, de qualquer API/provedor do pool.
+- **Erro rápido** (rede, 401/403, 429/cota, 5xx, JSON inválido após repetição): chama o próximo modelo na hora.
+- **Lentidão:** dispara uma reserva em paralelo e prefere o modelo original se ele responder no prazo.
+- **JSON inválido** recebe 1 repetição automática antes de contar como falha; a repetição também é uma nova chamada e usa modelo ainda não usado.
+- **Pool esgotado ou prazo estourado:** cai no fluxo parcial atual (`n de m`, `Sem resultado`, `Tentar novamente`, `Finalizar parcial`). Tentativas internas que falharam não aparecem como `n de m` se uma reserva fechou o slot; ficam registradas em `chamadas_ia`.
 
 ## Chamadas e dados enviados
-- HTTP nativo do Capacitor (evita CORS). JSON de saída validado por schema; JSON inválido recebe 1 repetição automática antes de contar como falha.
 - Às IAs de correção vai só o texto atual da redação e o contexto pedagógico necessário. Não são enviados nome, e-mail, ID da conta, redações anteriores nem estatísticas de desempenho.
-- Aviso único nas Configurações: provedores gratuitos podem usar os dados enviados para treino.
-- Chaves no armazenamento seguro do Android (Keystore). “Exportar Config .json” pergunta se inclui as chaves e, se incluir, pede senha para cifrar.
-- **Versão pública gratuita:** chamada às IAs por **Edge Function no Supabase**, com as chaves nos Secrets (nunca no APK). Trava de **1 correção por dia por usuário** no Postgres, limite de tamanho do texto (ex.: `4000` caracteres) e proteção contra *prompt injection*: texto delimitado em `<redacao>...</redacao>`, resposta validada com JSON estrito e notas múltiplas de 40. Na versão com chaves próprias, o usuário configura as chaves no Keystore.
+- **Aviso de dados:** aviso único sobre uso de dados por provedores gratuitos fica nas telas de Intro da Redação (Telas 5 e 6), fora do `ConfirmDialog`, junto do aviso de limite de 1 correção/dia e do aviso para não incluir dados sensíveis.
+
+## Proveniência e telemetria
+- `correcoes_por_ia` guarda o resultado/proveniência de cada slot da banca (incluindo `nome_exibicao`, `provedor`, `modelo_id` e erro), sem chaves; a UI continua exibindo apenas `Corretor 1`, `Corretor 2` e `Corretor 3 · Desempate`.
+- `chamadas_ia` registra cada chamada de modelo para análise futura via SQL/service role no Supabase: provedor, `modelo_id`, apelido da chave (nunca o segredo), etapa (`principal`, `desempate`, `fallback`, `hedge`, `retry_json`, `retry_manual`), início, `latencia_ms`, status HTTP, resultado (`sucesso`, `erro_rede`, `timeout`, `cota`, `auth`, `servidor`, `json_invalido`), tokens de entrada/saída quando houver e `correcao_id`. Não guarda o texto da redação nem dados pessoais sensíveis e não tem acesso pelo app.
 
 ## Rótulos de exibição dos corretores
 - A UI usa **`Corretor 1`**, **`Corretor 2`** e **`Corretor 3 · Desempate`**. Nunca exibir `IA 1`/`IA 2`, nomes de modelos ou empresas na UI.
@@ -43,7 +51,7 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 - **Limites do texto:** mínimo **450** e máximo **2400** caracteres. O mínimo é validado sobre `texto.trim()` e libera o envio a partir de 450; o máximo é aplicado no campo (`maxLength` e corte no estado, inclusive colagem). O rodapé mostra apenas `{linhas}/30 linhas` + contagem em **palavras** (singular `1 palavra`), sem contador de caracteres.
 - **Recuo e linhas:** a redação nova (ou campo vazio ao focar) começa com 5 espaços e cursor no fim deles; quebra inserida (Enter ou colagem) vira `\n     `, com cursor reposicionado após os 5 espaços (Backspace pode apagá-los). Contagem por parágrafo: `ceil((parágrafo.trimStart().length + 5) / 78)` (78 por linha; `+5` repõe o recuo), somando todos.
 - **Limite físico de 30 linhas:** se o texto com recuo passar de 30 linhas, a digitação que estouraria é descartada e a colagem é cortada no maior prefixo que ainda cabe, sem deixar quebra sem os 5 espaços; em 30/30 não se insere novo parágrafo (`\n`). A 30ª linha continua editável; digitar dentro dela só é bloqueado quando geraria a 31ª.
-- **Banca:** 2 IAs principais + 1 de desempate, acionada só quando houver divergência **> 80 pontos** em alguma competência C1–C5. Máximo de **3 modelos**.
+- **Banca:** 2 IAs principais com modelos diferentes + 1 de desempate, acionada só quando houver divergência **> 80 pontos** em alguma competência C1–C5; desempate, fallback, hedge e retry usam outro modelo ainda não usado naquela correção (`docs/ia-e-redacao.md`, seção do pool).
 - **Notas individuais:** só múltiplos de **40 pontos** (`0, 40, 80, 120, 160, 200`) por competência; total = soma das competências (múltiplo de 40).
 - **Sem divergência** (`|ia1 - ia2| <= 80` em todas): média exata das 2 notas (múltiplo de 20); a 3ª IA não é chamada.
 - **Com divergência** (`|C1 - C2| > 80` em alguma): dispara o `Corretor 3 · Desempate`. Na competência divergente mantêm-se as **2 notas mais próximas** e descarta-se a mais distante, com média exata das duas; se a 3ª nota ficar exatamente no meio, prevalece o valor do meio.
@@ -59,6 +67,6 @@ Configuração dos modelos, chamadas, tratamento de falhas e regras de correçã
 - Salvamento automático local imediato (Dexie); a versão atual vai ao Supabase em lotes/debounce pela `fila_sync` e sincroniza por `updated_at`, sem histórico de versões. Nova revisão só é criada ao enviar para correção.
 - **Múltiplos rascunhos simultâneos** são permitidos. A exclusão do rascunho fica no menu `⋯` do Editor, sem lixeira na lista do Hub.
 - O rascunho fica local e sincroniza por conta; ao voltar, a pessoa pode continuar ou excluir.
-- **Confirmação pré-envio:** o `ConfirmDialog` é curto e só avisa que, após o envio, não será possível editar o texto (Completa) ou os blocos (Esqueleto), com `Enviar`/`Voltar`. Os avisos sobre o limite de **1 correção/dia** na versão pública gratuita e sobre não incluir dados sensíveis ficam nas telas de Intro (Telas 5 e 6), fora do dialog.
+- **Confirmação pré-envio:** o `ConfirmDialog` é curto e só avisa que, após o envio, não será possível editar o texto (Completa) ou os blocos (Esqueleto), com `Enviar`/`Voltar`. Os avisos sobre o limite de **1 correção/dia**, o uso de dados por provedores gratuitos e não incluir dados sensíveis ficam nas telas de Intro (Telas 5 e 6), fora do dialog.
 - A redação é editável **somente antes de enviar**; depois fica bloqueada e não pode ser reenviada para correção. Escrever de novo sobre a mesma proposta cria outra redação, com correção própria.
 - Cada redação guarda proposta e edição/ano quando houver, e aceita tema livre com título informado pela pessoa. Propostas disponíveis em `docs/dados-e-acervo.md`.

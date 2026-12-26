@@ -15,7 +15,7 @@ Casca visual e comportamento do app no Android.
 - **Botão voltar:** primeiro fecha o que estiver aberto (modal, folha ou painel); depois volta uma tela; só então sai do app. Confirmar saída apenas com entrada não salva.
 - **Área segura e edge-to-edge:** conteúdo sempre com espaçamento para as barras do sistema; testar com navegação por gestos e por três botões.
 - **Barra de status e base:** a casca pinta um degradê fixo no topo para o conteúdo rolável não aparecer atrás do relógio e dos ícones do sistema (no Modo Sobrevivência, tingido com `secondary`), e um degradê de base atrás da `BottomNav` para o conteúdo desvanecer antes da barra flutuante.
-- **Teclado:** campos longos (redação, cadastro, chat com IA) nunca podem ficar escondidos pelo teclado. Testar no aparelho.
+- **Teclado:** campos longos (redação, cadastro) nunca podem ficar escondidos pelo teclado. Testar no aparelho.
 
 ## Como usar o Impeccable neste projeto
 

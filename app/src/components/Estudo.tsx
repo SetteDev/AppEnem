@@ -8,7 +8,7 @@ import {
 } from '../data'
 import type {
   FiltroQuestoes,
-  IdiomaTexto,
+  IdiomaEstrangeiro,
   MarcacaoErro,
   Questao,
   RespostaRascunho,
@@ -60,7 +60,7 @@ type FiltrosUI = {
   anos: number[]
   subareas: string[]
   topicos: TopicoId[]
-  idioma: IdiomaTexto
+  idioma: IdiomaEstrangeiro
   modo: ModoSelecao
 }
 
@@ -68,7 +68,7 @@ const FILTROS_INICIAIS: FiltrosUI = {
   anos: [],
   subareas: [],
   topicos: [],
-  idioma: 'pt',
+  idioma: 'en',
   modo: 'aleatorio',
 }
 
@@ -268,6 +268,7 @@ function formatarTempo(ms: number): string {
 function paraFiltroQuestoes(filtros: FiltrosUI): FiltroQuestoes {
   return {
     ...(filtros.topicos.length > 0 ? { topicos: filtros.topicos } : {}),
+    idioma_texto: filtros.idioma,
     status: 'normal',
     classificacao_confirmada: true,
   }
@@ -361,7 +362,7 @@ function EsqueletoLinhas({ linhas }: EsqueletoProps) {
   )
 }
 
-function deFiltrosSessao(filtros: SessaoFiltros, padrao: IdiomaTexto): FiltrosUI {
+function deFiltrosSessao(filtros: SessaoFiltros, padrao: IdiomaEstrangeiro): FiltrosUI {
   const anos =
     filtros.anos && filtros.anos.length > 0
       ? [...filtros.anos]
@@ -901,7 +902,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
   const [respostas, setRespostas] = useState<Respostas>({})
   const [marcas, setMarcas] = useState<Record<string, MarcacaoErro[]>>({})
   const [posicao, setPosicao] = useState(0)
-  const [idiomaPadrao, setIdiomaPadrao] = useState<IdiomaTexto>('pt')
+  const [idiomaPadrao, setIdiomaPadrao] = useState<IdiomaEstrangeiro>('en')
   const [versao, setVersao] = useState<string | null>(null)
 
   const [filtros, setFiltros] = useState<FiltrosUI>(FILTROS_INICIAIS)
@@ -1016,7 +1017,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
         const resumo = await montarResumosHub(acervoCompleto, marcasMap)
         if (!ativo) return
 
-        const padrao = preferencias?.idioma_padrao ?? 'pt'
+        const padrao = preferencias?.idioma_padrao ?? 'en'
         setAcervo(acervoCompleto)
         setDominadas(dominadas)
         setTopicos(listaTopicos)
@@ -1495,7 +1496,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
       setConfirmacao(null)
-      setFiltros(deFiltrosSessao(alvo.filtros_json, idiomaPadrao))
+      setFiltros(deFiltrosSessao(alvo.filtros_json, alvo.idioma_texto))
 
       if (alvo.status === 'aberta') {
         const rascunho = await repositorio.getRascunhoSessao(alvo.id)
@@ -1666,7 +1667,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
       setSessao(restaurada)
       setRespostas(pendente.snapshot.rascunho?.respostas_json ?? {})
       setPosicao(restaurada.posicao_atual)
-      setFiltros(deFiltrosSessao(restaurada.filtros_json, idiomaPadrao))
+      setFiltros(deFiltrosSessao(restaurada.filtros_json, restaurada.idioma_texto))
       setTopicosAberto(false)
       setMenuAberto(false)
       setPausada(false)

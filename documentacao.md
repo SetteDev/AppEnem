@@ -13,9 +13,8 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Sessões | `docs/sessoes.md` | Tentativas, rascunho, conclusão, abandono, filtros, Prova Inteira |
 | Vingança de Erros | `docs/vinganca-de-erros.md` | Carências, intervalos, marcações de erro, Chute Certo, Modo Sobrevivência |
 | Contas e sincronização | `docs/contas-e-sync.md` | Login, cadastro aberto, vários aparelhos, LGPD (exportação e exclusão), sincronização, backup, separação por conta |
-| IA e redação | `docs/ia-e-redacao.md` | Configuração dos modelos, chamadas, falhas, Esqueleto Guiado, Redação Completa, notas |
+| IA e redação | `docs/ia-e-redacao.md` | Banca no servidor (pool/estratégia de chamadas), telemetria, falhas, Esqueleto Guiado, Redação Completa, notas |
 | Interface e Android | `docs/interface-e-android.md` | Casca visual, botão voltar, área segura, teclado, notificações, haptics |
-| Exportação | `docs/exportacao-obsidian.md` | Exportação para o Obsidian |
 | Plano de fases | `docs/fases.md` | Fases 0 a 11, ferramentas, custo e qual arquivo ler em cada fase |
 | Componentes-base | `docs/componentes-base.md` | Botão, card, item de lista, campo, toggle, navegação principal, skeleton e catálogo de movimento/microinterações (2.4a): estados e alvo de toque mínimo de 48dp (Fase 1.3 + §10) |
 | Brief de telas | `docs/brief-telas.md` | Hierarquia e ação principal de Início, Estudo, Prova Inteira, Caderno de Erros, Redação e Configurações (Fase 1.4) |
@@ -28,7 +27,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 Precedência: instrução explícita atual do dono (nova decisão registrada em `docs/` antes de virar padrão) > `AGENTS.md` + docs canônicos em `docs/` + `DESIGN.md` > prompt da etapa. Um assunto tem uma única fonte canônica; se um prompt divergir de `docs/`, seguir o canônico e reportar a divergência.
 
 ## Escopo
-- Duas versões no mesmo repositório (open source): a **versão pública**, com cadastro aberto no Supabase Auth (recuperação de senha por e-mail) e suporte a vários aparelhos por conta, e a **versão completa com IA**. Ambas compartilham o mesmo código e o mesmo backend.
+- Versão única open source, pública e gratuita, com cadastro aberto no Supabase Auth (recuperação de senha por e-mail) e suporte a vários aparelhos por conta. A IA é servida pelo servidor (Edge Function no Supabase, chaves nos Secrets); não há versão com IA configurada pela pessoa, chat, Keystore nem “Exportar Config”.
 - Foco no ENEM 2027.
 - Distribuição por APK.
 - **Login:** o app entregue exige login para abrir. Durante o desenvolvimento, o app abre sem login, para a casca e os testes não dependerem do Auth.
@@ -39,7 +38,7 @@ Precedência: instrução explícita atual do dono (nova decisão registrada em 
 - **Fase 0 concluída:** a lista de tipos do repositório está congelada a partir dos arquivos de `docs/`. A Fase 1 e a Fase 2 podem começar.
 
 ## Regra de checkpoint de skills
-1. **Aviso antes da etapa:** ao iniciar, planejar ou revisar qualquer etapa das Fases 1, 2, 5, 6, 7, 8, 9, 10 ou 11, o assistente deve informar antes qual skill e qual comando exato devem ser acionados naquela etapa.
+1. **Aviso antes da etapa:** ao iniciar, planejar ou revisar qualquer etapa das Fases 1, 2, 5, 6, 7, 8, 10 ou 11, o assistente deve informar antes qual skill e qual comando exato devem ser acionados naquela etapa.
 2. **Prompts para o agente gratuito:** todo prompt de execução gerado para o agente de código gratuito começa com a instrução obrigatória de ler e aplicar as skills correspondentes à etapa. Se alguma skill não existir no ambiente do agente, ele deve avisar antes de seguir.
 3. **Tabela oficial:** a tabela abaixo é a referência. Status:
    - **Confirmada:** verificada no texto oficial da skill ou em fonte pública.
@@ -54,7 +53,7 @@ Precedência: instrução explícita atual do dono (nova decisão registrada em 
 | 1.4 | `impeccable` | `/impeccable shape` por tela — brief de hierarquia e ação principal, sem escolher direção visual nem escrever código. | A verificar no primeiro uso |
 | 2.1 e 2.4b | `capacitor-plugins` (cap-go) | Consultar antes de editar `capacitor.config.ts` e de implementar Haptics. A major do plugin deve ser igual à major do Capacitor. | Confirmada |
 | 2.1 e 2.5 | `safe-area-handling` (cap-go) | Área segura, `viewport-fit=cover` e edge-to-edge do Android 15 e 16. | Confirmada |
-| 2.3 e 2.5 | `capacitor-keyboard` (cap-go) | Teclado em campos longos, cadastro e chats com IA. | Confirmada |
+| 2.3 e 2.5 | `capacitor-keyboard` (cap-go) | Teclado em campos longos, cadastro e redação. | Confirmada |
 | 2.3 | `android-design-guidelines` (ehmo) | Usar só as regras: botão voltar, insets, alvo mínimo de 48dp. O código de exemplo é Compose e não se aplica. | Confirmada |
 | 2.3, 2.4a e 2.4b | `emil-design-eng` | Movimento por `transform`/`opacity`, feedback de toque, hover só com `(hover: hover)`; `stroke-dashoffset` só em SVG funcional one-shot (2.4a). | Confirmada |
 | 2.3, 2.4a e 2.4b (listas e re-renderização) | `react-best-practices` (vercel-labs) | Controle de re-renderização e tamanho de bundle. Não cobre virtualização de listas: usar uma biblioteca específica para isso. | Confirmada, com limite |
@@ -64,12 +63,12 @@ Precedência: instrução explícita atual do dono (nova decisão registrada em 
 | 2.6 (2.6a a 2.6f) | `code-review` e `tdd-workflow` (este não acionado sem runner) | Auditoria de lógica/bugs por aba com o checklist de `.qoder/commands/code-review.md` adaptado: arquivos da aba (não só diff), sem a seção de segurança e sem as regras genéricas de tamanho/JSDoc; severidade `CRITICAL`/`HIGH`/`MEDIUM`/`LOW` com arquivo e linha. `tdd-workflow` só entraria em lógica pura crítica com runner; sem runner nesta fase, registrar casos manuais na checklist. | Ambos instalados; adaptação à 2.6 registrada em `docs/fases.md` |
 | 2.6g | `capacitor-plugins` | Revisar APIs nativas, `backButton`, áreas seguras e ciclo de vida do Capacitor. | Confirmada |
 | 2.6 (sob demanda) | `build-fix` | Só acionar se `tsc`/`vite`/build quebrar durante refatorações. | Instalado |
-| 5.1, 8.1, 10.1 | `capacitor-plugins` | Filesystem (5.1), HTTP nativo sem CORS (8.1), notificações locais (10.1). | Confirmada |
-| 9.2 | — | Armazenamento seguro das chaves (Keystore). Nenhuma skill encontrada cobre isso: escolher o plugin antes da implementação. | A criar |
+| 5.1 e 10.1 | `capacitor-plugins` | Filesystem (5.1) e notificações locais (10.1). | Confirmada |
 | 11.1 | `ui-ux-polish-mobile` | Revisão final, tela por tela, contra o design system da fase 1. | Instalada; escopo App ENEM; origem/licença a confirmar |
 | 11.1 | `impeccable` | `/impeccable audit` e `/impeccable polish` antes do build final. | A verificar no aparelho |
 | 11.1 | `mobile-app-design-standards` (awesome-skills) | Auditoria com scripts: contraste, alvo de toque e acessibilidade. Rodar os scripts no Windows antes de confiar no resultado. | Instalada; scripts a verificar no Windows |
 | 2 a 11 (execução) | `caveman` | Reduz verbosidade e o que o agente lê. Desligar (`caveman off <parte>`) quando a saída precisar ser lida por completo, em avisos de segurança e em ações irreversíveis. Não encurta código, comandos, caminhos, erros nem números. | Confirmada (instalada no Qoder); replicar no agente gratuito |
+| Sob demanda (auditoria/limpeza) | `verificar-projeto` | Verificar/enxugar docs e consistência do projeto: rodar `node .qoder/skills/verificar-projeto/scripts/verificar-docs.mjs` e seguir a skill; não é etapa numerada. | Criada no projeto (2026-12-26) |
 
 ## Regras de execução do agente gratuito
 4. **Relatório ao fim de cada prompt:** todo prompt de execução pede, ao final, um relatório com: skills aplicadas, arquivos alterados, regras checadas e pendências. Sem esse relatório, a tarefa não está concluída.

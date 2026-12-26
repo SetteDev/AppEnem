@@ -14,7 +14,7 @@ Front-end: React + Vite + TypeScript, rodando dentro do Capacitor. Confirmado pe
 
 ## Users
 
-- Duas versões no mesmo repositório (open source): a **versão pública**, com cadastro aberto no Supabase Auth, e a **versão completa com IA**. Ambas compartilham o mesmo código e o mesmo backend.
+- Versão única open source, pública e gratuita, com cadastro aberto no Supabase Auth; a IA é servida pelo backend (Edge Function no Supabase com chaves nos Secrets).
 - Candidatos ao ENEM 2027, estudando pelo celular Android.
 - O app entregue exige login para abrir; durante o desenvolvimento abre sem login, para a casca e os testes não dependerem do Auth.
 - Vários aparelhos por conta, sincronizados pela mesma conta; exportação dos dados do usuário e exclusão completa da conta/dados (LGPD) pelo app.
@@ -27,7 +27,7 @@ Sucesso da primeira versão utilizável (questões offline, sessões, Prova Inte
 
 ## Positioning
 
-O mecanismo que sustenta o produto e não se copia por vizinho de categoria: acervo oficial do ENEM empacotado e versionado para uso **100% offline**, combinado com revisão espaçada dos erros em intervalos de 21 → 45 → 90 dias, Chute Certo com carência de 14 dias, Modo Sobrevivência (5 questões por dia) e — na fase posterior — correção de redação por uma banca de IAs configurada com as chaves da própria pessoa.
+O mecanismo que sustenta o produto e não se copia por vizinho de categoria: acervo oficial do ENEM empacotado e versionado para uso **100% offline**, combinado com revisão espaçada dos erros em intervalos de 21 → 45 → 90 dias, Chute Certo com carência de 14 dias, Modo Sobrevivência (5 questões por dia) e — na fase posterior — correção de redação por uma banca de IAs no servidor.
 
 ## Operating Context
 
@@ -41,13 +41,13 @@ O mecanismo que sustenta o produto e não se copia por vizinho de categoria: ace
 ## Capabilities and Constraints
 
 - **Primeira versão utilizável:** questões offline, sessões, Prova Inteira e Vingança de Erros.
-- **Fases posteriores:** redação (Esqueleto Guiado e Redação Completa), banca de IAs com média, Memória Dinâmica e Radar; notificações locais; exportação para `Desempenho ENEM.md`; configuração de modelos e armazenamento das chaves no Keystore.
+- **Fases posteriores:** redação (Esqueleto Guiado e Redação Completa), banca de IAs no servidor com média, Memória Dinâmica e Radar; notificações locais.
 - **Fora de escopo na primeira versão:** reaplicações do ENEM, apostila de redação e texto completo das propostas, "cartões" (feature não definida).
-- **Distribuição:** APK, com versão pública de cadastro aberto e versão completa com IA no mesmo repositório open source. Sem MVP formal e sem prazo; construção incremental.
+- **Distribuição:** APK, versão única pública e gratuita, open source, com cadastro aberto; a IA é chamada por Edge Function no servidor. Sem MVP formal e sem prazo; construção incremental.
 - **Android:** widget de tela inicial e modo Não Perturbe fora do escopo. Vibração discreta via Haptics.
 - **Botão voltar:** primeiro fecha modal/folha/painel, depois volta uma tela, só então sai do app; confirmar saída apenas quando houver entrada não salva.
 - **Área segura e edge-to-edge:** conteúdo sempre com espaçamento para as barras do sistema, testado com navegação por gestos e por três botões.
-- **Teclado:** campos longos (redação, cadastro, chat com IA) nunca podem ficar escondidos pelo teclado.
+- **Teclado:** campos longos (redação, cadastro) nunca podem ficar escondidos pelo teclado.
 - **Plataforma:** não reproduzir componente nativo em HTML; quando o `android.md` conflitar com o comportamento da WebView, vale a WebView.
 - **Sincronização:** envio de tentativas só por inserção, edição por `updated_at`, fila offline, aviso de pendência; gravação local imediata no Dexie e envio agrupado/debounced ao Supabase com `Prefer: return=minimal`.
 

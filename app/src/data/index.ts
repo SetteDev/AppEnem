@@ -25,6 +25,7 @@ export {
 export type { CenarioInicio, CenarioCaderno, CenarioRedacao } from './mock-repository'
 export { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
 export type { Repositorio, SessaoExcluida } from './repository'
+export { selecionarUmaPorPosicao } from './selecaoIdioma'
 export type {
   NovaSessao,
   NovaRedacao,
@@ -48,12 +49,12 @@ export type {
   TipoRedacao,
   StatusRedacao,
   StatusCorrecao,
-  PapelIA,
   PapelCorretor,
   EdicaoPropostaRedacao,
   BlocosEsqueleto,
   OperacaoSync,
   IdiomaTexto,
+  IdiomaEstrangeiro,
   MarcacaoErro,
   Perfil,
   Sessao,
@@ -66,7 +67,6 @@ export type {
   Redacao,
   Correcao,
   CorrecaoPorIA,
-  ConfigIA,
   Preferencia,
   FilaSync,
   AcervoVersao,

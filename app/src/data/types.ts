@@ -16,7 +16,6 @@ export type StatusRevisao = 'na_fila' | 'fora_da_fila' | 'sem_classificacao'
 export type TipoRedacao = 'esqueleto_guiado' | 'completa'
 export type StatusRedacao = 'rascunho' | 'enviada' | 'corrigida'
 export type StatusCorrecao = 'parcial' | 'final'
-export type PapelIA = 'chat' | 'redacao' | 'ambos'
 export type PapelCorretor = 'principal' | 'desempate'
 export type EdicaoPropostaRedacao = 'regular' | 'reaplicacao' | 'apostila'
 export type BlocosEsqueleto = {
@@ -29,6 +28,8 @@ export type BlocosEsqueleto = {
 export type OperacaoSync = 'inserir' | 'atualizar' | 'excluir'
 
 export type IdiomaTexto = 'pt' | 'en' | 'es'
+/** Idioma estrangeiro escolhido: preferência, sessão, rascunho e filtros (nunca `pt`). */
+export type IdiomaEstrangeiro = 'en' | 'es'
 
 export type MarcacaoErro = 'Atenção/Conta' | 'Conteúdo' | 'Distrator/Interpretação'
 
@@ -45,7 +46,7 @@ export interface Sessao {
   tipo: TipoSessao
   status: StatusSessao
   arquivada: boolean
-  idioma_texto: IdiomaTexto
+  idioma_texto: IdiomaEstrangeiro
   filtros_json: SessaoFiltros
   ordem_questoes: QuestaoId[]
   /** Índice, em `ordem_questoes`, da questão exibida. docs/sessoes.md. */
@@ -66,7 +67,7 @@ export interface SessaoFiltros {
   edicao?: string
   disciplinas?: string[]
   topicos?: TopicoId[]
-  idioma_texto?: IdiomaTexto
+  idioma_texto?: IdiomaEstrangeiro
   modo_selecao?: string
 }
 
@@ -81,7 +82,7 @@ export interface RascunhoSessao {
   sessao_id: SessaoId
   usuario_id: UsuarioId
   respostas_json: Record<string, RespostaRascunho>
-  idioma_texto: IdiomaTexto
+  idioma_texto: IdiomaEstrangeiro
   criado_em: string
   atualizado_em: string
 }
@@ -171,23 +172,9 @@ export interface CorrecaoPorIA {
   criado_em: string
 }
 
-export interface ConfigIA {
-  id: string
-  usuario_id: UsuarioId
-  nome_exibicao: string
-  endpoint: string
-  modelo_id: string
-  chave_referencia: string
-  papel: PapelIA
-  ativa: boolean
-  ordem: number
-  criado_em: string
-  atualizado_em: string
-}
-
 export interface Preferencia {
   usuario_id: UsuarioId
-  idioma_padrao: IdiomaTexto
+  idioma_padrao: IdiomaEstrangeiro
   lembrete_hora: string
   modo_sobrevivencia: boolean
   criado_em: string
@@ -219,6 +206,7 @@ export interface Questao {
   edicao: string
   posicao: number
   variante_chave: string
+  /** Etiqueta da língua do conteúdo desta linha: `pt` na questão comum; `en`/`es` nas variantes estrangeiras. */
   idioma_texto: IdiomaTexto
   disciplina: string
   area: string

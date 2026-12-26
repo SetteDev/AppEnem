@@ -1,10 +1,11 @@
 // Implementação FALSA do repositório (dados de desenvolvimento).
 // Coerente com a Fase 1: sessão aberta de estudo, revisões vencidas, fila do
 // Caderno de Erros com carências, redação em rascunho e uma corrigida,
-// configs de IA, preferências com idioma padrão e lembrete 18h.
+// preferências com idioma estrangeiro padrão (`en`) e lembrete 18h.
 //
 // Esta implementação é trocada pela real na Fase 5 sem reescrever a UI.
 
+import { selecionarUmaPorPosicao } from './selecaoIdioma'
 import { LIMITE_QUESTOES_ESTUDO, LIMITE_SESSOES_ABERTAS } from './repository'
 import type {
   FiltroQuestoes,
@@ -19,12 +20,10 @@ import type {
   Alternativa,
   BlocosEsqueleto,
   ColaDeBolso,
-  ConfigIA,
   Correcao,
   CorrecaoPorIA,
   MarcacaoErro,
   MarcacaoQuestao,
-  PapelIA,
   Perfil,
   Preferencia,
   PropostaRedacao,
@@ -530,7 +529,7 @@ const sessaoEstudoPadrao: Sessao = {
   tipo: 'estudo',
   status: 'aberta',
   arquivada: false,
-  idioma_texto: 'pt',
+  idioma_texto: 'en',
   filtros_json: { disciplinas: ['Linguagens', 'Matemática'], modo_selecao: 'ordem_padrao' },
   ordem_questoes: questoes
     .filter(
@@ -559,7 +558,7 @@ const rascunhoEstudoPadrao: RascunhoSessao = {
     '2023-002': { alternativa: 'D', chutei: true },
     '2023-004': { alternativa: 'A', chutei: false, confirmada: true },
   },
-  idioma_texto: 'pt',
+  idioma_texto: 'en',
   criado_em: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
   atualizado_em: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
 }
@@ -1573,38 +1572,9 @@ export async function repetirCorretoresFalhantes(redacaoId: string): Promise<Cor
   return correcao
 }
 
-const configsIA: ConfigIA[] = [
-  {
-    id: 'config-ia-1',
-    usuario_id: USUARIO_ID,
-    nome_exibicao: 'Modelo de Chat Exemplo',
-    endpoint: 'https://api.exemplo.com/v1',
-    modelo_id: 'modelo-exemplo-chat',
-    chave_referencia: 'keystore:chat-exemplo',
-    papel: 'chat',
-    ativa: true,
-    ordem: 1,
-    criado_em: new Date(Date.now() - 10 * DIAS).toISOString(),
-    atualizado_em: new Date(Date.now() - 10 * DIAS).toISOString(),
-  },
-  {
-    id: 'config-ia-2',
-    usuario_id: USUARIO_ID,
-    nome_exibicao: 'Banca de Redação Exemplo',
-    endpoint: 'https://api.exemplo.com/v1',
-    modelo_id: 'modelo-exemplo-redacao',
-    chave_referencia: 'keystore:redacao-exemplo',
-    papel: 'redacao',
-    ativa: true,
-    ordem: 1,
-    criado_em: new Date(Date.now() - 9 * DIAS).toISOString(),
-    atualizado_em: new Date(Date.now() - 9 * DIAS).toISOString(),
-  },
-]
-
 const preferencias: Preferencia = {
   usuario_id: USUARIO_ID,
-  idioma_padrao: 'pt',
+  idioma_padrao: 'en',
   lembrete_hora: '18:00',
   modo_sobrevivencia: false,
   criado_em: agora(),
@@ -1791,7 +1761,7 @@ export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
       tipo: 'prova_inteira',
       status: 'aberta',
       arquivada: false,
-      idioma_texto: 'pt',
+      idioma_texto: 'en',
       filtros_json: {
         tipo: 'prova_inteira',
         ano: 2023,
@@ -1817,7 +1787,7 @@ export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
         [ordemProva[1]]: { alternativa: 'C', chutei: false },
         [ordemProva[2]]: { alternativa: 'B', chutei: true },
       },
-      idioma_texto: 'pt',
+      idioma_texto: 'en',
       criado_em: inicioProva,
       atualizado_em: atualizadoProva,
     })
@@ -1960,7 +1930,7 @@ export class MockRepositorio implements Repositorio {
       sessao_id: sessaoId,
       usuario_id: sessao?.usuario_id ?? USUARIO_ID,
       respostas_json: respostas,
-      idioma_texto: sessao?.idioma_texto ?? 'pt',
+      idioma_texto: sessao?.idioma_texto ?? 'en',
       criado_em: agora(),
       atualizado_em: agora(),
     }
@@ -2268,32 +2238,6 @@ export class MockRepositorio implements Repositorio {
     return correcoesPorIA.filter((c) => c.correcao_id === correcaoId)
   }
 
-  async getConfigsIA(usuarioId: UsuarioId, papel?: PapelIA): Promise<ConfigIA[]> {
-    let lista = configsIA.filter((c) => c.usuario_id === usuarioId)
-    if (papel) lista = lista.filter((c) => c.papel === papel || c.papel === 'ambos')
-    return lista
-  }
-
-  async salvarConfigIA(
-    config: Omit<ConfigIA, 'id' | 'criado_em' | 'atualizado_em'>,
-  ): Promise<ConfigIA> {
-    const existente = configsIA.find(
-      (c) => c.usuario_id === config.usuario_id && c.nome_exibicao === config.nome_exibicao,
-    )
-    if (existente) {
-      Object.assign(existente, config, { atualizado_em: agora() })
-      return existente
-    }
-    const nova: ConfigIA = {
-      ...config,
-      id: novoId(),
-      criado_em: agora(),
-      atualizado_em: agora(),
-    }
-    configsIA.push(nova)
-    return nova
-  }
-
   async getPreferencias(usuarioId: UsuarioId): Promise<Preferencia | null> {
     return preferencias.usuario_id === usuarioId ? preferencias : null
   }
@@ -2321,7 +2265,7 @@ export class MockRepositorio implements Repositorio {
       lista = lista.filter((q) => q.topico_id !== null && selecionados.has(q.topico_id))
     }
     if (filtros.idioma_texto) {
-      lista = lista.filter((q) => q.idioma_texto === filtros.idioma_texto)
+      lista = selecionarUmaPorPosicao(lista, filtros.idioma_texto)
     }
     if (filtros.status) lista = lista.filter((q) => q.status === filtros.status)
     if (filtros.classificacao_confirmada !== undefined) {

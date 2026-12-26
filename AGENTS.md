@@ -1,6 +1,6 @@
 # App ENEM — Agent instructions
 
-Android study app for the ENEM exam, Capacitor (web running in the WebView), with offline questions, study sessions, full mock exam, Vingança de Erros spaced repetition, essay grading and an AI grading board. Distributed as APK in two versions sharing the same open-source repository: a public version with open sign-up and a full AI version. The released app requires login; during development it opens without login.
+Android study app for the ENEM exam, Capacitor (web running in the WebView), with offline questions, study sessions, full mock exam, Vingança de Erros spaced repetition, essay grading and an AI grading board. Distributed as a single public open-source APK with open sign-up; AI grading runs on the server (Supabase Edge Function, provider keys in Secrets, never in the APK). The released app requires login; during development it opens without login.
 
 This file is only the entry point. The rules and decisions live in `documentacao.md` and `docs/`.
 

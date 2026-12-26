@@ -10,8 +10,7 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - Sessões, incluindo o rascunho em andamento.
 - Caderno de erros: marcações de erro pessoais por questão.
 - Redações, incluindo o rascunho em andamento e as correções.
-- Configurações de IA.
-- Preferências, incluindo o idioma padrão.
+- Preferências, incluindo o idioma estrangeiro padrão.
 
 **Acervo compartilhado (o mesmo para todas as contas):**
 - Pacote versionado no GitHub Releases (repositório público, tag `acervo-vX`), com cópia local no aparelho. Contém questões, variantes de idioma, imagens e metadados.
@@ -29,8 +28,10 @@ O que é dado pessoal, o que é acervo compartilhado e como as questões chegam 
 - Ordem padrão única: caderno azul, Caderno 1, aplicação regular. O app não imita o caderno físico e não oferece escolha de cor.
 - A Prova Inteira sempre usa essa ordem padrão.
 - Inglês e Espanhol são armazenados como variantes da mesma posição da prova, não como questões independentes.
-- O idioma padrão é escolhido nas Configurações e só o idioma escolhido aparece no app.
-- A preferência vale para sessões novas; cada sessão guarda o idioma usado quando começou, e sessões iniciadas ou concluídas mantêm o idioma original.
+- **Idioma escolhido (`preferencias.idioma_padrao`):** é o idioma estrangeiro preferido (`en` ou `es`), escolhido nas Configurações, com padrão inicial `en`. Vale para sessões novas; cada sessão guarda o idioma escolhido quando começou, e sessões já criadas mantêm o idioma original.
+- **`questoes.idioma_texto`:** é a etiqueta da língua do conteúdo daquela linha (`pt` para questão comum; `en` ou `es` para as duas variantes da mesma posição estrangeira, com a mesma `variante_chave`).
+- **Seleção:** uma linha por posição — se a posição tem versão estrangeira, mostra a linha do idioma escolhido (`en` ou `es`); se não tem, mostra a linha `pt`. Nunca filtrar a lista inteira pelo idioma.
+- A IA não classifica idioma; `idioma_texto` vem da extração/fonte.
 - A posição no caderno azul identifica também o dia de prova: 1–90 = 1º dia, 91–180 = 2º dia. Usado pela Prova Inteira.
 
 ## Versões do pacote

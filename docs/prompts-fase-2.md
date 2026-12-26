@@ -26,31 +26,31 @@ Blocos de execução de referência para o agente de código, um por etapa, na o
 
 ## Etapa 2.3g — Tela Configurações
 
-**Modelo:** DeepSeek V4.1 Flash (médio) nas partes repetitivas · **Skills:** `capacitor-keyboard`, `emil-design-eng` · **Leitura:** seção 6 do `docs/brief-telas.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`, `docs/pendencias.md`, `docs/registro-telas.md`
+**Modelo:** DeepSeek V4.1 Flash (médio) nas partes repetitivas · **Skills:** `capacitor-keyboard`, `emil-design-eng` · **Leitura:** seção 6 do `docs/brief-telas.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/contas-e-sync.md`, `docs/pendencias.md`, `docs/registro-telas.md`
 
 ```
 Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
-DESIGN.md, docs/componentes-base.md, docs/ia-e-redacao.md, docs/contas-e-sync.md,
+DESIGN.md, docs/componentes-base.md, docs/contas-e-sync.md,
 docs/pendencias.md, docs/registro-telas.md e a seção 6 (Configurações) de
 docs/brief-telas.md — especificação da tela. Aplique capacitor-keyboard e
 emil-design-eng. Se alguma skill não existir no ambiente, avise antes de seguir. Uma
 decisão que não estiver em docs/ não existe: pare e pergunte.
 
 Etapa 2.3g — Implementar a tela Configurações com dados falsos do repositório (2.2).
-- Seções gerais: Preferências, Sincronização e Conta; mais a seção IA com duas
-  subseções — chat (até 3 modelos) e banca de redação (até 3 modelos: 2 principais +
-  1 de desempate), cada uma com endpoint, chave, ID do modelo, nome de exibição,
-  ativação e ordem (docs/ia-e-redacao.md).
-- Em Preferências: idioma padrão e hora do lembrete (padrão 18h). Toggle Modo
-  Sobrevivência (mesmo estado do Início, preferencias.modo_sobrevivencia).
-- Conta: sair da conta, Exportar meus dados e Excluir conta com confirmação
-  (docs/contas-e-sync.md). Campos com rótulo visível sempre (docs/componentes-base.md, campo).
-- Substituir o placeholder de Configurações em Screen.tsx e remover os controles
-  temporários de cenário (DevEstadoInicio, DevEstadoEstudo, DevEstadoErros,
-  DevEstadoRedacao) e os helpers de simulação do mock-repository.ts listados em
-  docs/pendencias.md.
-- Estados: modelo configurado e inativo, chave pendente no Keystore, sincronização
-  salvo/pendente.
+- Seções gerais: Preferências, Sincronização e Conta, sem BottomNav. Sem seção de IA,
+  chat ou configuração de modelos: a IA é servida pelo servidor na versão única.
+- Em Preferências: idioma estrangeiro padrão (Inglês/Espanhol, en/es, padrão inicial en;
+  vale para sessões novas) e hora do lembrete (HH:MM, padrão 18:00). Sem toggle do Modo
+  Sobrevivência nas Configurações.
+- Conta: identificação do perfil somente leitura e não clicável (sem edição de nome e sem
+  e-mail nesta fase); ações na ordem sair da conta, Exportar meus dados (dispara direto
+  com feedback) e Excluir conta (ConfirmDialog padrão, sem digitação reforçada). Campos
+  com rótulo visível sempre (docs/componentes-base.md, campo).
+- Substituir o placeholder de Configurações em Screen.tsx; manter os controles temporários
+  de cenário (DevEstadoInicio, DevEstadoEstudo, DevEstadoErros, DevEstadoRedacao) agrupados
+  sob “Testes temporários” (recolhido por padrão) no fim da tela, com remoção definitiva e
+  helpers de simulação do mock-repository.ts na 2.6g (docs/pendencias.md).
+- Estados: sincronização salvo/pendente; campos com rótulo visível e validações.
 - Tela densa: contêineres regulares, sem destaque orgânico; alvos ≥48dp.
 - Use a tela anterior **só como inspiração de engenharia** (organização de arquivos,
   carregamento de dados, tratamento de erro, acessibilidade, alvos de toque); não copie a
@@ -248,7 +248,7 @@ Depois da 2.5 e antes da Fase 5. Fluxo enxuto em 2 etapas por aba: (1) auditoria
 - Revisar a aba inteira, não só o diff: arquivos da tela + componentes compartilhados + camada de dados/mock usados por ela, com as categorias do `.qoder/commands/code-review.md` — corretude, type safety, padrão do projeto, performance, completude e manutenibilidade —, severidade `CRITICAL`/`HIGH`/`MEDIUM`/`LOW` e arquivo:linha. **Ignorar a seção de segurança**; não bloquear por regras genéricas de tamanho/JSDoc; não rodar o comando literalmente (ele olha só o diff).
 - Sem runner de testes: não instalar dependências, não acionar `tdd-workflow`, não prometer cobertura de 80%. Para lógica pura crítica, registrar casos manuais (entrada → esperado) na checklist. Vitest só se o dono autorizar (só lógica pura, sem UI/CSS/E2E).
 - A etapa 1 é auditoria **somente leitura de código**: não alterar componentes, CSS, mock nem corrigir bugs. Entregar: (a) lista priorizada de bugs/desvios com arquivo:linha, regra violada, severidade e correção sugerida; (b) checklist curta de testes manuais no aparelho (scroll, toque, WebView, `superellipse(1.3)`, teclado quando aplicável, escolhas de produto/UX). Só `docs/estado-atual.md` pode ser alterado. A correção vem na etapa 2, por prompt cirúrgico do dono, com verificação de build + aparelho.
-- `build-fix` só se `tsc`/`vite`/build quebrar em refatoração; `agent-self-evaluation` fica fora; `repo-scan` não instalar (a cópia local é só ponteiro/bootstrap). Auditoria de segurança fica para a Fase 5 (sync/RLS), 9.2 (Keystore) e a revisão final da 11.1.
+- `build-fix` só se `tsc`/`vite`/build quebrar em refatoração; `agent-self-evaluation` fica fora; `repo-scan` não instalar (a cópia local é só ponteiro/bootstrap). Auditoria de segurança fica para a Fase 5 (sync/RLS) e a revisão final da 11.1.
 - Ler também AGENTS.md, documentacao.md, docs/fases.md e docs/estado-atual.md. Uma decisão que não estiver em docs/ não existe: pare e pergunte. Não faça commit.
 
 ---
@@ -444,11 +444,11 @@ pendências; atualize docs/estado-atual.md. Não faça commit.
 
 ## Etapa 2.6f — Auditoria da aba Configurações
 
-**Modelo:** premium (melhor modelo possível) · **Skills:** `code-review` (checklist adaptado) · **Leitura:** seção 6 do `docs/brief-telas.md`, `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`, `docs/interface-e-android.md`, `docs/registro-telas.md`, `docs/fases.md`
+**Modelo:** premium (melhor modelo possível) · **Skills:** `code-review` (checklist adaptado) · **Leitura:** seção 6 do `docs/brief-telas.md`, `docs/contas-e-sync.md`, `docs/interface-e-android.md`, `docs/registro-telas.md`, `docs/fases.md`
 
 ```
 Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
-docs/brief-telas.md (seção 6), docs/ia-e-redacao.md, docs/contas-e-sync.md,
+docs/brief-telas.md (seção 6), docs/contas-e-sync.md,
 docs/interface-e-android.md, docs/registro-telas.md e DESIGN.md. Skill: code-review com o
 checklist de .qoder/commands/code-review.md adaptado: revisar a aba inteira (não só o
 diff); corretude, type safety, padrão do projeto, performance, completude e
@@ -460,12 +460,11 @@ que não estiver em docs/ não existe: pare e pergunte.
 
 Etapa 2.6f — Auditoria de lógica e bugs da aba Configurações (etapa 1: auditoria única da IA).
 - Revisar a tela Configurações (app/src/components/Configuracoes.tsx + .css e
-  componentes de seção/IA que ela usar), inclusive a navegação a partir do Início e os
+  componentes de seção que ela usar), inclusive a navegação a partir do Início e os
   componentes compartilhados de campo/toggle/sheet, e a camada de dados/mock de
-  preferências e configs de IA.
-- Conferir: navegação fora da BottomNav, persistência de preferências no mock, estados de
-  provedores/IA (configurado, inativo, chave pendente no Keystore) e validações de
-  formulário.
+  preferências.
+- Conferir: navegação fora da BottomNav, persistência de preferências no mock (incluindo
+  o idioma estrangeiro padrão en/es), estados de sincronização e validações de formulário.
 - Modo somente leitura: não alterar componentes, CSS nem mock; apenas docs/estado-atual.md.
 - Entrega: lista priorizada (arquivo:linha, severidade CRITICAL/HIGH/MEDIUM/LOW, regra
   violada, correção sugerida) + checklist curta de teste manual no aparelho (scroll,

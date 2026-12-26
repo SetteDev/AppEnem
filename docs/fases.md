@@ -38,7 +38,7 @@ Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/brief-telas.md
   - 2.3d Prova Inteira. **Concluída.**
   - 2.3e Caderno de Erros. **Concluída.**
   - 2.3f Redação. **Concluída (2026-12-25, Lotes 0–6):** Hub, Nova redação, Prévia/Lightbox, Intros, Editores, `Ver proposta`, `ConfirmDialog`, Resultado normal, Ver análise, Carregamento, Resultado com desempate, Parcial/falha, Leitura bloqueada e Radar.
-  - 2.3g Configurações. **Pendente** (inclui remover os controles temporários de cenário listados em `docs/pendencias.md`).
+  - 2.3g Configurações. **Concluída (2026-12-26)** — controles temporários mantidos agrupados sob “Testes temporários” (remoção definitiva na 2.6g, ver `docs/pendencias.md`).
 - 2.4 subdividida em **2.4a e 2.4b** (decisão do dono, 2026-12-18, restaurada em 2026-12-25 após se perder na compactação de 2026-12-24):
   - 2.4a **Microanimações e feedback visual em todas as telas** (2.3a–2.3g): inventário por tela/componente; feedback de toque (`:active` por `transform`/`opacity`, <100 ms), transições de estado por cor/contorno, entrada/saída via `data-state`, expansão/recolhimento, seleção de chips/alternativas/segmentos/toggles, barras de progresso, arcos/checks SVG funcionais e pulso dos skeletons. Tokens de duração em `DESIGN.md` (*Motion & Micro-interactions*) e catálogo obrigatório em `docs/componentes-base.md` (§10). Só `transform`/`opacity` + cor/contorno existentes, com exceção one-shot de `stroke-dashoffset` em SVG funcional; sem `screen__enter`/fade da `BottomNav`; `prefers-reduced-motion` com fallback explícito por componente. Executar depois da 2.3g. Skills: `emil-design-eng`, `android-design-guidelines`, `react-best-practices`.
     - **Decisões do dono (2026-12-25):** tokens de duração aprovados; exceção de `stroke-dashoffset` só em SVG funcional; catálogo de movimento obrigatório; pílula do segmentado deslizando por `transform`; contagem animada de nota/resultado (≤300 ms); execução em até 2 lotes por abas dentro da mesma etapa se o prompt ficar grande (não é fase nova). `docs/prompts-fase-2.md` traz o bloco de referência atualizado.
@@ -50,9 +50,9 @@ Ler: `PRODUCT.md`, `DESIGN.md`, `docs/componentes-base.md`, `docs/brief-telas.md
   - 2.6c Prova Inteira: cronômetro, ordem do caderno azul, anuladas, ausência do filtro de elegibilidade, rascunho, conclusão e mapa pós-conclusão somente leitura.
   - 2.6d Caderno de Erros: saída com 1 acerto (com ou sem `chutei` → `fora_da_fila`), `sem_classificacao` (carência cheia a partir da classificação, cai em `Próximas`, fecha em `Classificação concluída`), recálculo pela maior carência (10 d só Atenção/Conta; 21 d com Conteúdo/Distrator), `Já revisadas` somente leitura, rascunho avaliado no `Concluir` e mapa somente leitura.
   - 2.6e Redação: fluxo de escrita (Esqueleto Guiado e Completa), bloqueio após envio, estados de correção/memória dinâmica no mock e teclado em campos longos.
-  - 2.6f Configurações: navegação fora da `BottomNav`, preferências no mock, estados de provedores/IA e validações.
+  - 2.6f Configurações: navegação fora da `BottomNav`, preferências no mock (incluindo idioma estrangeiro padrão), estados de sincronização e validações.
   - 2.6g Casca nativa e fechamento (execução única): `capacitor-plugins` (APIs nativas, `backButton`, áreas seguras, ciclo de vida); limpeza de código morto/artefatos e confirmação de que não sobrou controle temporário (`DevEstadoInicio`, `DevEstadoEstudo`, `DevEstadoErros`, `DevEstadoRedacao`) nem helper de simulação do `mock-repository.ts`.
-  - Fora da 2.6: `build-fix` só se `tsc`/`vite`/build quebrar; `agent-self-evaluation` e `repo-scan` não entram. Segurança fica para a Fase 5, 9.2 e 11.1.
+  - Fora da 2.6: `build-fix` só se `tsc`/`vite`/build quebrar; `agent-self-evaluation` e `repo-scan` não entram. Segurança fica para a Fase 5 e 11.1.
 - Modelos: 2.1–2.4 modelo bom (subir para o melhor se travar); 2.5 e auditoria `code-review` da 2.6 no melhor; correções/`build-fix` no bom; limpeza da 2.6g no médio.
 - **Decisões de 2026-12-25:** (a) ícones atuais de `app/src/components/icons.tsx` permanecem como base; pacote externo é decisão futura fora da 2.5; (b) regra 7 de `documentacao.md` (referências externas) é condicional e não gera etapa retroativa; (c) consistência entre telas e auditoria de ícones ficam no fim da 2.5 e a 2.6 é auditoria de lógica/bugs/testes por aba; (d) a 2.6 não adiciona runner de testes nesta fase — validação manual no aparelho + casos escritos à mão para lógica pura; Vitest (só lógica pura) fica como decisão futura.
 
@@ -96,27 +96,19 @@ Ler: `docs/vinganca-de-erros.md`, `docs/sessoes.md`.
 - 7.3 Chute Certo com carência de 14 dias; não é motivo de erro nem aparece no Caderno; só mantém a questão elegível no Estudo.
 - Algoritmo revisado no melhor modelo; testar com casos escritos à mão.
 
-## Fase 8 — Redação e banca de IAs · Modelo bom, prompts no melhor
+## Fase 8 — Redação e banca de IAs no servidor · Modelo bom, prompts no melhor
 Ler: `docs/ia-e-redacao.md`, `docs/dados-e-acervo.md`.
-- 8.1 Provedores via HTTP nativo do Capacitor e validação de JSON por schema (`capacitor-plugins`, Http).
+- 8.1 Banca no servidor: Edge Function no Supabase com as chaves nos Secrets, pool de modelos de qualquer provedor/API e estratégia de chamadas (2 principais com modelos diferentes; desempate só com divergência > 80 em alguma competência; fallback por erro rápido, hedge por lentidão, retry de JSON inválido e `Tentar novamente` sempre em outro modelo ainda não usado na correção; pool esgotado/prazo estourado cai no parcial `n de m`). Validação de JSON por schema, trava de 1 correção/dia por usuário no Postgres, limite de tamanho do texto e proteção contra *prompt injection*. Telemetria `chamadas_ia` gravada com service role, sem acesso pelo app. Inclui a migration do schema para remover `configs_ia`, criar `chamadas_ia` e ajustar a trava de idioma para `en`/`es`.
 - 8.2 Esqueleto Guiado (C2, C3, C5) e Redação Completa (C1–C5), com bloqueio de edição após envio.
 - 8.3 Banca de redação: 2 IAs principais + 1 de desempate quando houver divergência > 80 pontos em alguma competência (notas de 40 em 40; sem divergência, média exata das 2; com divergência, mantém as 2 notas mais próximas e descarta a mais distante), aviso “n de m IAs” (incluindo `2 de 3` se o desempate falhar), repetição das IAs que falharam, competências pendentes e aviso de divergência alta.
 - 8.4 Memória Dinâmica e Radar com regras por competência.
 - 8.5 Prompts de correção e classificação (melhor modelo).
-- Em produção a banca roda com os modelos configurados pela pessoa.
+- A banca roda no servidor com o pool configurado nos Secrets; a pessoa não configura modelos. O aviso de dados por provedores gratuitos fica nas Intros 5/6.
 
-## Fase 9 — Configurações e chaves · Modelo bom
-Ler: `docs/ia-e-redacao.md`, `docs/contas-e-sync.md`.
-- 9.1 Tela de configuração dos modelos: até 3 para chat e até 3 para redação (2 principais + 1 de desempate), com endpoint, chave, ID do modelo, nome de exibição, ativação e ordem.
-- 9.2 Chaves no Keystore; plugin a escolher antes de implementar.
-- 9.3 Exportação de configuração com cifração opcional por senha.
-- 9.4 Aviso único sobre uso de dados pelos provedores gratuitos.
-
-## Fase 10 — Recursos Android e exportação · Modelo bom
-Ler: `docs/interface-e-android.md`, `docs/exportacao-obsidian.md`, `docs/vinganca-de-erros.md`.
+## Fase 10 — Recursos Android · Modelo bom
+Ler: `docs/interface-e-android.md`, `docs/vinganca-de-erros.md`.
 - 10.1 Notificações locais: lembrete diário às 18h e alerta de redação após 21 dias (`capacitor-plugins`).
 - 10.2 Haptics e toggle Semana Tranquila ↔ Modo Sobrevivência.
-- 10.3 Exportação para `Desempenho ENEM.md` com permissão persistida na pasta escolhida.
 
 ## Fase 11 — Polimento e distribuição · Modelo bom, revisão no melhor
 Ler: todos os arquivos de `docs/`.
@@ -126,6 +118,6 @@ Ler: todos os arquivos de `docs/`.
 
 ## Resumo por nível
 - **Melhor modelo possível:** Fase 1; 2.5; auditoria `code-review` da 2.6; revisões de 3.1, 5.3, 6, 7.2, 8.5 e 11.1.
-- **Modelo bom:** 2.1–2.4; schema 3.1; Fases 5 (menos 5.3), 6, 7, 8.1–8.4, 9 e 10; ajustes da 11; correções da 2.6.
+- **Modelo bom:** 2.1–2.4; schema 3.1; Fases 5 (menos 5.3), 6, 7, 8.1–8.4 e 10; ajustes da 11; correções da 2.6.
 - **Modelo médio:** pipeline e scripts da Fase 4; 3.2–3.4; limpeza da 2.6g; ajustes repetitivos das demais fases.
 - Se o modelo bom não der conta de uma tarefa, subir para o melhor **só naquela tarefa** e voltar depois.

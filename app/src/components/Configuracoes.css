@@ -1,0 +1,853 @@
+/* Tela Configurações (etapa 2.3g). Contêineres regulares com superellipse(1.3),
+   cards sem borda/sombra e tokens semânticos de index.css. */
+
+.screen.configuracoes {
+  display: flex;
+  height: calc(100dvh - var(--sat) - var(--space-1));
+  max-height: calc(100dvh - var(--sat) - var(--space-1));
+  min-height: 0;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  margin: 0 calc(-1 * (var(--space-5) + var(--sar))) 0 calc(-1 * (var(--space-5) + var(--sal)));
+  padding: 0;
+}
+
+/* ------------------------------- Header ---------------------------------- */
+
+.config__header {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  min-height: 56px;
+  flex: none;
+  align-items: center;
+  padding: 0 calc(var(--space-5) + var(--sar)) 0 calc(var(--space-2) + var(--sal));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.config__back {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.config__back:active {
+  background: var(--color-surface-alt);
+}
+
+.config__back-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.config__title {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+/* ------------------------------- Conteúdo -------------------------------- */
+
+.config__content {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px calc(var(--space-5) + var(--sar)) calc(28px + var(--sab))
+    calc(var(--space-5) + var(--sal));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.config-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.config-secao__titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.card.config-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+/* ----------------------------- Preferências ------------------------------ */
+
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 14px 20px;
+}
+
+.config-row + .config-row {
+  border-top: 1px solid var(--color-surface-alt);
+}
+
+.config-row__texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.config-row__titulo {
+  display: block;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.config-row__sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+
+/* Controle segmentado em pílula (42 px visuais; área clicável de 48 dp). */
+.config-seg {
+  display: grid;
+  width: 176px;
+  height: 42px;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+}
+
+.config-seg__opt {
+  position: relative;
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.config-seg__opt::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.config-seg__opt[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-low);
+}
+
+.config-seg__opt:active {
+  transform: scale(0.97);
+}
+
+.config-seg__opt:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Campo de hora: botão no visual de campo (40 px visuais; toque de 48 dp). */
+.config-time {
+  position: relative;
+  display: inline-flex;
+  min-width: 116px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 120ms var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.config-time::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.config-time:active {
+  background: var(--color-surface-alt);
+  transform: scale(0.97);
+}
+
+.config-time__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.config-time__valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.config-falha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 4px;
+}
+
+.config-falha__texto {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-danger);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.config-falha__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.button.config-falha__btn {
+  flex: none;
+  padding: 0 8px;
+}
+
+/* ---------------------------- Sincronização ------------------------------ */
+
+.card.config-card--sync {
+  padding: 12px 20px;
+}
+
+.config-sync {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.config-sync__linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-sync__check {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-primary);
+}
+
+.config-sync__alerta {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-warning);
+}
+
+.config-sync__titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.config-sync__sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.button.config-sync__btn {
+  align-self: flex-start;
+  min-height: 48px;
+  margin: 8px 0 -4px -20px;
+}
+
+.button.config-sync__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* -------------------------------- Conta ---------------------------------- */
+
+.config-perfil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 16px 20px;
+}
+
+.config-perfil__info {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.config-perfil__avatar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.config-perfil__texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.config-perfil__nome {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.config-perfil__sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+/* Visual de 38 px com área de toque ampliada para 48 dp pelo ::before. */
+.button.config-sair {
+  position: relative;
+  height: 38px;
+  min-height: 38px;
+  flex: none;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.button.config-sair::before {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+
+.config-sair__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.button.config-acao {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 20px;
+  border-radius: 0;
+  color: var(--color-text);
+  text-align: left;
+  transition:
+    background-color 120ms var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+
+.button.config-acao + .button.config-acao {
+  box-shadow: inset 0 1px 0 var(--color-surface-alt);
+}
+
+.button.config-acao:active {
+  background: var(--color-surface-alt);
+  transform: none;
+}
+
+.button.config-acao--perigo {
+  height: 56px;
+  min-height: 56px;
+}
+
+.config-acao__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.config-acao__texto {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.config-acao__chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.button.config-acao--perigo {
+  color: var(--color-danger);
+}
+
+/* ------------------------ Controles temporários --------------------------- */
+
+.config-dev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.button.config-dev__toggle {
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
+.config-dev__chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  transition: transform 120ms var(--ease-out);
+}
+
+.config-dev__chevron--aberto {
+  transform: rotate(90deg);
+}
+
+.config-dev__painel {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 0 0;
+  border-top: 1px dashed var(--color-border);
+  text-align: left;
+}
+
+.config-dev__aviso {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.config-dev__painel .dev-estado,
+.config-dev__painel .dev-estudo {
+  margin-top: 0;
+}
+
+/* --------------------------- Seletor de hora ------------------------------ */
+
+.config-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.config-picker__coluna {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.config-picker__rotulo {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.config-picker__viewport {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+}
+
+.config-picker__viewport::before {
+  content: '';
+  position: absolute;
+  top: 88px;
+  right: 0;
+  left: 0;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  pointer-events: none;
+}
+
+.config-picker__lista {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  margin: 0;
+  padding: 88px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.config-picker__lista::-webkit-scrollbar {
+  display: none;
+}
+
+.config-picker__item {
+  height: 44px;
+  scroll-snap-align: center;
+}
+
+.config-picker__opt {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.config-picker__opt[aria-pressed='true'] {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.config-picker__opt:focus-visible {
+  outline-offset: -2px;
+}
+
+.config-picker__acoes {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.config-picker__acoes .button {
+  flex: 1 1 0;
+}
+
+/* --------------------- Diálogo destrutivo de exclusão --------------------- */
+
+.config-danger-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: rgb(32 51 47 / 32%);
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.config-danger-backdrop[data-state='closed'] {
+  opacity: 0;
+}
+
+.config-danger-dialog {
+  width: 100%;
+  max-width: 22rem;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.3);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-high);
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.config-danger-dialog[data-state='closed'] {
+  transform: scale(0.95);
+  opacity: 0;
+  transition-duration: 180ms;
+}
+
+.config-danger-dialog__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-danger);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+}
+
+.config-danger-dialog__message {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.config-danger-dialog__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.config-danger-dialog__actions .button {
+  flex: 1 1 0;
+}
+
+.button.config-danger-dialog__cancel {
+  color: var(--color-primary);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+}
+
+.button.config-danger-dialog__confirm {
+  background: var(--color-danger);
+  color: var(--color-surface);
+}
+
+.button.config-danger-dialog__confirm:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+/* ------------------------------ Estados ---------------------------------- */
+
+.config__skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.config-skeleton-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.config-skeleton {
+  display: block;
+  background: var(--color-surface-alt);
+  animation: config-pulse 1400ms ease-in-out infinite;
+}
+
+.config-skeleton--titulo {
+  width: 34%;
+  height: 18px;
+  border-radius: var(--radius-sm);
+}
+
+.config-skeleton--card {
+  height: 132px;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+}
+
+.config-skeleton--curto {
+  height: 64px;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+}
+
+@keyframes config-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.card.config-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.config-erro__titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+}
+
+.config-erro__texto {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+/* ------------------------------- Hover/foco ------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .config__back:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .config-seg__opt:not([aria-pressed='true']):hover {
+    color: var(--color-text);
+  }
+
+  .button.config-acao:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .config-time:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .config-picker__opt:not([aria-pressed='true']):hover {
+    color: var(--color-text);
+  }
+
+  .button.config-danger-dialog__confirm:hover {
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-skeleton {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .config__back,
+  .config-seg__opt,
+  .config-time,
+  .config-dev__chevron,
+  .button.config-acao {
+    transition: none;
+  }
+
+  .config-seg__opt:active,
+  .config-time:active {
+    transform: none;
+  }
+
+  .config-danger-backdrop,
+  .config-danger-dialog,
+  .config-danger-dialog[data-state='closed'] {
+    transition-property: opacity;
+    transition-duration: 160ms;
+    transform: none;
+  }
+}

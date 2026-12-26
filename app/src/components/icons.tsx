@@ -576,6 +576,30 @@ export function LightbulbIcon({ className }: { className?: string }) {
   )
 }
 
+export function LogoutIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M10.2 4.6H5.8a1.6 1.6 0 0 0-1.6 1.6v11.6a1.6 1.6 0 0 0 1.6 1.6h4.4" />
+        <path d="M9.6 12h9.8" />
+        <path d="m15.8 8.4 3.6 3.6-3.6 3.6" />
+      </g>
+    </svg>
+  )
+}
+
+export function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <g {...STROKE}>
+        <path d="M12 4.2v10.2" />
+        <path d="m7.8 10.4 4.2 4.2 4.2-4.2" />
+        <path d="M4.8 19.4h14.4" />
+      </g>
+    </svg>
+  )
+}
+
 export function FactCheckIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
