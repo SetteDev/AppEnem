@@ -1,0 +1,48 @@
+.anel-progresso {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.anel-progresso__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.anel-progresso__trilha {
+  stroke: var(--color-surface-alt);
+}
+
+.anel-progresso__fill {
+  stroke: var(--color-primary);
+}
+
+.anel-progresso__centro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.anel-progresso__valor {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.anel-progresso__legenda {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+}

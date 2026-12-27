@@ -194,7 +194,8 @@ export function RadarCompetencias({ onVoltar }: Props) {
           rotuloData: dataCurta(item.correcao.criado_em),
           valor: notaFinalCorrecao(item.correcao, 'completa') ?? 0,
         }))
-        .filter((item) => item.valor > 0),
+        .filter((item) => item.valor > 0)
+        .slice(-8),
     [completaLista],
   )
   const evolucaoEsqueleto: SerieEvolucaoItem[] = useMemo(
@@ -205,7 +206,8 @@ export function RadarCompetencias({ onVoltar }: Props) {
           rotuloData: dataCurta(item.correcao.criado_em),
           valor: notaFinalCorrecao(item.correcao, 'esqueleto_guiado') ?? 0,
         }))
-        .filter((item) => item.valor > 0),
+        .filter((item) => item.valor > 0)
+        .slice(-8),
     [esqueletoLista],
   )
 

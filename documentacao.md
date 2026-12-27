@@ -18,6 +18,7 @@ Este arquivo guarda só o que vale para o projeto inteiro: escopo, regras de pro
 | Plano de fases | `docs/fases.md` | Fases 0 a 11, ferramentas, custo e qual arquivo ler em cada fase |
 | Componentes-base | `docs/componentes-base.md` | Botão, card, item de lista, campo, toggle, navegação principal, skeleton e catálogo de movimento/microinterações (2.4a): estados e alvo de toque mínimo de 48dp (Fase 1.3 + §10) |
 | Brief de telas | `docs/brief-telas.md` | Hierarquia e ação principal de Início, Estudo, Prova Inteira, Caderno de Erros, Redação e Configurações (Fase 1.4) |
+| Progresso do Início | `docs/progresso.md` | Regras de estatísticas e evolução do Início (2.3h): aproveitamento e chute, pontos fortes/focos (amostra mínima 8 por subárea), desempenho, evolução semanal, erros e redação; derivado do repositório sem schema novo |
 | Prompts da Fase 2 | `docs/prompts-fase-2.md` | Referência/fallback dos blocos de execução (2.3g, 2.4a, 2.4b, 2.5 e 2.6a–2.6g): desde a 2.3b o dono gera as telas por fora e um chat externo gera os prompts de implementação a partir das telas + código. Prompts concluídos (2.1 a 2.3f) em `docs/historico/prompts-fase-2-concluidos.md` |
 | Registro de telas | `docs/registro-telas.md` | Armadilhas de verificação consolidadas e mapa atual de telas/arquivos por aba (Fase 2.3), só o que a próxima etapa precisa; rodadas concluídas em `docs/historico/` |
 | Estado atual | `docs/estado-atual.md` | Onde o trabalho parou, o que existe e a próxima etapa (alvo ≤ 12 KB). Ler no início e atualizar ao fim de cada etapa |

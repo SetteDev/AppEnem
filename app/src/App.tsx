@@ -7,11 +7,13 @@ import './App.css'
 
 function App() {
   const nav = useNavigation()
+  const [inicioEmFluxo, setInicioEmFluxo] = useState(false)
   const [estudoEmSessao, setEstudoEmSessao] = useState(false)
   const [provaEmSessao, setProvaEmSessao] = useState(false)
   const [errosEmLista, setErrosEmLista] = useState(false)
   const [redacaoEmFluxo, setRedacaoEmFluxo] = useState(false)
   const fullscreen =
+    (nav.current === 'inicio' && inicioEmFluxo) ||
     (nav.current === 'estudo' && estudoEmSessao) ||
     (nav.current === 'prova' && provaEmSessao) ||
     (nav.current === 'erros' && errosEmLista) ||
@@ -24,12 +26,15 @@ function App() {
         <Screen
           key={nav.current}
           routeId={nav.current}
+          target={nav.target}
+          onTargetConsumed={nav.clearTarget}
           onNavigate={nav.navigate}
           onBack={() => {
             nav.back()
           }}
           onSessionModeChange={(routeId, ativo) => {
-            if (routeId === 'estudo') setEstudoEmSessao(ativo)
+            if (routeId === 'inicio') setInicioEmFluxo(ativo)
+            else if (routeId === 'estudo') setEstudoEmSessao(ativo)
             else if (routeId === 'prova') setProvaEmSessao(ativo)
             else if (routeId === 'erros') setErrosEmLista(ativo)
             else if (routeId === 'redacao') setRedacaoEmFluxo(ativo)

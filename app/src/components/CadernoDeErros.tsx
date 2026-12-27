@@ -6,6 +6,7 @@ import {
   USUARIO_DESENVOLVIMENTO,
 } from '../data'
 import type { MarcacaoErro, Questao, RespostaRascunho, Revisao } from '../data'
+import type { NavigationTarget, RouteId } from '../nav/routes'
 import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
 import {
@@ -28,7 +29,15 @@ import {
 } from './CadernoSheets'
 import './CadernoDeErros.css'
 
+export type AlvoRevisaoCaderno =
+  | { tipo: 'vencidas'; origem?: 'inicio' }
+  | { tipo: 'questao'; questaoId: string; origem?: 'inicio' }
+
 type Props = {
+  alvoRevisao?: AlvoRevisaoCaderno | null
+  origemInicioProgresso?: boolean
+  onAlvoConsumido?: () => void
+  onNavigate?: (id: RouteId, target?: NavigationTarget) => void
   onSessionModeChange?: (fullscreen: boolean) => void
   onRegisterBackHandler?: (handler: BackHandler | null) => void
 }
@@ -107,7 +116,14 @@ function IconeArea({ questao }: { questao: Questao | null }) {
   return <SubjectIcon disciplina={questao.disciplina} className="caderno__item-icon" />
 }
 
-export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: Props) {
+export function CadernoDeErros({
+  alvoRevisao,
+  origemInicioProgresso = false,
+  onAlvoConsumido,
+  onNavigate,
+  onSessionModeChange,
+  onRegisterBackHandler,
+}: Props) {
   const [revisoes, setRevisoes] = useState<Revisao[] | null>(null)
   const [questoes, setQuestoes] = useState<Questao[] | null>(null)
   const [carregando, setCarregando] = useState(true)
@@ -129,6 +145,9 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
     chutei: boolean
   } | null>(null)
   const recargaIdRef = useRef(0)
+  const alvoRevisaoRef = useRef<string | null>(null)
+  const [alvoTratado, setAlvoTratado] = useState<string | null>(null)
+  const [origemInicioFluxo, setOrigemInicioFluxo] = useState(false)
 
   const recarregarDados = useCallback(async () => {
     const recargaId = ++recargaIdRef.current
@@ -182,6 +201,17 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
   const emFluxo = revisaoFluxo !== null
   const emLeitura = questaoRevisada !== null
 
+  const sairDoFluxo = useCallback(() => {
+    const voltarAoInicio = origemInicioFluxo
+    setOrigemInicioFluxo(false)
+    setRevisaoFluxo(null)
+    if (voltarAoInicio) {
+      onNavigate?.('inicio')
+      return
+    }
+    void recarregarDados()
+  }, [onNavigate, origemInicioFluxo, recarregarDados])
+
   useEffect(() => {
     onSessionModeChange?.(lista !== null || emFluxo || emLeitura)
     return () => onSessionModeChange?.(false)
@@ -190,6 +220,13 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
   useEffect(() => {
     if (!onRegisterBackHandler) return
     if (!lista && !emFluxo && !emLeitura) {
+      if (origemInicioProgresso) {
+        onRegisterBackHandler(() => {
+          onNavigate?.('inicio', { tipo: 'inicio_progresso' })
+          return true
+        })
+        return () => onRegisterBackHandler(null)
+      }
       onRegisterBackHandler(null)
       return
     }
@@ -199,8 +236,7 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
         return true
       }
       if (emFluxo) {
-        setRevisaoFluxo(null)
-        void recarregarDados()
+        sairDoFluxo()
         return true
       }
       setLista(null)
@@ -208,7 +244,15 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
       return true
     })
     return () => onRegisterBackHandler(null)
-  }, [lista, emFluxo, emLeitura, onRegisterBackHandler, recarregarDados])
+  }, [
+    lista,
+    emFluxo,
+    emLeitura,
+    origemInicioProgresso,
+    onNavigate,
+    onRegisterBackHandler,
+    sairDoFluxo,
+  ])
 
   const dados = useMemo(() => {
     const porId = new Map<string, Questao>()
@@ -327,9 +371,9 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
     return mapa
   }
 
-  function iniciarRevisao(itens: ItemCaderno[], modo: ModoRevisaoCaderno) {
+  function iniciarRevisao(itens: ItemCaderno[], modo: ModoRevisaoCaderno): boolean {
     const validos = itens.filter((item) => item.questao)
-    if (validos.length === 0) return
+    if (validos.length === 0) return false
     const respostas: Record<string, RespostaRascunho> = {}
     if (modo === 'classificar') {
       for (const item of validos) {
@@ -349,6 +393,7 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
       marcas: marcasDe(validos),
       respostas,
     })
+    return true
   }
 
   function handleRevisarAgora() {
@@ -388,6 +433,35 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
     iniciarRevisao([item], 'revisar')
   }
 
+  const chaveAlvoRevisao = alvoRevisao
+    ? alvoRevisao.tipo === 'vencidas'
+      ? `vencidas:${alvoRevisao.origem ?? ''}`
+      : `questao:${alvoRevisao.questaoId}:${alvoRevisao.origem ?? ''}`
+    : null
+  const alvoPendente =
+    chaveAlvoRevisao !== null && alvoTratado !== chaveAlvoRevisao
+
+  useEffect(() => {
+    if (!alvoRevisao || carregando || erro || !revisoes) return
+    const chave = chaveAlvoRevisao
+    if (!chave || alvoRevisaoRef.current === chave) return
+    alvoRevisaoRef.current = chave
+    setAlvoTratado(chave)
+    onAlvoConsumido?.()
+    const iniciou =
+      alvoRevisao.tipo === 'vencidas'
+        ? iniciarRevisao(dados.vencidas, 'revisar')
+        : (() => {
+            const item = dados.vencidas.find(
+              (candidato) => candidato.revisao.questao_id === alvoRevisao.questaoId,
+            )
+            return item ? iniciarRevisao([item], 'revisar') : false
+          })()
+    setOrigemInicioFluxo(iniciou && alvoRevisao.origem === 'inicio')
+    // iniciarRevisao é recriada a cada render; o ref evita repetir a abertura.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvoRevisao, chaveAlvoRevisao, carregando, erro, revisoes, dados, onAlvoConsumido])
+
   /* ---------------------------- Revisão ativa ---------------------------- */
 
   if (questaoRevisada) {
@@ -407,10 +481,8 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
         questoes={revisaoFluxo.questoes}
         marcasIniciais={revisaoFluxo.marcas}
         respostasIniciais={revisaoFluxo.respostas}
-        onSair={() => {
-          setRevisaoFluxo(null)
-          void recarregarDados()
-        }}
+        rotuloVoltar={origemInicioFluxo ? 'Voltar para o Início' : 'Voltar ao Caderno de Erros'}
+        onSair={sairDoFluxo}
         onAlterado={() => {
           void recarregarDados()
         }}
@@ -432,7 +504,7 @@ export function CadernoDeErros({ onSessionModeChange, onRegisterBackHandler }: P
     )
   }
 
-  if (carregando || !revisoes) {
+  if (carregando || !revisoes || alvoPendente) {
     return (
       <section className="caderno" aria-busy="true" aria-label="Carregando Caderno de Erros">
         <div className="caderno__skeleton caderno__skeleton--hero" />

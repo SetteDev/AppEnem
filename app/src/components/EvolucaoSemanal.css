@@ -1,0 +1,56 @@
+.evolucao__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.evolucao__base {
+  stroke: var(--color-border);
+  stroke-width: 1px;
+}
+
+.evolucao__grade {
+  stroke: var(--color-surface-alt);
+  stroke-width: 1px;
+  stroke-dasharray: 3 4;
+}
+
+.evolucao__area {
+  fill: var(--color-primary);
+  fill-opacity: 0.12;
+}
+
+.evolucao__linha {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolucao__ponto {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2.5px;
+}
+
+.evolucao__valor {
+  fill: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.evolucao__valor--vazio {
+  fill: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.evolucao__data {
+  fill: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}

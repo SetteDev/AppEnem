@@ -327,6 +327,43 @@ const questoes: Questao[] = (() => {
     adicionarEdicao(ano, 2)
   }
 
+  // Completa o 1º dia de 2023 no acervo falso para o cenário de Prova Inteira
+  // chegar a 90 questões válidas (a prova real tem 90 posições por dia).
+  const areasDia1 = ['Linguagens', 'Ciências Humanas']
+  const materiasDia1 = MATERIAS_ACERVO.filter(({ disciplina }) =>
+    areasDia1.includes(disciplina),
+  )
+  const validasDia1 = lista.filter(
+    (q) => q.ano === 2023 && q.status === 'normal' && areasDia1.includes(q.disciplina),
+  ).length
+  const faltamDia1 = Math.max(0, 90 - validasDia1)
+  for (let i = 0; i < faltamDia1; i++) {
+    const { disciplina, subarea } = materiasDia1[i % materiasDia1.length]
+    const topicosDaSubarea = topicosPorSubarea.get(subarea) ?? []
+    const topico = topicosDaSubarea[i % topicosDaSubarea.length]
+    const correta = LETRAS[i % LETRAS.length]
+    const indiceExtra = 900 + i
+    lista.push({
+      id: `2023-${indiceExtra}`,
+      ano: 2023,
+      edicao: 'regular',
+      posicao: 900 + i,
+      variante_chave: `2023-${indiceExtra}`,
+      idioma_texto: 'pt',
+      disciplina,
+      area: subarea,
+      subarea,
+      topico_id: topico?.id ?? null,
+      classificacao_confirmada: true,
+      status: 'normal',
+      mensagem_anulacao: null,
+      contexto: `Enunciado de exemplo extra ${i + 1} do ENEM 2023 (${subarea}, ${disciplina}).`,
+      arquivos: [],
+      alternativas: alternativasDe(correta),
+      correta,
+    })
+  }
+
   return lista
 })()
 
@@ -608,6 +645,72 @@ const TENTATIVAS_REVISADAS: Tentativa[] = CADERNO_REVISADAS.map((revisao, indice
 })
 
 const tentativas: Tentativa[] = [...TENTATIVAS_SEM_CLASSIFICACAO, ...TENTATIVAS_REVISADAS]
+
+// Fixture de progresso da casca: cinco disciplinas com pelo menos 8 questões
+// respondidas para exercitar pontos fortes e focos no progresso sem afetar o
+// Caderno de Erros nem a elegibilidade do Estudo.
+const TENTATIVAS_PROGRESSO: Tentativa[] = (() => {
+  const planos: Array<{
+    subarea: string
+    respostas: Array<'acerto' | 'chute' | 'erro'>
+  }> = [
+    {
+      subarea: 'Língua Portuguesa',
+      respostas: ['acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'chute', 'erro'],
+    },
+    {
+      subarea: 'Geografia',
+      respostas: ['acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'erro', 'erro'],
+    },
+    {
+      subarea: 'História',
+      respostas: ['acerto', 'acerto', 'acerto', 'erro', 'erro', 'erro', 'erro', 'erro'],
+    },
+    {
+      subarea: 'Matemática',
+      respostas: ['acerto', 'acerto', 'acerto', 'acerto', 'acerto', 'erro', 'erro', 'erro', 'erro', 'erro'],
+    },
+    {
+      subarea: 'Literatura',
+      respostas: ['acerto', 'acerto', 'chute', 'erro', 'erro', 'erro', 'erro', 'erro'],
+    },
+  ]
+  const lista: Tentativa[] = []
+  let indice = 0
+
+  for (const plano of planos) {
+    const candidatas = questoes.filter(
+      (questao) =>
+        questao.ano === 2023 &&
+        questao.status === 'normal' &&
+        questao.subarea === plano.subarea,
+    )
+    plano.respostas.forEach((tipo, posicao) => {
+      const questao = candidatas[posicao]
+      if (!questao) return
+      indice += 1
+      const data = new Date(Date.now() - (indice + 2) * DIAS).toISOString()
+      const acertou = tipo !== 'erro'
+      const alternativa = acertou
+        ? questao.correta
+        : LETRAS.find((letra) => letra !== questao.correta) ?? 'A'
+      lista.push({
+        id: `tentativa-progresso-${indice}`,
+        usuario_id: USUARIO_ID,
+        sessao_id: 'sessao-legado-progresso',
+        questao_id: questao.id,
+        alternativa_escolhida: alternativa,
+        acertou,
+        chutei: tipo === 'chute',
+        marcacoes_erro: [],
+        respondida_em: data,
+        criado_em: data,
+      })
+    })
+  }
+
+  return lista
+})()
 
 /** Última tentativa errada da questão (base para reabrir a classificação). */
 export function getUltimaTentativaErrada(questaoId: string): Tentativa | null {
@@ -1737,8 +1840,8 @@ export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
     const agoraMs = Date.now()
 
     // Segunda sessão aberta: Prova Inteira "ENEM 2023" do 1º dia
-    // (Linguagens + Ciências Humanas, as duas áreas gerais do dia) com 3/26
-    // respondidas (27 questões no dia, 1 anulada fora das contagens).
+    // (Linguagens + Ciências Humanas, as duas áreas gerais do dia) com 3/90
+    // respondidas (90 questões válidas no dia; a retomada cai na questão 4).
     const areasDia1 = ['Linguagens', 'Ciências Humanas']
     const ordemProva = questoes
       .filter(
@@ -1769,7 +1872,7 @@ export function aplicarCenarioInicio(cenario: CenarioInicio): CenarioInicio {
         modo_selecao: 'ordem_padrao',
       },
       ordem_questoes: ordemProva,
-      posicao_atual: 0,
+      posicao_atual: 3,
       versao_acervo: VERSAO_ACERVO,
       tempo_limite_min: 330,
       inicio: inicioProva,
@@ -1994,6 +2097,13 @@ export class MockRepositorio implements Repositorio {
     }
 
     return nova
+  }
+
+  async getTentativas(usuarioId: UsuarioId): Promise<Tentativa[]> {
+    await esperar()
+    return [...tentativas, ...TENTATIVAS_PROGRESSO].filter(
+      (tentativa) => tentativa.usuario_id === usuarioId,
+    )
   }
 
   async getTentativasDaSessao(sessaoId: string): Promise<Tentativa[]> {

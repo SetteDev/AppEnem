@@ -28,6 +28,7 @@ type Props = {
   marcasIniciais: Record<string, MarcacaoErro[]>
   /** Respostas já conhecidas (classificação reabre a última tentativa errada). */
   respostasIniciais?: Record<string, RespostaRascunho>
+  rotuloVoltar?: string
   onSair: () => void
   onAlterado: () => void
   onSessionModeChange?: (fullscreen: boolean) => void
@@ -45,6 +46,7 @@ export function CadernoRevisao({
   questoes,
   marcasIniciais,
   respostasIniciais,
+  rotuloVoltar = 'Voltar ao Caderno de Erros',
   onSair,
   onAlterado,
   onSessionModeChange,
@@ -430,7 +432,7 @@ export function CadernoRevisao({
           contexto="Caderno de Erros"
           agrupamento="subarea"
           semRevisao
-          rotuloVoltar="Voltar ao Caderno de Erros"
+          rotuloVoltar={rotuloVoltar}
           onVoltar={onSair}
           onVerMapa={() => setMapaAberto(true)}
           onRevisar={onSair}
@@ -473,7 +475,7 @@ export function CadernoRevisao({
           <button
             type="button"
             className="study__question-back"
-            aria-label="Voltar para o Caderno de Erros"
+            aria-label={rotuloVoltar}
             onClick={onSair}
           >
             <ArrowBackIcon className="study__question-back-icon" />

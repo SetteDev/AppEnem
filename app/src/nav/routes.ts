@@ -1,5 +1,19 @@
 export type RouteId = 'inicio' | 'estudo' | 'prova' | 'erros' | 'redacao' | 'configuracoes'
 
+/** Alvo opcional ao trocar de aba (ex.: retomar sessão ou abrir revisão direto pelo Início). */
+export type NavigationTarget =
+  | { tipo: 'estudo_sessao'; sessaoId: string }
+  | {
+      tipo: 'estudo_nova_sessao'
+      subareas?: string[]
+      origem?: 'inicio' | 'inicio_progresso'
+    }
+  | { tipo: 'inicio_progresso' }
+  | { tipo: 'prova_sessao'; sessaoId: string }
+  | { tipo: 'erros_caderno'; origem?: 'inicio_progresso' }
+  | { tipo: 'erros_revisar_vencidas'; origem?: 'inicio' }
+  | { tipo: 'erros_revisar_questao'; questaoId: string; origem?: 'inicio' }
+
 export type Route = {
   id: RouteId
   /** Rótulo curto da barra inferior. */

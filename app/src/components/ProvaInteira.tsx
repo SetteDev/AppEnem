@@ -49,6 +49,8 @@ import {
 import './ProvaInteira.css'
 
 type Props = {
+  alvoSessaoId?: string | null
+  onAlvoConsumido?: () => void
   onSessionModeChange?: (fullscreen: boolean) => void
   onRegisterBackHandler?: (handler: BackHandler | null) => void
 }
@@ -135,10 +137,17 @@ async function montarResumoProva(
   return { aberta, concluidas }
 }
 
-export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Props) {
+export function ProvaInteira({
+  alvoSessaoId,
+  onAlvoConsumido,
+  onSessionModeChange,
+  onRegisterBackHandler,
+}: Props) {
   const [carregando, setCarregando] = useState(true)
   const [erroCarga, setErroCarga] = useState(false)
   const [recarregar, setRecarregar] = useState(0)
+  const [abrindoAlvo, setAbrindoAlvo] = useState(false)
+  const [alvoTratado, setAlvoTratado] = useState<string | null>(null)
 
   const [resumo, setResumo] = useState<ProvaHubResumo | null>(null)
   const [acervo, setAcervo] = useState<Questao[]>([])
@@ -178,6 +187,7 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
 
   const scrollQuestaoRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const alvoSessaoRef = useRef<string | null>(null)
   const concluindoRef = useRef(false)
   const concluirAutoRef = useRef<(auto: boolean) => void>(() => {})
 
@@ -540,6 +550,22 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
       setProcessando(false)
     }
   }
+
+  const chaveAlvoSessao = alvoSessaoId ? `sessao:${alvoSessaoId}` : null
+  const alvoPendente =
+    chaveAlvoSessao !== null && alvoTratado !== chaveAlvoSessao
+
+  useEffect(() => {
+    if (!alvoSessaoId || !chaveAlvoSessao || carregando || erroCarga) return
+    if (alvoSessaoRef.current === chaveAlvoSessao) return
+    alvoSessaoRef.current = chaveAlvoSessao
+    setAlvoTratado(chaveAlvoSessao)
+    setAbrindoAlvo(true)
+    onAlvoConsumido?.()
+    void abrirSessaoNoHub(alvoSessaoId).finally(() => setAbrindoAlvo(false))
+    // abrirSessaoNoHub é recriada a cada render; o ref evita repetir a abertura.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvoSessaoId, chaveAlvoSessao, carregando, erroCarga, onAlvoConsumido])
 
   async function iniciarProva(dados: DadosNovaProva): Promise<boolean> {
     if (dados.ordemQuestoes.length === 0) return false
@@ -1147,7 +1173,7 @@ export function ProvaInteira({ onSessionModeChange, onRegisterBackHandler }: Pro
           ) : null}
           <ProvaInteiraHub
             resumo={resumo}
-            carregando={carregando}
+            carregando={carregando || alvoPendente || abrindoAlvo}
             erro={erroCarga}
             onTentarNovamente={() => setRecarregar((valor) => valor + 1)}
             onRetomar={(sessaoId) => void abrirSessaoNoHub(sessaoId)}

@@ -1,0 +1,595 @@
+/* Tela interna Meu progresso (2.3h, Lote 1). Tela cheia dentro do fluxo do
+   Início; contêineres regulares, sem destaque orgânico. */
+
+.meu-progresso {
+  display: flex;
+  height: calc(100dvh - var(--sat) - var(--space-1));
+  max-height: calc(100dvh - var(--sat) - var(--space-1));
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0 calc(-1 * (var(--space-5) + var(--sar))) 0 calc(-1 * (var(--space-5) + var(--sal)));
+  padding: 0;
+}
+
+.progresso__header {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  min-height: 52px;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) calc(var(--space-5) + var(--sar)) var(--space-1)
+    calc(var(--space-5) + var(--sal));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.progresso__back {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out);
+}
+
+.progresso__back:active {
+  background: var(--color-surface-alt);
+}
+
+.progresso__back-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.progresso__titulo {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progresso__scroll {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4) calc(var(--space-5) + var(--sar)) calc(var(--space-10) + var(--sab))
+    calc(var(--space-5) + var(--sal));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.progresso__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.progresso__section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.progresso__resumo-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 6px 0;
+}
+
+.progresso__resumo-row dt {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.progresso__resumo-row dd {
+  flex: none;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__empty-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__empty-text {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* --------------------------- Desempenho por área -------------------------- */
+
+.progresso__areas-wrap {
+  position: relative;
+}
+
+.progresso__areas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.progresso__areas-grid--oculta {
+  visibility: hidden;
+}
+
+.card.progresso__area {
+  padding: var(--space-4);
+}
+
+.progresso__area-btn {
+  display: flex;
+  width: 100%;
+  min-height: 168px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.progresso__anel {
+  width: clamp(104px, 30vw, 132px);
+  height: clamp(104px, 30vw, 132px);
+}
+
+.progresso__anel .anel-progresso__valor {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.progresso__area-title {
+  display: block;
+  min-height: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.card.progresso__area-detalhe {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-surface-alt) 45%, var(--color-surface));
+}
+
+.progresso__detalhe-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progresso__detalhe-voltar {
+  position: relative;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.progresso__detalhe-voltar::before {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  transition: background-color 120ms var(--ease-out);
+}
+
+.progresso__detalhe-voltar:active::before {
+  background: var(--color-border);
+}
+
+.progresso__detalhe-voltar-icon {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+}
+
+.progresso__detalhe-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.progresso__detalhe-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__detalhe-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.progresso__detalhe-pct {
+  flex: none;
+  align-self: center;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.progresso__detalhe-matematica {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.progresso__detalhe-anel-matematica {
+  width: 140px;
+  height: 140px;
+  margin-bottom: var(--space-1);
+}
+
+.progresso__detalhe-anel-matematica .anel-progresso__valor {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.progresso__detalhe-matematica-titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__detalhe-matematica-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.progresso__disciplinas {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.progresso__disciplina {
+  flex: none;
+  padding: 0;
+  background: transparent;
+}
+
+.progresso__disciplina--vazia {
+  background: transparent;
+}
+
+.progresso__disciplina-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progresso__disciplina-nome {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.progresso__disciplina--vazia .progresso__disciplina-nome {
+  color: var(--color-text-muted);
+}
+
+.progresso__disciplina-meta {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.progresso__linha-dados {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.progresso__linha-qtd {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.progresso__linha-pct {
+  color: var(--color-text);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.progresso__bar {
+  height: 10px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+}
+
+.progresso__bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transform-origin: left center;
+}
+
+.progresso__disciplina--vazia .progresso__bar {
+  background: var(--color-surface-alt);
+}
+
+.progresso__dica {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+/* ------------------------- Pontos fortes e focos ------------------------- */
+
+.progresso__nota {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.card.progresso__destaque-card--forte {
+  background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
+}
+
+.card.progresso__destaque-card--foco {
+  background: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+}
+
+.progresso__destaque-rotulo {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  letter-spacing: 0.01em;
+}
+
+.progresso__destaque-rotulo--forte {
+  color: var(--color-success);
+}
+
+.progresso__destaque-rotulo--foco {
+  color: var(--color-warning);
+}
+
+.progresso__destaques-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progresso__destaque-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progresso__destaque-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.progresso__destaque-nome {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progresso__destaque-meta {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.progresso__destaque-pct {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.progresso__destaque-pct--forte {
+  color: var(--color-success);
+}
+
+.progresso__destaque-pct--foco {
+  color: var(--color-warning);
+}
+
+.progresso__estudar-focos.button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-4);
+}
+
+/* ------------------------------ Seus erros ------------------------------- */
+
+.progresso__erros-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progresso__erro-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progresso__erro-nome {
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.progresso__erro-meta {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.progresso__erros-nota {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.progresso__bar--sem-classificacao span {
+  background: var(--color-warning);
+}
+
+.card.progresso__evolucao-card {
+  padding: var(--space-3) var(--space-4);
+}
+
+.progresso__caderno-button.button--secondary {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-4);
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.progresso__radar-button.button--secondary {
+  width: 100%;
+  min-height: 48px;
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}

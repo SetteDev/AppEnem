@@ -19,7 +19,7 @@ import type {
   Topico,
   TopicoId,
 } from '../data'
-import type { RouteId } from '../nav/routes'
+import type { NavigationTarget, RouteId } from '../nav/routes'
 import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
 import { Card } from './Card'
@@ -46,7 +46,13 @@ import {
 import './Estudo.css'
 
 type Props = {
-  onNavigate: (id: RouteId) => void
+  onNavigate: (id: RouteId, target?: NavigationTarget) => void
+  alvoSessaoId?: string | null
+  alvoNovaSessao?: {
+    subareas: string[]
+    origem?: 'inicio' | 'inicio_progresso'
+  } | null
+  onAlvoConsumido?: () => void
   onSessionModeChange?: (fullscreen: boolean) => void
   onRegisterBackHandler?: (handler: BackHandler | null) => void
 }
@@ -887,9 +893,18 @@ export function PausaOverlay({
   )
 }
 
-export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler }: Props) {
+export function Estudo({
+  onNavigate,
+  alvoSessaoId,
+  alvoNovaSessao,
+  onAlvoConsumido,
+  onSessionModeChange,
+  onRegisterBackHandler,
+}: Props) {
   const [carregando, setCarregando] = useState(true)
   const [erroCarga, setErroCarga] = useState(false)
+  const [abrindoAlvo, setAbrindoAlvo] = useState(false)
+  const [alvoTratado, setAlvoTratado] = useState<string | null>(null)
   const [recarregar, setRecarregar] = useState(0)
 
   const [vista, setVista] = useState<VistaEstudo>('hub')
@@ -956,6 +971,8 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
   const motivoRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const colaRef = useRef<ColaDeBolsoHandle | null>(null)
+  const alvoEstudoRef = useRef<string | null>(null)
+  const origemNovaSessaoRef = useRef<'inicio' | 'inicio_progresso' | null>(null)
 
   const atualizarHub = useCallback(async () => {
     try {
@@ -970,7 +987,23 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
     }
   }, [acervo, marcas])
 
+  const voltarDaNovaSessao = useCallback(() => {
+    setTopicosAberto(false)
+    const origem = origemNovaSessaoRef.current
+    origemNovaSessaoRef.current = null
+    if (origem === 'inicio_progresso') {
+      onNavigate('inicio', { tipo: 'inicio_progresso' })
+      return
+    }
+    if (origem === 'inicio') {
+      onNavigate('inicio')
+      return
+    }
+    setVista('hub')
+  }, [onNavigate])
+
   const irParaHub = useCallback(() => {
+    origemNovaSessaoRef.current = null
     setVista('hub')
     setSessao(null)
     setRespostas({})
@@ -1107,8 +1140,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
         return true
       }
       if (vista === 'nova') {
-        setTopicosAberto(false)
-        setVista('hub')
+        voltarDaNovaSessao()
         return true
       }
       if (concluida) {
@@ -1142,6 +1174,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
     revisaoPosConclusao,
     emSessao,
     irParaHub,
+    voltarDaNovaSessao,
     onNavigate,
   ])
 
@@ -1461,10 +1494,18 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
     return [...lista].sort((a, b) => a.posicao - b.posicao)
   }
 
-  function abrirNovaSessao() {
+  function abrirNovaSessao(
+    subareasIniciais?: string[],
+    origem?: 'inicio' | 'inicio_progresso',
+  ) {
     const abertas = hubResumo?.abertas.length ?? 0
     if (abertas >= LIMITE_SESSOES_ABERTAS.estudo) return
-    setFiltros({ ...FILTROS_INICIAIS, idioma: idiomaPadrao })
+    origemNovaSessaoRef.current = origem ?? null
+    setFiltros({
+      ...FILTROS_INICIAIS,
+      idioma: idiomaPadrao,
+      subareas: subareasIniciais ? [...subareasIniciais] : [],
+    })
     setBusca(null)
     setBuscaPendente(false)
     setQuantidade(0)
@@ -1535,6 +1576,43 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
       setProcessando(false)
     }
   }
+
+  const chaveAlvoSessao = alvoSessaoId ? `sessao:${alvoSessaoId}` : null
+  const chaveAlvoNova = alvoNovaSessao
+    ? `nova:${alvoNovaSessao.subareas.join(',')}`
+    : null
+  const chaveAlvo = chaveAlvoSessao ?? chaveAlvoNova
+  const alvoPendente = chaveAlvo !== null && alvoTratado !== chaveAlvo
+
+  useEffect(() => {
+    if (carregando || erroCarga) return
+    if (chaveAlvoSessao && alvoSessaoId) {
+      if (alvoEstudoRef.current === chaveAlvoSessao) return
+      alvoEstudoRef.current = chaveAlvoSessao
+      setAlvoTratado(chaveAlvoSessao)
+      setAbrindoAlvo(true)
+      onAlvoConsumido?.()
+      void abrirSessaoNoHub(alvoSessaoId).finally(() => setAbrindoAlvo(false))
+      return
+    }
+    if (chaveAlvoNova && alvoNovaSessao) {
+      if (alvoEstudoRef.current === chaveAlvoNova) return
+      alvoEstudoRef.current = chaveAlvoNova
+      setAlvoTratado(chaveAlvoNova)
+      onAlvoConsumido?.()
+      abrirNovaSessao(alvoNovaSessao.subareas, alvoNovaSessao.origem)
+    }
+    // abrirSessaoNoHub/abrirNovaSessao são recriadas a cada render; o ref evita repetir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    alvoSessaoId,
+    alvoNovaSessao,
+    chaveAlvoSessao,
+    chaveAlvoNova,
+    carregando,
+    erroCarga,
+    onAlvoConsumido,
+  ])
 
   async function iniciarSessao() {
     if (processando || buscaPendente || quantidadeMaxima === 0) return
@@ -1732,11 +1810,11 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
           resumo={hubResumo}
           topicos={topicos}
           totalDisciplinas={subareasDisponiveis.length}
-          carregando={carregando}
+          carregando={carregando || alvoPendente || abrindoAlvo}
           erro={erroCarga}
           onTentarNovamente={() => setRecarregar((valor) => valor + 1)}
           onRetomar={(id) => void abrirSessaoNoHub(id)}
-          onNovaSessao={abrirNovaSessao}
+          onNovaSessao={() => abrirNovaSessao()}
           onAbrirConcluida={(id) => void abrirSessaoNoHub(id)}
         />
       ) : mostrarNova ? (
@@ -1746,10 +1824,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
               type="button"
               className="nova__back"
               aria-label="Voltar"
-              onClick={() => {
-                setTopicosAberto(false)
-                setVista('hub')
-              }}
+              onClick={voltarDaNovaSessao}
             >
               <ArrowBackIcon className="nova__back-icon" />
             </button>
@@ -1967,7 +2042,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
                 </section>
               </div>
 
-              <footer className="nova__footer">
+              <footer className="estudo-nova__footer">
                 {temFiltroAtivo ? (
                   totalDisponivel === 0 ? (
                     <p className="nova__availability nova__availability--empty">
@@ -1986,7 +2061,7 @@ export function Estudo({ onNavigate, onSessionModeChange, onRegisterBackHandler 
                   </p>
                 )}
                 <Button
-                  className="nova__start"
+                  className="estudo-nova__start"
                   disabled={totalDisponivel === 0 || processando || buscaPendente}
                   onClick={() => void iniciarSessao()}
                 >

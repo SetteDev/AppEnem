@@ -67,6 +67,7 @@ export interface Repositorio {
 
   /* Tentativas (só inserção) */
   registrarTentativa(tentativa: Omit<Tentativa, 'id' | 'criado_em'>): Promise<Tentativa>
+  getTentativas(usuarioId: UsuarioId): Promise<Tentativa[]>
   getTentativasDaSessao(sessaoId: SessaoId): Promise<Tentativa[]>
 
   /* Marcações de erro (caderno de erros) */
