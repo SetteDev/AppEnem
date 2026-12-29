@@ -20,7 +20,6 @@ export const DIAS_ORDEM: DiaProva[] = [1, 2]
 
 export type RegraDiaProva = {
   areas: string
-  duracao: string
   minutos: number
 }
 
@@ -35,43 +34,23 @@ const AREAS_DIA: Record<'ate2016' | 'desde2017', Record<DiaProva, [string, strin
   },
 }
 
-const REGRAS_DIA: Record<'ate2016' | 'desde2017', Record<DiaProva, RegraDiaProva>> = {
-  ate2016: {
-    1: {
-      areas: AREAS_DIA.ate2016[1].join(' e '),
-      duracao: '05:00',
-      minutos: 300,
-    },
-    2: {
-      areas: AREAS_DIA.ate2016[2].join(' e '),
-      duracao: '05:30',
-      minutos: 330,
-    },
-  },
-  desde2017: {
-    1: {
-      areas: AREAS_DIA.desde2017[1].join(' e '),
-      duracao: '05:30',
-      minutos: 330,
-    },
-    2: {
-      areas: AREAS_DIA.desde2017[2].join(' e '),
-      duracao: '05:00',
-      minutos: 300,
-    },
-  },
+const DURACAO_DIA: Record<DiaProva, number> = {
+  1: 270,
+  2: 300,
 }
 
 /**
  * Regra única de áreas e duração por edição e dia (docs/sessoes.md):
- * 2009–2016: 1° dia Humanas + Natureza em 5 h; 2° dia Linguagens +
- * Matemática em 5 h30 (sem citar Redação, que fica no módulo próprio).
- * 2017 em diante segue o formato atual: 5 h30 no 1° dia e 5 h no 2°.
- * A prova objetiva cobre só as 90 questões do dia.
+ * duração fixa de 4h30 no 1º dia e 5h no 2º, independente da edição
+ * (decisão do dono 2026-12-28). As áreas seguem a edição; a prova cobre só
+ * as 90 questões objetivas do dia e a redação fica no módulo próprio.
  */
 export function regraDoDia(ano: number | null, dia: DiaProva): RegraDiaProva {
   const faixa = ano !== null && ano <= 2016 ? 'ate2016' : 'desde2017'
-  return REGRAS_DIA[faixa][dia]
+  return {
+    areas: AREAS_DIA[faixa][dia].join(' e '),
+    minutos: DURACAO_DIA[dia],
+  }
 }
 
 /** Áreas objetivas do dia, na ordem em que aparecem no caderno (docs/sessoes.md). */
@@ -178,6 +157,14 @@ export function formatarRelogio(segundos: number): string {
   const minutos = Math.floor((total % 3600) / 60)
   const restantes = total % 60
   return [horas, minutos, restantes].map((valor) => String(valor).padStart(2, '0')).join(':')
+}
+
+/** Formata minutos em HH:MM (ex.: 270 → "04:30"), usado na duração do dia. */
+export function formatarDuracaoMinutos(minutos: number): string {
+  const total = Math.max(0, Math.floor(minutos))
+  const horas = Math.floor(total / 60)
+  const restantes = total % 60
+  return [horas, restantes].map((valor) => String(valor).padStart(2, '0')).join(':')
 }
 
 /**

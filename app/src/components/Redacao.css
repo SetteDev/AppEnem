@@ -294,7 +294,7 @@
   border-radius: var(--radius-md);
   corner-shape: superellipse(1.3);
   background: var(--color-surface-alt);
-  animation: redacao-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: redacao-skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .redacao__skeleton--label {
@@ -398,6 +398,7 @@
 /* Segmento Acervo / Tema livre */
 
 .nova__tabs {
+  position: relative;
   display: grid;
   flex: none;
   grid-template-columns: 1fr 1fr;
@@ -408,9 +409,25 @@
   background: var(--color-surface-alt);
 }
 
+.nova__tabs-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-low);
+  transition: transform var(--motion-short) var(--ease-out);
+  pointer-events: none;
+}
+
 .nova__tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
-  height: 44px;
+  height: 48px;
+  margin-block: -2px;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -426,15 +443,17 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .nova__tab[aria-selected='true'] {
-  background: var(--color-surface);
   color: var(--color-primary);
   font-weight: 700;
-  box-shadow: var(--shadow-low);
+}
+
+.nova__tab:active {
+  transform: scale(0.97);
 }
 
 .nova__pane {
@@ -452,6 +471,9 @@
 .nova__pane--livre {
   overflow: hidden;
 }
+
+/* Troca Acervo ↔ Tema livre: o slide de 18 px nas duas direções é aplicado
+   por `useEntradaPainel` (FLIP em transform), sem opacity nem stagger. */
 
 /* Acervo — busca */
 
@@ -632,7 +654,7 @@
   height: 20px;
   border-radius: var(--radius-xs);
   background: var(--color-surface-alt);
-  animation: redacao-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: redacao-skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .nova__state {
@@ -730,5 +752,77 @@
 
   .nova__chip:hover:not([aria-pressed='true']) {
     background: color-mix(in srgb, var(--color-surface) 82%, var(--color-border));
+  }
+}
+
+/* Feedback de toque e cor/contorno em tokens (§10), sem reintroduzir sombra animada. */
+.redacao__back,
+.redacao__row-btn,
+.redacao__radar,
+.nova__row-btn {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.redacao__back:active {
+  transform: scale(0.97);
+}
+
+.redacao__row-btn:active,
+.redacao__radar:active,
+.nova__row-btn:active {
+  transform: scale(0.99);
+}
+
+.nova__chip {
+  position: relative;
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
+}
+
+/* Alvo de 48 px para chip visual de 44 px (gap de 8 px preservado). */
+.nova__chip::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.nova__chip:active {
+  transform: scale(0.97);
+}
+
+.nova__busca {
+  height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redacao__back,
+  .redacao__row-btn,
+  .redacao__radar,
+  .nova__row-btn,
+  .nova__chip,
+  .nova__tabs-pill,
+  .nova__tab,
+  .nova__busca {
+    transition: none;
+  }
+
+  .redacao__back:active,
+  .redacao__row-btn:active,
+  .redacao__radar:active,
+  .nova__row-btn:active,
+  .nova__chip:active,
+  .nova__tab:active {
+    transform: none;
+  }
+
+  .redacao__skeleton,
+  .nova__skeleton {
+    animation: none;
+    opacity: 0.6;
   }
 }

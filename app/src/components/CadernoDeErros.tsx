@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   getUltimaTentativaAcerto,
   getUltimaTentativaErrada,
@@ -9,6 +9,7 @@ import type { MarcacaoErro, Questao, RespostaRascunho, Revisao } from '../data'
 import type { NavigationTarget, RouteId } from '../nav/routes'
 import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
+import { Contador } from './Contador'
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -19,6 +20,7 @@ import {
   SubjectIcon,
 } from './icons'
 import { CadernoRevisao, type ModoRevisaoCaderno } from './CadernoRevisao'
+import { prefersReducedMotion } from './sheetDrag'
 import { QuestaoRevisada } from './QuestaoRevisada'
 import { carenciaDe, proximaRevisaoEm } from './marcacoes'
 import {
@@ -81,8 +83,8 @@ function tituloItem(item: ItemCaderno) {
   return item.questao ? `${base} · ENEM ${item.questao.ano}` : base
 }
 
-function pluralQuestoes(total: number) {
-  return `${total} quest${total === 1 ? 'ão' : 'ões'} já revisada${total === 1 ? '' : 's'}`
+function rotuloRevisadas(total: number) {
+  return `quest${total === 1 ? 'ão' : 'ões'} já revisada${total === 1 ? '' : 's'}`
 }
 
 function dataCurta(iso: string) {
@@ -133,7 +135,9 @@ export function CadernoDeErros({
   const [agora, setAgora] = useState(() => Date.now())
   const [filtros, setFiltros] = useState<FiltrosAplicados | null>(null)
   const [filtrosAberto, setFiltrosAberto] = useState(false)
+  const [filtrosFecharSignal, setFiltrosFecharSignal] = useState(0)
   const [detalhe, setDetalhe] = useState<ItemCaderno | null>(null)
+  const [detalheFecharSignal, setDetalheFecharSignal] = useState(0)
   const [revisaoFluxo, setRevisaoFluxo] = useState<{
     modo: ModoRevisaoCaderno
     questoes: Questao[]
@@ -148,11 +152,16 @@ export function CadernoDeErros({
   const alvoRevisaoRef = useRef<string | null>(null)
   const [alvoTratado, setAlvoTratado] = useState<string | null>(null)
   const [origemInicioFluxo, setOrigemInicioFluxo] = useState(false)
+  const listaRef = useRef<HTMLUListElement | null>(null)
+  const posicoesListaRef = useRef<Map<string, number> | null>(null)
+  const flipTimerRef = useRef<number | null>(null)
 
-  const recarregarDados = useCallback(async () => {
+  const recarregarDados = useCallback(async (silencioso = false) => {
     const recargaId = ++recargaIdRef.current
-    setCarregando(true)
-    setErro(false)
+    if (!silencioso) {
+      setCarregando(true)
+      setErro(false)
+    }
     try {
       const [revisoesCarregadas, questoesCarregadas] = await Promise.all([
         repositorio.getRevisoes(USUARIO_DESENVOLVIMENTO),
@@ -165,7 +174,7 @@ export function CadernoDeErros({
     } catch {
       if (recargaId === recargaIdRef.current) setErro(true)
     } finally {
-      if (recargaId === recargaIdRef.current) setCarregando(false)
+      if (recargaId === recargaIdRef.current && !silencioso) setCarregando(false)
     }
   }, [])
 
@@ -219,7 +228,8 @@ export function CadernoDeErros({
 
   useEffect(() => {
     if (!onRegisterBackHandler) return
-    if (!lista && !emFluxo && !emLeitura) {
+    const temOverlay = detalhe !== null || filtrosAberto
+    if (!lista && !emFluxo && !emLeitura && !temOverlay) {
       if (origemInicioProgresso) {
         onRegisterBackHandler(() => {
           onNavigate?.('inicio', { tipo: 'inicio_progresso' })
@@ -231,6 +241,14 @@ export function CadernoDeErros({
       return
     }
     onRegisterBackHandler(() => {
+      if (detalhe) {
+        setDetalheFecharSignal((valor) => valor + 1)
+        return true
+      }
+      if (filtrosAberto) {
+        setFiltrosFecharSignal((valor) => valor + 1)
+        return true
+      }
       if (emLeitura) {
         setQuestaoRevisada(null)
         return true
@@ -248,6 +266,8 @@ export function CadernoDeErros({
     lista,
     emFluxo,
     emLeitura,
+    detalhe,
+    filtrosAberto,
     origemInicioProgresso,
     onNavigate,
     onRegisterBackHandler,
@@ -346,9 +366,71 @@ export function CadernoDeErros({
     return filtrados
   }, [itensBase, filtros, lista])
 
+  const capturarPosicoesLista = useCallback(() => {
+    const mapa = new Map<string, number>()
+    document.querySelectorAll<HTMLElement>('.caderno [data-questao-id]').forEach((el) => {
+      const id = el.dataset.questaoId
+      if (id) mapa.set(id, el.getBoundingClientRect().top)
+    })
+    posicoesListaRef.current = mapa.size > 0 ? mapa : null
+  }, [])
+
+  // Reordenação por FLIP (lista "Ver todas" e mini-cards do hub): só transform.
+  useLayoutEffect(() => {
+    const antigas = posicoesListaRef.current
+    posicoesListaRef.current = null
+    if (!antigas || prefersReducedMotion()) return
+    const animados: HTMLElement[] = []
+    document.querySelectorAll<HTMLElement>('.caderno [data-questao-id]').forEach((el) => {
+      const id = el.dataset.questaoId
+      if (!id) return
+      const antes = antigas.get(id)
+      if (antes === undefined) return
+      const delta = antes - el.getBoundingClientRect().top
+      if (Math.abs(delta) < 1) return
+      el.style.transition = 'none'
+      el.style.transform = `translateY(${delta}px)`
+      el.style.zIndex = '1'
+      animados.push(el)
+    })
+    if (animados.length === 0) return
+    const raf = requestAnimationFrame(() => {
+      for (const el of animados) {
+        el.style.transition = 'transform var(--motion-medium) var(--ease-out)'
+        el.style.transform = ''
+      }
+    })
+    if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current)
+    flipTimerRef.current = window.setTimeout(() => {
+      flipTimerRef.current = null
+      for (const el of animados) {
+        el.style.removeProperty('transition')
+        el.style.removeProperty('transform')
+        el.style.removeProperty('z-index')
+      }
+    }, 260)
+    return () => cancelAnimationFrame(raf)
+  }, [itensDaLista, dados])
+
+  useEffect(
+    () => () => {
+      if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current)
+    },
+    [],
+  )
+
   const filtrosAtivos = filtros
     ? filtros.motivos.length + filtros.areas.length
     : 0
+
+  const itensParaFiltro = useMemo(
+    () =>
+      itensBase.map((item) => ({
+        marcacoes: item.revisao.marcacoes,
+        area: areaDaQuestao(item.questao),
+      })),
+    [itensBase],
+  )
 
   async function salvarMarcas(item: ItemCaderno, marcas: MarcacaoErro[]) {
     await repositorio.salvarMarcacaoQuestao(
@@ -362,7 +444,8 @@ export function CadernoDeErros({
       proxima_revisao_em: proximaRevisaoEm(item.revisao.ultima_resposta_em, carenciaDe(marcas)),
     })
     setDetalhe(null)
-    await recarregarDados()
+    capturarPosicoesLista()
+    await recarregarDados(true)
   }
 
   function marcasDe(listaItens: ItemCaderno[]) {
@@ -541,7 +624,9 @@ export function CadernoDeErros({
           </button>
           <p className="caderno__list-title">
             {titulo}
-            <span className="caderno__list-count">{itensDaLista.length}</span>
+            <span className="caderno__list-count">
+              <Contador valor={itensDaLista.length} duracao="curta" />
+            </span>
           </p>
           <button type="button" className="caderno__list-filter" onClick={handleFiltrar}>
             <FilterIcon className="caderno__filter-icon" />
@@ -574,15 +659,21 @@ export function CadernoDeErros({
                         : 'Nenhuma questão já revisada ainda.'}
                 </p>
                 {filtrosAtivos > 0 ? (
-                  <Button variant="secondary" onClick={() => setFiltros(null)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      capturarPosicoesLista()
+                      setFiltros(null)
+                    }}
+                  >
                     Limpar filtros
                   </Button>
                 ) : null}
               </div>
             ) : (
-              <ul className="caderno__list-items">
+              <ul className="caderno__list-items" ref={listaRef}>
                 {itensDaLista.map((item) => (
-                  <li key={item.revisao.questao_id}>
+                  <li key={item.revisao.questao_id} data-questao-id={item.revisao.questao_id}>
                     <button
                       type="button"
                       className="caderno__list-item"
@@ -640,6 +731,7 @@ export function CadernoDeErros({
             grupo={grupo}
             diasAtraso={detalhe.diasAtraso}
             diasRestantes={detalhe.diasRestantes}
+            closeSignal={detalheFecharSignal}
             onClose={() => setDetalhe(null)}
             onAbrirQuestao={handleAbrirQuestaoDoDetalhe}
             onSalvar={(marcas) => void salvarMarcas(detalhe, marcas)}
@@ -650,8 +742,11 @@ export function CadernoDeErros({
           <SheetFiltros
             grupo={grupo}
             iniciais={filtros}
+            itensParaFiltro={itensParaFiltro}
+            closeSignal={filtrosFecharSignal}
             onClose={() => setFiltrosAberto(false)}
             onAplicar={(novos) => {
+              capturarPosicoesLista()
               setFiltros(novos.motivos.length + novos.areas.length > 0 ? novos : null)
               setFiltrosAberto(false)
             }}
@@ -695,7 +790,9 @@ export function CadernoDeErros({
         ) : (
           <article className="caderno__hero">
             <div className="caderno__hero-row">
-              <span className="caderno__hero-number">{totalVencidas}</span>
+              <span className="caderno__hero-number">
+                <Contador valor={totalVencidas} duracao="curta" />
+              </span>
               <span className="caderno__hero-label">
                 {totalVencidas === 1 ? 'revisão vencida' : 'revisões vencidas'}
               </span>
@@ -719,8 +816,13 @@ export function CadernoDeErros({
           <button type="button" className="caderno__pending" onClick={handleSemClassificacao}>
             <AlertIcon filled={false} className="caderno__pending-icon" />
             <span className="caderno__pending-text">
-              {dados.semClassificacaoTotal} erro
-              {dados.semClassificacaoTotal === 1 ? '' : 's'} sem classificação
+              <span>
+                <span className="caderno__pending-num">
+                  <Contador valor={dados.semClassificacaoTotal} duracao="curta" /> erro
+                  {dados.semClassificacaoTotal === 1 ? '' : 's'}
+                </span>{' '}
+                sem classificação
+              </span>
               <span className="caderno__pending-hint">Toque para classificar</span>
             </span>
             <ChevronIcon className="caderno__chevron" />
@@ -732,7 +834,9 @@ export function CadernoDeErros({
             <div className="caderno__section-head">
               <h2 className="caderno__section-title" id="caderno-vencidas">
                 Vencidas
-                <span className="caderno__section-count">{totalVencidas}</span>
+                <span className="caderno__section-count">
+                  <Contador valor={totalVencidas} duracao="curta" />
+                </span>
               </h2>
               <button
                 type="button"
@@ -748,6 +852,7 @@ export function CadernoDeErros({
                   key={item.revisao.questao_id}
                   type="button"
                   className="caderno__mini"
+                  data-questao-id={item.revisao.questao_id}
                   onClick={() => handleToqueItem(item)}
                 >
                   <IconeArea questao={item.questao} />
@@ -776,7 +881,9 @@ export function CadernoDeErros({
             <div className="caderno__section-head">
               <h2 className="caderno__section-title" id="caderno-proximas">
                 Próximas
-                <span className="caderno__section-count">{totalProximas}</span>
+                <span className="caderno__section-count">
+                  <Contador valor={totalProximas} duracao="curta" />
+                </span>
               </h2>
               <button
                 type="button"
@@ -792,6 +899,7 @@ export function CadernoDeErros({
                   key={item.revisao.questao_id}
                   type="button"
                   className="caderno__mini caderno__mini--calm"
+                  data-questao-id={item.revisao.questao_id}
                   onClick={() => handleToqueItem(item)}
                 >
                   <IconeArea questao={item.questao} />
@@ -822,7 +930,9 @@ export function CadernoDeErros({
             className="caderno__quiet-link"
             onClick={() => setLista('revisadas')}
           >
-            <span>{pluralQuestoes(totalRevisadas)}</span>
+            <span>
+              <Contador valor={totalRevisadas} duracao="curta" /> {rotuloRevisadas(totalRevisadas)}
+            </span>
             <ArrowRightIcon className="caderno__quiet-arrow" />
           </button>
         ) : null}
@@ -835,6 +945,7 @@ export function CadernoDeErros({
           grupo={detalheGrupo}
           diasAtraso={detalhe.diasAtraso}
           diasRestantes={detalhe.diasRestantes}
+          closeSignal={detalheFecharSignal}
           onClose={() => setDetalhe(null)}
           onAbrirQuestao={handleAbrirQuestaoDoDetalhe}
           onSalvar={(marcas) => void salvarMarcas(detalhe, marcas)}

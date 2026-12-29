@@ -1,4 +1,5 @@
 import type { EvolucaoSemana } from './inicioProgresso'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import './EvolucaoSemanal.css'
 
 type Props = {
@@ -34,6 +35,8 @@ function construirTrechos(pontos: Ponto[]): Ponto[][] {
 
 export function EvolucaoSemanal({ semanas }: Props) {
   const ativas = semanas.filter((semana) => semana.respondidas > 0).length
+  const { ref, revelado } = useRevelacaoProgresso<SVGSVGElement>('evolucao')
+
   if (ativas < 2) return null
 
   const pontos: Ponto[] = semanas.map((semana, indice) => {
@@ -53,7 +56,8 @@ export function EvolucaoSemanal({ semanas }: Props) {
 
   return (
     <svg
-      className="evolucao__svg"
+      ref={ref}
+      className={`evolucao__svg${revelado ? ' evolucao__svg--entrou' : ''}`}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`Evolução semanal do aproveitamento: ${semanas
@@ -91,6 +95,7 @@ export function EvolucaoSemanal({ semanas }: Props) {
               className="evolucao__area"
             />
             <path
+              pathLength={1}
               d={trecho
                 .map(
                   (ponto, indice) =>

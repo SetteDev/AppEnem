@@ -1,6 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Questao, RespostaRascunho } from '../data'
 import { ArrowBackIcon, CheckIcon, CloseIcon } from './icons'
+import { Contador } from './Contador'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import './MapaSessao.css'
 
 type EstadoMapa = 'branco' | 'rascunho' | 'respondida' | 'acerto' | 'erro' | 'anulada'
@@ -119,6 +121,7 @@ export function MapaSessao({
     return indiceAtual
   })
   const [secaoKey] = useState(() => Math.random().toString(36).slice(2, 8))
+  const mapaReveal = useRevelacaoProgresso<HTMLDivElement>('mapa')
 
   const estados = useMemo(
     () =>
@@ -247,7 +250,7 @@ export function MapaSessao({
   }
 
   return (
-    <div className="mapa-sessao">
+    <div className={`mapa-sessao${mapaReveal.revelado ? '' : ' mapa-sessao--entrando'}`} ref={mapaReveal.ref}>
       <header className="mapa-sessao__header">
         <button
           type="button"
@@ -276,9 +279,11 @@ export function MapaSessao({
         >
           <div className="mapa-sessao__summary">
             <span className="mapa-sessao__answered">
-              {respondidas}/{totalResumo} respondidas
+              <Contador valor={respondidas} duracao="curta" />/{totalResumo} respondidas
             </span>
-            <strong className="mapa-sessao__percent">{pct}%</strong>
+            <strong className="mapa-sessao__percent">
+              <Contador valor={pct} duracao="curta" formatar={(n) => `${n}%`} />
+            </strong>
           </div>
 
           <div
@@ -291,7 +296,7 @@ export function MapaSessao({
               variante === 'prova' ? 'Progresso da prova' : 'Progresso da sessão'
             }
           >
-            <span style={{ width: `${pct}%` }} />
+            <span style={{ transform: `scaleX(${mapaReveal.revelado ? pct / 100 : 0})` }} />
           </div>
 
           <div className="mapa-sessao__filters" role="group" aria-label="Filtrar questões">

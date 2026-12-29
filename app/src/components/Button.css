@@ -12,9 +12,9 @@
   letter-spacing: 0.01em;
   cursor: pointer;
   transition:
-    transform 90ms var(--ease-out),
-    opacity 120ms var(--ease-out),
-    background-color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .button:active {
@@ -57,5 +57,15 @@
 @media (hover: hover) and (pointer: fine) {
   .button--primary:hover {
     opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
   }
 }

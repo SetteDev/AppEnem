@@ -1,6 +1,8 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { MarcacaoErro, Questao, RespostaRascunho } from '../data'
 import { ArrowBackIcon, ChevronIcon } from './icons'
+import { Contador } from './Contador'
+import { prefersReducedMotion } from './sheetDrag'
 import { estimarTri, formatarTri } from './triEstimada'
 import './ConclusaoSessao.css'
 
@@ -186,6 +188,14 @@ export function ConclusaoSessao({
     return { ...segmento, dash, offset }
   })
 
+  const [entrou, setEntrou] = useState(false)
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const id = requestAnimationFrame(() => setEntrou(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
   return (
     <div className="conclusao-sessao">
       <header className="conclusao__header">
@@ -206,7 +216,15 @@ export function ConclusaoSessao({
           <section className="conclusao__overview" aria-label={ariaResumo}>
           <div className="conclusao__hero">
             <div className="conclusao__donut">
-              <svg viewBox="0 0 108 108" className="conclusao__donut-svg" aria-hidden="true">
+              <svg
+                viewBox="0 0 108 108"
+                className="conclusao__donut-svg"
+                style={{
+                  opacity: entrou ? 1 : 0,
+                  transform: entrou ? 'scale(1)' : 'scale(0.96)',
+                }}
+                aria-hidden="true"
+              >
                 {geral.total === 0 ? (
                   <>
                     <circle
@@ -255,11 +273,22 @@ export function ConclusaoSessao({
                   </>
                 )}
               </svg>
-              <span className="conclusao__donut-value">{pctGeral}%</span>
+              <span className="conclusao__donut-value">
+                <Contador
+                  valor={pctGeral}
+                  inicial={0}
+                  duracao="longa"
+                  formatar={(n) => `${n}%`}
+                />
+              </span>
             </div>
             <div className="conclusao__score">
               <p className="conclusao__score-value">
-                {acertosTotais}/{geral.total}
+                <Contador valor={acertosTotais} inicial={0} duracao="longa" />
+                <span aria-hidden="true">/{geral.total}</span>
+                <span className="conclusao__sr-only">
+                  {acertosTotais}/{geral.total}
+                </span>
               </p>
               <p className="conclusao__score-label">acertos totais</p>
             </div>
@@ -341,7 +370,11 @@ export function ConclusaoSessao({
                       </strong>
                     </div>
                   ) : null}
-                  <div className="conclusao__bar" aria-hidden="true">
+                  <div
+                    className="conclusao__bar"
+                    style={{ transform: entrou ? 'scaleX(1)' : 'scaleX(0)' }}
+                    aria-hidden="true"
+                  >
                     {segmentosDisciplina.map((segmento) =>
                       segmento.valor > 0 ? (
                         <span

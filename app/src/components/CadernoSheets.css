@@ -4,12 +4,12 @@
 .caderno-sheet {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding-bottom: var(--space-6);
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
 }
 
 .caderno-sheet--filtros {
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .caderno-sheet__head {
@@ -22,12 +22,13 @@
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
   font-weight: 700;
-  line-height: 1.625rem;
+  line-height: 1.5rem;
 }
 
 .caderno-sheet__clear {
+  position: relative;
   margin-left: auto;
   padding: var(--space-1) 0 var(--space-1) var(--space-3);
   border: 0;
@@ -41,12 +42,22 @@
   touch-action: manipulation;
 }
 
+.caderno-sheet__clear::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.caderno-sheet__clear:active {
+  transform: scale(0.97);
+}
+
 .caderno-sheet__sub {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin: calc(-1 * var(--space-3)) 0 0;
+  gap: var(--space-2);
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -62,22 +73,32 @@
 }
 
 .caderno-sheet__section {
-  margin: var(--space-2) 0 calc(-1 * var(--space-1));
+  margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.25rem;
+  line-height: 1.3125rem;
+}
+
+.caderno-sheet__section + .caderno-sheet__grid {
+  margin-top: -4px;
+}
+
+.caderno-sheet__grid + .caderno-sheet__section {
+  margin-top: 8px;
 }
 
 .caderno-sheet__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
 .caderno-sheet__chip {
+  position: relative;
   display: flex;
+  min-width: 0;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -91,16 +112,26 @@
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25rem;
+  overflow-wrap: anywhere;
   text-align: center;
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 120ms var(--ease-out),
-    color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
 }
 
-.caderno-sheet__chip:active {
+/* Alvo de 48 px para chip visual de 44 px sem invadir o gap de 8 px. */
+.caderno-sheet__chip::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.caderno-sheet__chip:active:not(:disabled) {
   background: var(--color-surface-alt);
+  transform: scale(0.97);
 }
 
 .caderno-sheet__chip--wide {
@@ -150,7 +181,10 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .caderno-sheet__btn:disabled {
@@ -160,6 +194,7 @@
 
 .caderno-sheet__btn:disabled:active {
   background: var(--color-surface);
+  transform: none;
 }
 
 .caderno-sheet__btn--primary:disabled:active {
@@ -171,8 +206,10 @@
   color: var(--color-on-primary);
 }
 
-.caderno-sheet__btn--primary:active {
-  background: var(--color-primary-strong);
+.caderno-sheet__btn--primary:active:not(:disabled) {
+  background: var(--color-primary);
+  opacity: 0.95;
+  transform: scale(0.98);
 }
 
 .caderno-sheet__btn--ghost {
@@ -181,11 +218,39 @@
   color: var(--color-text);
 }
 
-.caderno-sheet__btn--ghost:active {
+.caderno-sheet__btn--ghost:active:not(:disabled) {
   background: var(--color-surface-alt);
+  transform: scale(0.98);
 }
 
 .caderno-sheet__btn--ghost:disabled {
   background: var(--color-surface);
   color: var(--color-text-muted);
+}
+.caderno-sheet__encontradas {
+  margin: -4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.caderno-sheet__clear {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caderno-sheet__chip,
+  .caderno-sheet__btn,
+  .caderno-sheet__clear {
+    transition: none;
+  }
+
+  .caderno-sheet__chip:active,
+  .caderno-sheet__btn:active,
+  .caderno-sheet__clear:active {
+    transform: none;
+  }
 }

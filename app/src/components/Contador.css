@@ -1,0 +1,63 @@
+.contador {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  --contador-dur: var(--motion-long);
+}
+
+.contador--rapida {
+  --contador-dur: var(--motion-short);
+}
+
+.contador--curta {
+  --contador-dur: var(--motion-medium);
+}
+
+.contador--longa {
+  --contador-dur: var(--motion-long);
+}
+
+.contador__visivel {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* Janela de 1 linha: overflow: clip não cria scroll container, preservando a baseline. */
+.contador__janela {
+  display: inline-block;
+  height: 1lh;
+  line-height: 1lh;
+  overflow: clip;
+  vertical-align: baseline;
+}
+
+.contador__coluna {
+  display: block;
+  transition: transform var(--contador-dur) var(--ease-out);
+}
+
+.contador__digito {
+  display: block;
+  height: 1lh;
+  line-height: 1lh;
+}
+
+.contador__fixo {
+  display: inline-block;
+  height: 1lh;
+  line-height: 1lh;
+}
+
+.contador__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contador__coluna {
+    transition: none;
+  }
+}

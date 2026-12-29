@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -8,17 +9,20 @@ import {
 import type { PropostaRedacao } from '../data'
 import { Button } from './Button'
 import { ArrowBackIcon, CloseIcon, ZoomInIcon } from './icons'
+import { prefersReducedMotion } from './sheetDrag'
 import { subtituloProposta, type ModoRedacao } from './redacaoFormat'
 import './PropostaPrevia.css'
 
 export type PropostaPreviaProps = {
   proposta: PropostaRedacao
   modo: ModoRedacao
+  fecharSignal?: number
   lightboxAberto: boolean
   onAbrirLightbox: () => void
   onFecharLightbox: () => void
   onVoltar: () => void
   onComecar: () => void
+  lightboxCloseSignal?: number
 }
 
 function rotuloCta(modo: ModoRedacao): string {
@@ -28,18 +32,42 @@ function rotuloCta(modo: ModoRedacao): string {
 export function PropostaPrevia({
   proposta,
   modo,
+  fecharSignal,
   lightboxAberto,
   onAbrirLightbox,
   onFecharLightbox,
   onVoltar,
   onComecar,
+  lightboxCloseSignal,
 }: PropostaPreviaProps) {
   const subtitulo = subtituloProposta(proposta)
+  const [fechandoLightbox, setFechandoLightbox] = useState(false)
+  const signalRef = useRef(fecharSignal ?? 0)
+  const onVoltarRef = useRef(onVoltar)
+
+  useEffect(() => {
+    onVoltarRef.current = onVoltar
+  }, [onVoltar])
+
+  const solicitarVoltar = useCallback(() => {
+    onVoltarRef.current()
+  }, [])
+
+  useEffect(() => {
+    if (fecharSignal === undefined || fecharSignal === signalRef.current) return
+    signalRef.current = fecharSignal
+    solicitarVoltar()
+  }, [fecharSignal, solicitarVoltar])
+
+  function abrirLightbox() {
+    setFechandoLightbox(false)
+    onAbrirLightbox()
+  }
 
   return (
     <section className="redacao previa-proposta" aria-label={proposta.titulo}>
       <header className="previa-proposta__header">
-        <button type="button" className="redacao__back" aria-label="Voltar" onClick={onVoltar}>
+        <button type="button" className="redacao__back" aria-label="Voltar" onClick={solicitarVoltar}>
           <ArrowBackIcon className="redacao__back-icon" />
         </button>
         <div className="previa-proposta__heading">
@@ -51,9 +79,13 @@ export function PropostaPrevia({
       <main className="previa-proposta__scroll">
         <button
           type="button"
-          className="previa-proposta__sheet-btn"
+          className={`previa-proposta__sheet-btn${
+            lightboxAberto && !fechandoLightbox
+              ? ' previa-proposta__sheet-btn--vazio'
+              : ''
+          }`}
           aria-label="Ampliar folha da proposta"
-          onClick={onAbrirLightbox}
+          onClick={abrirLightbox}
         >
           <FolhaProposta proposta={proposta} />
         </button>
@@ -71,7 +103,12 @@ export function PropostaPrevia({
       </footer>
 
       {lightboxAberto ? (
-        <PropostaLightbox proposta={proposta} onFechar={onFecharLightbox} />
+        <PropostaLightbox
+          proposta={proposta}
+          closeSignal={lightboxCloseSignal}
+          onIniciarFechamento={() => setFechandoLightbox(true)}
+          onFechar={onFecharLightbox}
+        />
       ) : null}
     </section>
   )
@@ -130,36 +167,49 @@ export function FolhaProposta({ proposta }: { proposta: PropostaRedacao }) {
   )
 }
 
-/* --------------------- Lightbox com pinça, pan e double-tap --------------------- */
+/* ------------------- Folha com zoom: pinça, pan e double-tap ------------------- */
 
 const MIN_SCALE = 1
 const MAX_SCALE = 4
 const DOUBLE_TAP_SCALE = 2
 const DOUBLE_TAP_MS = 300
 const DOUBLE_TAP_DIST = 24
+const LIGHTBOX_SAIDA_MS = 220
+
+type ZoomTransform = { scale: number; x: number; y: number }
 
 function clamp(valor: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, valor))
 }
 
-function distanciaToques(a: { clientX: number; clientY: number }, b: { clientX: number; clientY: number }): number {
+function distanciaToques(
+  a: { clientX: number; clientY: number },
+  b: { clientX: number; clientY: number },
+): number {
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
 }
 
-export function PropostaLightbox({
+/**
+ * Folha da proposta com zoom: double-tap alterna 1× ↔ 2× com transição por
+ * `transform` (`--motion-short`); pinça e arrasto seguem o dedo 1:1 (transição
+ * desligada durante o gesto). Usada no lightbox e no modal "Ver proposta".
+ */
+export function FolhaZoomavel({
   proposta,
-  onFechar,
+  variante,
+  bloqueado = false,
 }: {
   proposta: PropostaRedacao
-  onFechar: () => void
+  variante: 'lightbox' | 'modal'
+  bloqueado?: boolean
 }) {
   const stageRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLDivElement | null>(null)
+  const [transform, setTransform] = useState<ZoomTransform>({ scale: 1, x: 0, y: 0 })
+  const transformRef = useRef<ZoomTransform>({ scale: 1, x: 0, y: 0 })
+  const [gestoAtivo, setGestoAtivo] = useState(false)
 
-  const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 })
-  const transformRef = useRef({ scale: 1, x: 0, y: 0 })
-
-  function atualizarTransform(proximo: { scale: number; x: number; y: number }) {
+  function atualizarTransform(proximo: ZoomTransform) {
     transformRef.current = proximo
     setTransform(proximo)
   }
@@ -182,14 +232,6 @@ export function PropostaLightbox({
   } | null>(null)
 
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null)
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onFechar()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onFechar])
 
   function limitarOffset(scale: number, x: number, y: number): { x: number; y: number } {
     const stage = stageRef.current
@@ -239,6 +281,7 @@ export function PropostaLightbox({
       Math.hypot(x - anterior.x, y - anterior.y) < DOUBLE_TAP_DIST
     ) {
       lastTapRef.current = null
+      setGestoAtivo(false)
       if (transformRef.current.scale > 1.05) {
         atualizarTransform({ scale: 1, x: 0, y: 0 })
       } else {
@@ -251,6 +294,7 @@ export function PropostaLightbox({
   }
 
   function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
+    if (bloqueado) return
     if (event.touches.length === 2) {
       const [t1, t2] = [event.touches[0], event.touches[1]]
       pinchRef.current = {
@@ -263,10 +307,12 @@ export function PropostaLightbox({
       }
       lastTapRef.current = null
       panRef.current = null
+      setGestoAtivo(true)
     }
   }
 
   function handleTouchMove(event: ReactTouchEvent<HTMLDivElement>) {
+    if (bloqueado) return
     if (event.touches.length === 2 && pinchRef.current) {
       const [t1, t2] = [event.touches[0], event.touches[1]]
       const dist = distanciaToques(t1, t2)
@@ -288,16 +334,18 @@ export function PropostaLightbox({
   function handleTouchEnd(event: ReactTouchEvent<HTMLDivElement>) {
     if (event.touches.length < 2) {
       pinchRef.current = null
+      if (!panRef.current) setGestoAtivo(false)
     }
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (pinchRef.current) return
+    if (bloqueado || pinchRef.current) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
 
     if (registrarToqueDuplo(event.clientX, event.clientY)) return
 
     if (transformRef.current.scale > 1) {
+      setGestoAtivo(true)
       panRef.current = {
         pointerId: event.pointerId,
         startX: event.clientX,
@@ -325,54 +373,145 @@ export function PropostaLightbox({
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId)
       }
+      if (!pinchRef.current) setGestoAtivo(false)
     }
   }
+
+  const ampliado = transform.scale > 1
+
+  return (
+    <div
+      ref={stageRef}
+      className={`folha-zoom folha-zoom--${variante}`}
+      style={{ touchAction: ampliado || gestoAtivo ? 'none' : 'pan-y' }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
+      <div
+        ref={canvasRef}
+        className="folha-zoom__canvas"
+        data-gesto={gestoAtivo ? 'true' : 'false'}
+        style={{
+          transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`,
+        }}
+      >
+        {proposta.imagem_webp ? (
+          <img
+            src={proposta.imagem_webp}
+            alt={`Folha da proposta: ${proposta.titulo}`}
+            className="previa-proposta__img"
+            draggable={false}
+          />
+        ) : (
+          <FolhaProposta proposta={proposta} />
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* --------------------- Lightbox (fundo desfocado, sem FLIP) --------------------- */
+
+export function PropostaLightbox({
+  proposta,
+  onFechar,
+  onIniciarFechamento,
+  closeSignal,
+}: {
+  proposta: PropostaRedacao
+  onFechar: () => void
+  onIniciarFechamento?: () => void
+  closeSignal?: number
+}) {
+  const painelRef = useRef<HTMLDivElement | null>(null)
+  const timerSaidaRef = useRef<number | null>(null)
+  const fechandoRef = useRef(false)
+  const signalRef = useRef(closeSignal ?? 0)
+  const onFecharRef = useRef(onFechar)
+  const onIniciarFechamentoRef = useRef(onIniciarFechamento)
+
+  const [saindo, setSaindo] = useState(false)
+
+  useEffect(() => {
+    onFecharRef.current = onFechar
+    onIniciarFechamentoRef.current = onIniciarFechamento
+  }, [onFechar, onIniciarFechamento])
+
+  useEffect(
+    () => () => {
+      if (timerSaidaRef.current !== null) window.clearTimeout(timerSaidaRef.current)
+    },
+    [],
+  )
+
+  // A folha já nasce no tamanho/posição finais: só o fundo desfocado e o fade
+  // de opacidade animam. Sem FLIP de translate/scale (decisão do dono).
+  const solicitarFechar = useCallback(() => {
+    if (fechandoRef.current) return
+    fechandoRef.current = true
+    onIniciarFechamentoRef.current?.()
+    if (prefersReducedMotion()) {
+      onFecharRef.current()
+      return
+    }
+    if (painelRef.current) painelRef.current.style.pointerEvents = 'none'
+    setSaindo(true)
+    timerSaidaRef.current = window.setTimeout(() => {
+      timerSaidaRef.current = null
+      onFecharRef.current()
+    }, LIGHTBOX_SAIDA_MS)
+  }, [])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        solicitarFechar()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [solicitarFechar])
+
+  useEffect(() => {
+    if (closeSignal === undefined || closeSignal === signalRef.current) return
+    signalRef.current = closeSignal
+    solicitarFechar()
+  }, [closeSignal, solicitarFechar])
+
+  const estado = saindo ? 'closed' : 'open'
 
   return (
     <div
       className="proposta-lightbox"
+      data-state={estado}
       role="dialog"
       aria-modal="true"
       aria-label={`Folha ampliada: ${proposta.titulo}`}
+      onClick={(event) => {
+        if (event.target === event.currentTarget || event.target === painelRef.current) {
+          solicitarFechar()
+        }
+      }}
     >
-      <button
-        type="button"
-        className="proposta-lightbox__close"
-        aria-label="Fechar ampliação"
-        onClick={onFechar}
-      >
-        <CloseIcon className="proposta-lightbox__close-icon" />
-      </button>
-
-      <div
-        ref={stageRef}
-        className="proposta-lightbox__stage"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-      >
-        <div
-          ref={canvasRef}
-          className="proposta-lightbox__canvas"
-          style={{
-            transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`,
-          }}
+      <div ref={painelRef} className="proposta-lightbox__painel" data-state={estado}>
+        <button
+          type="button"
+          className="proposta-lightbox__close"
+          aria-label="Fechar ampliação"
+          onClick={solicitarFechar}
         >
-          {proposta.imagem_webp ? (
-            <img
-              src={proposta.imagem_webp}
-              alt={`Folha da proposta: ${proposta.titulo}`}
-              className="proposta-lightbox__img"
-              draggable={false}
-            />
-          ) : (
-            <FolhaProposta proposta={proposta} />
-          )}
+          <CloseIcon className="proposta-lightbox__close-icon" />
+        </button>
+
+        <div className="proposta-lightbox__flip">
+          <FolhaZoomavel proposta={proposta} variante="lightbox" bloqueado={saindo} />
         </div>
       </div>
     </div>

@@ -3,6 +3,8 @@ import { LIMITE_SESSOES_ABERTAS } from '../data'
 import type { Sessao, SessaoFiltros, Topico } from '../data'
 import { Button } from './Button'
 import { ChevronIcon, PlusIcon } from './icons'
+import { Contador } from './Contador'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import {
   FILTROS_DISCIPLINA,
   formatarData,
@@ -124,6 +126,9 @@ export function EstudoHub({
   const abertas = resumo?.abertas ?? []
   const concluidas = resumo?.concluidas ?? []
   const [principal, ...outrasAbertas] = abertas
+  const hubBarraReveal = useRevelacaoProgresso<HTMLDivElement>(
+    principal ? principal.sessao.id : null,
+  )
   const limiteAtingido = abertas.length >= LIMITE_SESSOES_ABERTAS.estudo
 
   const concluidasFiltradas =
@@ -172,11 +177,13 @@ export function EstudoHub({
                   totalDisciplinas={totalDisciplinas}
                 />
                 <span className="hub__counter">
-                  {principal.respondidas}/{principal.total}
+                  <Contador valor={principal.respondidas} duracao="curta" />
+                  /{principal.total}
                 </span>
               </div>
               <div
                 className="hub__progress"
+                ref={hubBarraReveal.ref}
                 role="progressbar"
                 aria-label="Progresso da sessão"
                 aria-valuemin={0}
@@ -185,11 +192,11 @@ export function EstudoHub({
               >
                 <span
                   style={{
-                    width: `${
-                      principal.total > 0
-                        ? Math.min(100, (principal.respondidas / principal.total) * 100)
+                    transform: `scaleX(${
+                      hubBarraReveal.revelado && principal.total > 0
+                        ? Math.min(1, principal.respondidas / principal.total)
                         : 0
-                    }%`,
+                    })`,
                   }}
                 />
               </div>
@@ -224,7 +231,7 @@ export function EstudoHub({
                       </span>
                     </span>
                     <span className="hub__compact-score">
-                      {item.respondidas}/{item.total}
+                      <Contador valor={item.respondidas} duracao="curta" />/{item.total}
                     </span>
                     <ChevronIcon className="hub__chevron" />
                   </button>
@@ -261,7 +268,7 @@ export function EstudoHub({
             Sessões concluídas
           </h2>
           <span className="hub__history-count">
-            {concluidasFiltradas.length}{' '}
+            <Contador valor={concluidasFiltradas.length} duracao="curta" />{' '}
             {concluidasFiltradas.length === 1 ? 'concluída' : 'concluídas'}
           </span>
         </div>

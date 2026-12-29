@@ -30,6 +30,17 @@
   line-height: 1.25rem;
 }
 
+/* Entrada curta da folha pautada, sem screen__enter. */
+.leitura-folha,
+.leitura-blocos {
+  transition: transform var(--motion-short) var(--ease-out);
+}
+
+.leitura[data-state='entrando'] .leitura-folha,
+.leitura[data-state='entrando'] .leitura-blocos {
+  transform: translateY(6px);
+}
+
 /* Folha pautada idêntica ao editor (Tela 7): pauta de 28px alinhada ao
    line-height de 28px, sem edição e sem controles. */
 .leitura-folha {
@@ -119,6 +130,10 @@
   corner-shape: superellipse(1.3);
   background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.radar-card--evolucao {
+  padding: var(--space-3) var(--space-4);
 }
 
 .radar-card__topo {
@@ -454,4 +469,142 @@
   color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: 1.375rem;
+}
+
+/* ---------------- Movimento funcional do Radar (2.4a, §10) ---------------- */
+
+.radar-pent__completa-area {
+  fill: var(--color-primary);
+  fill-opacity: 0.2;
+}
+
+.radar-pent__esqueleto-area {
+  fill: var(--radar-cor-esqueleto);
+  fill-opacity: 0.25;
+}
+
+.radar-pent__completa-traco {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-draw) var(--ease-in-out);
+}
+
+.radar-pent__esqueleto-solido-traco {
+  fill: none;
+  stroke: var(--radar-cor-esqueleto);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-draw) var(--ease-in-out);
+}
+
+.radar-pent__completa-area,
+.radar-pent__esqueleto-area,
+.radar-pent__esqueleto-traco,
+.radar-pent__rotulo {
+  opacity: 0;
+  transition: opacity var(--motion-long) var(--ease-in-out);
+}
+
+.radar-pent--entrou .radar-pent__completa-traco,
+.radar-pent--entrou .radar-pent__esqueleto-solido-traco {
+  stroke-dashoffset: 0;
+}
+
+.radar-pent--entrou .radar-pent__completa-area,
+.radar-pent--entrou .radar-pent__esqueleto-area,
+.radar-pent--entrou .radar-pent__esqueleto-traco,
+.radar-pent--entrou .radar-pent__rotulo {
+  opacity: 1;
+}
+
+.radar-evo__area {
+  opacity: 0;
+  transition: opacity var(--motion-long) var(--ease-in-out);
+}
+
+.radar-evo__linha {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-draw) var(--ease-in-out);
+}
+
+.radar-evo__ponto,
+.radar-evo__valor,
+.radar-evo__data {
+  opacity: 0;
+  transition: opacity var(--motion-long) var(--ease-in-out);
+}
+
+.radar-evo--entrou .radar-evo__linha {
+  stroke-dashoffset: 0;
+}
+
+.radar-evo--entrou .radar-evo__area,
+.radar-evo--entrou .radar-evo__ponto,
+.radar-evo--entrou .radar-evo__valor,
+.radar-evo--entrou .radar-evo__data {
+  opacity: 1;
+}
+
+.radar-medias__barra > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform var(--motion-long) var(--ease-in-out);
+}
+
+.radar-medias__barra--completa > span {
+  background: var(--color-primary);
+}
+
+.radar-medias__barra--esqueleto > span {
+  background: var(--radar-cor-esqueleto);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leitura-folha,
+  .leitura-blocos {
+    transition: none;
+    transform: none;
+  }
+
+  .radar-pent__completa-traco,
+  .radar-pent__esqueleto-solido-traco,
+  .radar-pent__completa-area,
+  .radar-pent__esqueleto-area,
+  .radar-pent__esqueleto-traco,
+  .radar-pent__rotulo,
+  .radar-evo__area,
+  .radar-evo__linha,
+  .radar-evo__ponto,
+  .radar-evo__valor,
+  .radar-evo__data,
+  .radar-medias__barra > span {
+    transition: none;
+  }
+
+  .radar-pent__completa-traco,
+  .radar-pent__esqueleto-solido-traco,
+  .radar-evo__linha {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .radar-pent__completa-area,
+  .radar-pent__esqueleto-area,
+  .radar-pent__esqueleto-traco,
+  .radar-pent__rotulo,
+  .radar-evo__area,
+  .radar-evo__ponto,
+  .radar-evo__valor,
+  .radar-evo__data {
+    opacity: 1 !important;
+  }
 }

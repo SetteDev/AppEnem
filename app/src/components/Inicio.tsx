@@ -12,6 +12,7 @@ import type {
 import type { NavigationTarget, RouteId } from '../nav/routes'
 import type { BackHandler } from '../nav/useNavigation'
 import { AnelProgresso } from './AnelProgresso'
+import { Contador } from './Contador'
 import { Button } from './Button'
 import { Card } from './Card'
 import { Flame } from './Flame'
@@ -370,6 +371,10 @@ export function Inicio({
       <header className="home__intro">
         <div className="home__top">
           <div className="home__mode" role="group" aria-label="Modo de estudo">
+            <span
+              className={`home__mode-pill${survivalMode ? ' home__mode-pill--survival' : ''}`}
+              aria-hidden="true"
+            />
             <button
               type="button"
               className="home__mode-option"
@@ -556,7 +561,8 @@ export function Inicio({
                         <div className="home__session-head">
                           <h3 className="home__session-title">{detalhes.titulo}</h3>
                           <span className="home__session-count">
-                            {detalhes.respondidas} / {detalhes.total}
+                            <Contador valor={detalhes.respondidas} duracao="curta" /> /{' '}
+                            {detalhes.total}
                           </span>
                         </div>
                         <div
@@ -607,7 +613,8 @@ export function Inicio({
                   <div className="home__session-head">
                     <h3 className="home__session-title">{provaResumo.titulo}</h3>
                     <span className="home__session-count">
-                      {provaResumo.respondidas} / {provaResumo.total}
+                      <Contador valor={provaResumo.respondidas} duracao="curta" /> /{' '}
+                      {provaResumo.total}
                     </span>
                   </div>
                   <div
@@ -666,11 +673,18 @@ export function Inicio({
                     <dl className="home__progress-stats">
                       <div className="home__progress-stat">
                         <dt>Questões respondidas</dt>
-                        <dd>{resumoProgresso.respondidas}</dd>
+                        <dd>
+                          <Contador valor={resumoProgresso.respondidas} duracao="curta" />
+                        </dd>
                       </div>
                       <div className="home__progress-stat">
                         <dt>Sessões concluídas</dt>
-                        <dd>{resumoProgresso.sessoesConcluidas}</dd>
+                        <dd>
+                          <Contador
+                            valor={resumoProgresso.sessoesConcluidas}
+                            duracao="curta"
+                          />
+                        </dd>
                       </div>
                     </dl>
                     <Button

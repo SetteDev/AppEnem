@@ -19,7 +19,18 @@
   border-radius: 13px;
   background: var(--toast-bg);
   box-shadow: var(--shadow-medium);
-  animation: toast-in 220ms var(--ease-out);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform var(--motion-medium) var(--ease-out),
+    opacity var(--motion-medium) var(--ease-out);
+}
+
+.toast[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-duration: var(--motion-short);
+  pointer-events: none;
 }
 
 [data-theme='dark'] .toast {
@@ -61,8 +72,8 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .toast__action:active {
@@ -92,18 +103,6 @@
   animation: toast-progress var(--toast-duration) linear forwards;
 }
 
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes toast-progress {
   from {
     transform: scaleX(1);
@@ -122,7 +121,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .toast {
-    animation: none;
+    transition: none;
+  }
+
+  .toast[data-state='closed'] {
+    transform: none;
+  }
+
+  .toast__action {
+    transition: none;
+  }
+
+  .toast__action:active {
+    transform: none;
   }
 
   .toast__progress-fill {

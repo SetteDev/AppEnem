@@ -78,3 +78,45 @@
 .caderno-rev__foot-space {
   height: var(--space-4);
 }
+
+/* Entrada da faixa e do veredito (§10): transições interrompíveis, sem keyframe. */
+@media (prefers-reduced-motion: no-preference) {
+  .caderno-rev__faixa {
+    transition:
+      opacity var(--motion-short) var(--ease-out),
+      transform var(--motion-short) var(--ease-out);
+  }
+
+  .caderno-rev__faixa-icon,
+  .caderno-rev .study__option-result,
+  .caderno-rev .study__error-option-check {
+    transition:
+      opacity var(--motion-short) var(--ease-out),
+      transform var(--motion-short) var(--ease-out);
+  }
+
+  @starting-style {
+    .caderno-rev__faixa {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .caderno-rev__faixa-icon,
+    .caderno-rev .study__option-result,
+    .caderno-rev .study__error-option-check {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caderno-rev__faixa,
+  .caderno-rev__faixa-icon,
+  .caderno-rev .study__option-result,
+  .caderno-rev .study__error-option-check {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}

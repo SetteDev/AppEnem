@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CorrecaoPorIA, Redacao } from '../data'
+import { BarraProgresso } from './BarraProgresso'
+import { ContadorRevelado } from './Contador'
 import { ArrowBackIcon } from './icons'
+import type { EstadoAnimacaoRedacao } from './useRevelacaoProgresso'
 import {
   competenciasDoCorretor,
   corretoresPrincipais,
@@ -16,6 +19,8 @@ type Props = {
   /** Índice do corretor tocado no botão `Ver análise`. */
   inicial: number
   onVoltar: () => void
+  /** Memória de animações por visita à tela principal (compartilhada com o Resultado). */
+  estadoAnimacao: EstadoAnimacaoRedacao
 }
 
 type TomCompetencia = 'padrao' | 'sucesso' | 'atencao'
@@ -26,7 +31,18 @@ function tomDaNota(nota: number | null | undefined): TomCompetencia {
   return 'padrao'
 }
 
-export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Props) {
+function larguraPillAnalise(total: number): string {
+  if (total <= 0) return '100%'
+  return `calc(${(100 / total).toFixed(4)}% - ${(8 / total).toFixed(4)}px)`
+}
+
+export function AnaliseCorrecao({
+  redacao,
+  corretores,
+  inicial,
+  onVoltar,
+  estadoAnimacao,
+}: Props) {
   const lista = useMemo(() => {
     const principais = corretoresPrincipais(corretores).filter((item) => !item.erro)
     const terceiro = corretores.find((item) => item.papel === 'desempate' && !item.erro)
@@ -42,8 +58,30 @@ export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Prop
   const [selecionado, setSelecionado] = useState(() =>
     lista.length === 0 ? 0 : Math.min(Math.max(inicial, 0), lista.length - 1),
   )
-
+  // Uma animação por corretor ainda não visto nesta visita à tela principal
+  // (igual ao Radar): voltar ao corretor já visto ou fechar/reabrir a Análise
+  // dentro da mesma visita não repete; abrir a tela principal de novo reinicia.
+  const primeiro = lista[Math.min(Math.max(inicial, 0), Math.max(0, lista.length - 1))]
+  const [animandoId, setAnimandoId] = useState<string | null>(
+    () => (primeiro && !estadoAnimacao.vistos.has(primeiro.id) ? primeiro.id : null),
+  )
+  useEffect(() => {
+    if (animandoId) estadoAnimacao.marcarVisto(animandoId)
+  }, [animandoId, estadoAnimacao])
   const corretor = lista[selecionado] ?? null
+  const animar = animandoId !== null && corretor?.id === animandoId
+
+  function selecionarCorretor(indice: number) {
+    const alvo = lista[indice]
+    if (!alvo || alvo.id === corretor?.id) return
+    if (estadoAnimacao.vistos.has(alvo.id)) {
+      setAnimandoId(null)
+    } else {
+      estadoAnimacao.marcarVisto(alvo.id)
+      setAnimandoId(alvo.id)
+    }
+    setSelecionado(indice)
+  }
   const competencias = corretor ? competenciasDoCorretor(corretor, redacao.tipo) : []
   const alvo = competencias.length * 200 || 200
   const total = corretor ? notaTotalNasCompetencias(corretor, competencias) : null
@@ -60,7 +98,20 @@ export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Prop
 
       <div className="resultado__scroll">
         {lista.length > 1 ? (
-          <div className="analise__segmento" role="tablist" aria-label="Escolher corretor">
+          <div
+            className="analise__segmento"
+            role="tablist"
+            aria-label="Escolher corretor"
+            style={{ gridTemplateColumns: `repeat(${lista.length}, minmax(0, 1fr))` }}
+          >
+            <span
+              className="analise__segmento-pill"
+              style={{
+                width: larguraPillAnalise(lista.length),
+                transform: `translateX(${Math.max(0, selecionado) * 100}%)`,
+              }}
+              aria-hidden="true"
+            />
             {lista.map((item, indice) => {
               const posPrincipal = principaisIds.indexOf(item.id)
               const rotulo =
@@ -74,7 +125,7 @@ export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Prop
                   role="tab"
                   aria-selected={indice === selecionado}
                   className="analise__segmento-btn"
-                  onClick={() => setSelecionado(indice)}
+                  onClick={() => selecionarCorretor(indice)}
                 >
                   {rotulo}
                 </button>
@@ -94,7 +145,21 @@ export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Prop
               <div className="analise__resumo-topo">
                 <span className="analise__resumo-rotulo">Nota do corretor</span>
                 <span className="analise__resumo-nota">
-                  <strong>{total ?? '—'}</strong>
+                  <strong>
+                    {total !== null ? (
+                      animar ? (
+                        <ContadorRevelado
+                          valor={total}
+                          chave={`analise:${corretor.id}:total`}
+                          duracao="curta"
+                        />
+                      ) : (
+                        total
+                      )
+                    ) : (
+                      '—'
+                    )}
+                  </strong>
                   <span>/{alvo}</span>
                 </span>
               </div>
@@ -130,13 +195,30 @@ export function AnaliseCorrecao({ redacao, corretores, inicial, onVoltar }: Prop
                           <div className="comp-topo">
                             <span className="comp-nome">{nome}</span>
                             <span className="comp-nota">
-                              <strong>{nota ?? '—'}</strong>
+                              <strong>
+                                {nota !== null && nota !== undefined ? (
+                                  animar ? (
+                                    <ContadorRevelado
+                                      valor={nota}
+                                      chave={`analise:${corretor.id}:${sigla}`}
+                                      duracao="curta"
+                                    />
+                                  ) : (
+                                    nota
+                                  )
+                                ) : (
+                                  '—'
+                                )}
+                              </strong>
                               <span>/200</span>
                             </span>
                           </div>
-                          <div className="comp-barra" aria-hidden="true">
-                            <span className="comp-barra__fill" style={{ width: `${pct}%` }} />
-                          </div>
+                          <BarraProgresso
+                            valor={pct}
+                            chave={`${corretor.id}:${sigla}`}
+                            className="comp-barra"
+                            semAnimacao={!animar}
+                          />
                         </div>
                       </div>
                       {texto ? (

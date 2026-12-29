@@ -1,7 +1,8 @@
+import { Contador } from './Contador'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import './RedacaoResultado.css'
 
 const RAIO = 154
-const COMPRIMENTO = Math.PI * RAIO
 const CENTRO_Y = 168
 const ESQ = 168 - RAIO
 const DIR = 168 + RAIO
@@ -16,12 +17,23 @@ type Props = {
   delta?: number | null
   /** Texto sob a nota quando não há delta (ex.: "Aguardando desempate"). */
   legenda?: string | null
-  /** Ativa o pulso suave do carregamento. */
+  /** Ativa o pulso do carregamento. */
   shimmer?: boolean
+  /** Revisita à tela principal: mostra o estado final sem desenhar nem contar. */
+  semAnimacao?: boolean
 }
 
-export function ArcoPontuacao({ valor, alvo, delta, legenda, shimmer = false }: Props) {
+export function ArcoPontuacao({
+  valor,
+  alvo,
+  delta,
+  legenda,
+  shimmer = false,
+  semAnimacao = false,
+}: Props) {
   const fracao = valor === null || alvo <= 0 ? 0 : Math.max(0, Math.min(1, valor / alvo))
+  const { ref, revelado: reveladoIO } = useRevelacaoProgresso<HTMLDivElement>('arco-pontuacao')
+  const revelado = semAnimacao || reveladoIO
   const rotulo =
     valor === null
       ? legenda ?? 'Nota em cálculo'
@@ -30,7 +42,12 @@ export function ArcoPontuacao({ valor, alvo, delta, legenda, shimmer = false }: 
         : `Nota ${valor} de ${alvo}`
 
   return (
-    <div className={`arco${shimmer ? ' arco--shimmer' : ''}`} role="img" aria-label={rotulo}>
+    <div
+      ref={ref}
+      className={`arco${shimmer ? ' arco--shimmer' : ''}`}
+      role="img"
+      aria-label={rotulo}
+    >
       <div className="arco__grafico">
         <svg className="arco__svg" viewBox="0 0 336 182" aria-hidden="true">
           <path className="arco__trilha" d={CAMINHO} />
@@ -38,13 +55,23 @@ export function ArcoPontuacao({ valor, alvo, delta, legenda, shimmer = false }: 
             <path
               className="arco__preenchimento"
               d={CAMINHO}
-              strokeDasharray={`${fracao * COMPRIMENTO} ${COMPRIMENTO}`}
+              pathLength={1}
+              strokeDasharray={`${fracao} 1`}
+              style={{ strokeDashoffset: revelado ? 0 : fracao }}
             />
           ) : null}
         </svg>
 
         <div className="arco__centro" aria-hidden="true">
-          <span className="arco__nota">{valor === null ? '—' : valor}</span>
+          <span className="arco__nota">
+            {valor === null ? (
+              '—'
+            ) : semAnimacao ? (
+              <Contador valor={valor} duracao="longa" />
+            ) : (
+              <Contador valor={revelado ? valor : 0} duracao="longa" />
+            )}
+          </span>
           {legenda ? (
             <span className="arco__legenda">{legenda}</span>
           ) : delta ? (

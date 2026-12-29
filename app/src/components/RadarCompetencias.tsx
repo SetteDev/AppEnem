@@ -5,7 +5,10 @@ import {
   type Correcao,
   type Redacao,
 } from '../data'
+import { BarraProgresso } from './BarraProgresso'
+import { Contador } from './Contador'
 import { ArrowBackIcon } from './icons'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import { Button } from './Button'
 import {
   dataCurta,
@@ -70,10 +73,10 @@ export function calcularPontosEvolucao(
   const n = valores.length
   if (n === 0) return []
   const W = 320
-  const H = 150
-  const padX = 30
-  const padTop = 28
-  const padBottom = 30
+  const H = 160
+  const padX = 24
+  const padTop = 24
+  const padBottom = 32
   const plotW = W - padX * 2
   const plotH = H - padTop - padBottom
 
@@ -131,6 +134,21 @@ export function RadarCompetencias({ onVoltar }: Props) {
   const [erro, setErro] = useState(false)
   const [recarregar, setRecarregar] = useState(0)
   const [filtro, setFiltro] = useState<FiltroRadar>('ambas')
+  // Uma animação por filtro ainda não visto nesta visita ao Radar; voltar a um
+  // filtro já visto não redesenha, mas sair e entrar no Radar reinicia.
+  const [filtrosVistos, setFiltrosVistos] = useState<Set<FiltroRadar>>(
+    () => new Set(['ambas']),
+  )
+  const [rodada, setRodada] = useState(0)
+
+  function trocarFiltro(novo: FiltroRadar) {
+    if (novo === filtro) return
+    if (!filtrosVistos.has(novo)) {
+      setFiltrosVistos((atual) => new Set(atual).add(novo))
+      setRodada((valor) => valor + 1)
+    }
+    setFiltro(novo)
+  }
 
   useEffect(() => {
     let ativo = true
@@ -230,7 +248,20 @@ export function RadarCompetencias({ onVoltar }: Props) {
       </header>
 
       <div className="resultado__scroll">
-        <div className="analise__segmento" role="tablist" aria-label="Filtrar origem das notas">
+        <div
+          className="analise__segmento"
+          role="tablist"
+          aria-label="Filtrar origem das notas"
+          style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
+        >
+          <span
+            className="analise__segmento-pill"
+            style={{
+              width: 'calc(33.3333% - 2.6667px)',
+              transform: `translateX(${(filtro === 'ambas' ? 0 : filtro === 'completa' ? 1 : 2) * 100}%)`,
+            }}
+            aria-hidden="true"
+          />
           {(
             [
               { id: 'ambas', rotulo: 'Ambas' },
@@ -244,7 +275,7 @@ export function RadarCompetencias({ onVoltar }: Props) {
               role="tab"
               aria-selected={filtro === opcao.id}
               className="analise__segmento-btn"
-              onClick={() => setFiltro(opcao.id)}
+              onClick={() => trocarFiltro(opcao.id)}
             >
               {opcao.rotulo}
             </button>
@@ -278,6 +309,7 @@ export function RadarCompetencias({ onVoltar }: Props) {
         ) : (
           <RadarConteudo
             filtro={filtro}
+            rodada={rodada}
             mediasCompleta={mediasCompleta}
             mediasEsqueleto={mediasEsqueleto}
             temCompleta={temCompleta}
@@ -293,6 +325,7 @@ export function RadarCompetencias({ onVoltar }: Props) {
 
 type ConteudoProps = {
   filtro: FiltroRadar
+  rodada: number
   mediasCompleta: Record<string, number | null>
   mediasEsqueleto: Record<string, number | null>
   temCompleta: boolean
@@ -303,6 +336,7 @@ type ConteudoProps = {
 
 function RadarConteudo({
   filtro,
+  rodada,
   mediasCompleta,
   mediasEsqueleto,
   temCompleta,
@@ -388,7 +422,7 @@ function RadarConteudo({
     serieEvolucao.map((item) => item.valor),
     alvoEvolucao,
   )
-  const areaPath = caminhoAreaEvolucao(pontosSvg, 120)
+  const areaPath = caminhoAreaEvolucao(pontosSvg, 128)
   const linePath =
     pontosSvg.length > 0
       ? `M ${pontosSvg.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ')}`
@@ -402,6 +436,12 @@ function RadarConteudo({
   const siglasBarras: readonly string[] =
     filtro === 'esqueleto' ? SIGLAS_ESQUELETO : SIGLAS_COMPLETA
 
+  const { ref: pentRef, revelado: pentRevelado } =
+    useRevelacaoProgresso<SVGSVGElement>(`radar-pent-${rodada}`)
+  const { ref: evoRef, revelado: evoRevelado } = useRevelacaoProgresso<SVGSVGElement>(
+    serieEvolucao.length > 0 ? `radar-evo-${rodada}` : null,
+  )
+
   return (
     <>
       <section className="radar-card" aria-labelledby="radar-mapa-titulo">
@@ -411,7 +451,14 @@ function RadarConteudo({
           </h2>
         </div>
 
-        <svg className="radar-pent" viewBox="0 0 300 228" role="img" aria-label="Mapa radial de competências">
+          <svg
+            key={`pent-${rodada}`}
+            ref={pentRef}
+            className={`radar-pent${pentRevelado ? ' radar-pent--entrou' : ''}`}
+          viewBox="0 0 300 228"
+          role="img"
+          aria-label="Mapa radial de competências"
+        >
           {aneis.map((pontos, indice) => (
             <polygon key={indice} className="radar-pent__anel" points={pontosParaAtributo(pontos)} />
           ))}
@@ -427,13 +474,27 @@ function RadarConteudo({
           ))}
 
           {mostrarCompleta ? (
-            <polygon className="radar-pent__completa" points={pontosCompletaPoligono} />
+            <>
+              <polygon className="radar-pent__completa-area" points={pontosCompletaPoligono} />
+              <polygon
+                pathLength={1}
+                className="radar-pent__completa-traco"
+                points={pontosCompletaPoligono}
+              />
+            </>
           ) : null}
           {mostrarEsqueleto && filtro === 'ambas' ? (
             <polygon className="radar-pent__esqueleto-traco" points={pontosEsqueletoTriangulo} />
           ) : null}
           {mostrarEsqueleto && filtro === 'esqueleto' ? (
-            <polygon className="radar-pent__esqueleto-solido" points={pontosEsqueletoTriangulo} />
+            <>
+              <polygon className="radar-pent__esqueleto-area" points={pontosEsqueletoTriangulo} />
+              <polygon
+                pathLength={1}
+                className="radar-pent__esqueleto-solido-traco"
+                points={pontosEsqueletoTriangulo}
+              />
+            </>
           ) : null}
 
           {rotulos.map(({ sigla, x, y }) => {
@@ -498,7 +559,7 @@ function RadarConteudo({
         </div>
       </div>
 
-      <section className="radar-card" aria-labelledby="radar-evolucao-titulo">
+      <section className="radar-card radar-card--evolucao" aria-labelledby="radar-evolucao-titulo">
         <div className="radar-card__topo">
           <h2 className="radar-card__titulo" id="radar-evolucao-titulo">
             Evolução das notas
@@ -516,8 +577,10 @@ function RadarConteudo({
 
         {serieEvolucao.length > 0 ? (
           <svg
-            className="radar-evo__svg"
-            viewBox="0 0 320 150"
+            key={`evo-${rodada}`}
+            ref={evoRef}
+            className={`radar-evo__svg${evoRevelado ? ' radar-evo--entrou' : ''}`}
+            viewBox="0 0 320 160"
             role="img"
             aria-label={`Evolução das notas de ${rotuloEvolucao}, escala de 0 a ${alvoEvolucao}`}
           >
@@ -531,10 +594,15 @@ function RadarConteudo({
                 <stop offset="100%" className="radar-evo__stop-esqueleto radar-evo__stop--fim" />
               </linearGradient>
             </defs>
-            <line x1="20" y1="120" x2="300" y2="120" className="radar-evo__base" />
-            <path d={areaPath} fill={`url(#${gradientId})`} />
+            <line x1="20" y1="128" x2="300" y2="128" className="radar-evo__base" />
+            <path d={areaPath} className="radar-evo__area" fill={`url(#${gradientId})`} />
             {pontosSvg.length > 1 ? (
-              <path d={linePath} fill="none" className={`radar-evo__linha ${classeSerieEvo}`} />
+              <path
+                pathLength={1}
+                d={linePath}
+                fill="none"
+                className={`radar-evo__linha ${classeSerieEvo}`}
+              />
             ) : null}
             {serieEvolucao.map((item, indice) => {
               const ponto = pontosSvg[indice]
@@ -554,7 +622,7 @@ function RadarConteudo({
                   >
                     {item.valor}
                   </text>
-                  <text x={ponto.x} y="140" textAnchor="middle" className="radar-evo__data">
+                  <text x={ponto.x} y="148" textAnchor="middle" className="radar-evo__data">
                     {item.rotuloData}
                   </text>
                 </g>
@@ -588,25 +656,25 @@ function RadarConteudo({
                 <div className="radar-medias__barras">
                   {mComp !== null && mComp !== undefined ? (
                     <div className="radar-medias__item">
-                      <div className="radar-medias__barra" aria-hidden="true">
-                        <span
-                          className="radar-medias__fill radar-medias__fill--completa"
-                          style={{ width: `${Math.min(100, (mComp / 200) * 100)}%` }}
-                        />
-                      </div>
-                      <span className="radar-medias__valor">{mComp}/200</span>
+                      <BarraProgresso
+                        valor={Math.min(100, (mComp / 200) * 100)}
+                        chave={`${sigla}:completa`}
+                        className="radar-medias__barra radar-medias__barra--completa"
+                      />
+                      <span className="radar-medias__valor">
+                        <Contador valor={mComp} duracao="curta" />/200
+                      </span>
                     </div>
                   ) : null}
                   {mEsq !== null && mEsq !== undefined ? (
                     <div className="radar-medias__item">
-                      <div className="radar-medias__barra" aria-hidden="true">
-                        <span
-                          className="radar-medias__fill radar-medias__fill--esqueleto"
-                          style={{ width: `${Math.min(100, (mEsq / 200) * 100)}%` }}
-                        />
-                      </div>
+                      <BarraProgresso
+                        valor={Math.min(100, (mEsq / 200) * 100)}
+                        chave={`${sigla}:esqueleto`}
+                        className="radar-medias__barra radar-medias__barra--esqueleto"
+                      />
                       <span className="radar-medias__valor radar-medias__valor--esqueleto">
-                        {mEsq}/200
+                        <Contador valor={mEsq} duracao="curta" />/200
                       </span>
                     </div>
                   ) : null}

@@ -1060,6 +1060,100 @@ const CORRECOES_BASE: Correcao[] = [
   },
 ]
 
+/** Histórico extra só do cenário `populado`: 8 correções finais válidas por tipo no Radar. */
+const HISTORICO_EVOLUCAO_REDACOES: Redacao[] = [
+  ...Array.from({ length: 5 }, (_, indice) => {
+    const diasAtras = 6 + indice * 9
+    const momento = new Date(Date.now() - diasAtras * DIAS).toISOString()
+    return {
+      id: `redacao-hist-completa-${indice + 1}`,
+      usuario_id: USUARIO_ID,
+      tipo: 'completa' as const,
+      proposta_id: null,
+      proposta_ano: null,
+      proposta_edicao: null,
+      titulo: `Redação completa · histórico ${indice + 1}`,
+      texto: TEXTO_COMPLETA_A,
+      blocos_esqueleto: null,
+      status: 'corrigida' as const,
+      enviada_em: momento,
+      criado_em: momento,
+      atualizado_em: momento,
+    }
+  }),
+  ...Array.from({ length: 6 }, (_, indice) => {
+    const diasAtras = 8 + indice * 8
+    const momento = new Date(Date.now() - diasAtras * DIAS).toISOString()
+    return {
+      id: `redacao-hist-esqueleto-${indice + 1}`,
+      usuario_id: USUARIO_ID,
+      tipo: 'esqueleto_guiado' as const,
+      proposta_id: null,
+      proposta_ano: null,
+      proposta_edicao: null,
+      titulo: `Esqueleto · histórico ${indice + 1}`,
+      texto: '',
+      blocos_esqueleto: {
+        tese: 'Estrutura argumentativa de histórico de estudo.',
+        repertorio: '',
+        argumento_1: '',
+        argumento_2: '',
+        proposta: '',
+      },
+      status: 'corrigida' as const,
+      enviada_em: momento,
+      criado_em: momento,
+      atualizado_em: momento,
+    }
+  }),
+]
+
+const HISTORICO_EVOLUCAO_CORRECOES: Correcao[] = [
+  ...Array.from({ length: 5 }, (_, indice) => {
+    const momento = new Date(Date.now() - (6 + indice * 9) * DIAS).toISOString()
+    const c2 = 120 + (indice % 3) * 40
+    const total = 160 + c2 + 160 + 160 + 200
+    return {
+      id: `correcao-hist-completa-${indice + 1}`,
+      redacao_id: `redacao-hist-completa-${indice + 1}`,
+      usuario_id: USUARIO_ID,
+      tipo: 'completa' as const,
+      status: 'final' as const,
+      ias_responderam: 2,
+      ias_total: 2,
+      notas_competencias: { C1: 160, C2: c2, C3: 160, C4: 160, C5: 200 },
+      total,
+      parcial_esqueleto: null,
+      divergencia_alta: false,
+      competencias_divergentes: [],
+      criado_em: momento,
+      atualizado_em: momento,
+    }
+  }),
+  ...Array.from({ length: 6 }, (_, indice) => {
+    const momento = new Date(Date.now() - (8 + indice * 8) * DIAS).toISOString()
+    const c2 = 120 + (indice % 3) * 40
+    const c3 = 160
+    const c5 = 120 + (indice % 2) * 40
+    return {
+      id: `correcao-hist-esqueleto-${indice + 1}`,
+      redacao_id: `redacao-hist-esqueleto-${indice + 1}`,
+      usuario_id: USUARIO_ID,
+      tipo: 'esqueleto_guiado' as const,
+      status: 'final' as const,
+      ias_responderam: 2,
+      ias_total: 2,
+      notas_competencias: { C1: null, C2: c2, C3: c3, C4: null, C5: c5 },
+      total: null,
+      parcial_esqueleto: c2 + c3 + c5,
+      divergencia_alta: false,
+      competencias_divergentes: [],
+      criado_em: momento,
+      atualizado_em: momento,
+    }
+  }),
+]
+
 const CORRECOES_POR_IA_BASE: CorrecaoPorIA[] = [
   // correcao-normal (2 de 2, sem divergência)
   {
@@ -1494,10 +1588,13 @@ function dadosCenarioRedacao(cenario: CenarioRedacao): {
   // O cenário `populado` mostra o histórico completo (Hub e Radar ricos).
   const listaRedacoes =
     cenario === 'populado'
-      ? REDACOES_BASE
+      ? [...REDACOES_BASE, ...HISTORICO_EVOLUCAO_REDACOES]
       : REDACOES_BASE.filter((r) => mantidas.has(r.id))
   const idsRedacoes = new Set(listaRedacoes.map((r) => r.id))
-  const listaCorrecoes = CORRECOES_BASE.filter((c) => idsRedacoes.has(c.redacao_id))
+  const listaCorrecoes = [
+    ...CORRECOES_BASE,
+    ...(cenario === 'populado' ? HISTORICO_EVOLUCAO_CORRECOES : []),
+  ].filter((c) => idsRedacoes.has(c.redacao_id))
   const idsCorrecoes = new Set(listaCorrecoes.map((c) => c.id))
   const listaPorIA = CORRECOES_POR_IA_BASE.filter((c) => idsCorrecoes.has(c.correcao_id))
 

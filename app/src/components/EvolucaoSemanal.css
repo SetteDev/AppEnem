@@ -27,6 +27,28 @@
   stroke-width: 2.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-draw) var(--ease-in-out);
+}
+
+.evolucao__svg--entrou .evolucao__linha {
+  stroke-dashoffset: 0;
+}
+
+.evolucao__area,
+.evolucao__ponto,
+.evolucao__valor,
+.evolucao__data {
+  opacity: 0;
+  transition: opacity var(--motion-long) var(--ease-in-out);
+}
+
+.evolucao__svg--entrou .evolucao__area,
+.evolucao__svg--entrou .evolucao__ponto,
+.evolucao__svg--entrou .evolucao__valor,
+.evolucao__svg--entrou .evolucao__data {
+  opacity: 1;
 }
 
 .evolucao__ponto {
@@ -53,4 +75,25 @@
   font-family: var(--font-body);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evolucao__linha,
+  .evolucao__area,
+  .evolucao__ponto,
+  .evolucao__valor,
+  .evolucao__data {
+    transition: none;
+  }
+
+  .evolucao__linha {
+    stroke-dashoffset: 0;
+  }
+
+  .evolucao__area,
+  .evolucao__ponto,
+  .evolucao__valor,
+  .evolucao__data {
+    opacity: 1;
+  }
 }

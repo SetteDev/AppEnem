@@ -24,10 +24,17 @@ import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
 import { Card } from './Card'
 import { ConfirmDialog } from './ConfirmDialog'
+import { Contador } from './Contador'
 import { Toast } from './Toast'
 import { Toggle } from './Toggle'
 import { ColaDeBolsoSheet, type ColaDeBolsoHandle } from './ColaDeBolsoSheet'
-import { disableOverlayInteraction, releasePointerCaptureSafe, useSheetDrag } from './sheetDrag'
+import {
+  disableOverlayInteraction,
+  GESTURE_EDGE_PX,
+  prefersReducedMotion,
+  releasePointerCaptureSafe,
+  useSheetDrag,
+} from './sheetDrag'
 import { ConclusaoSessao } from './ConclusaoSessao'
 import { EstudoHub, type HubResumo } from './EstudoHub'
 import { disciplinasDaSessao } from './estudoHubFormat'
@@ -39,7 +46,6 @@ import {
   CheckCircleIcon,
   CheckIcon,
   ChevronIcon,
-  CloseIcon,
   GridIcon,
   MoreHorizontalIcon,
 } from './icons'
@@ -502,6 +508,11 @@ function TopicosSheet({
       disableOverlayInteraction(backdropRef.current, panelRef.current)
       restaurarScrollBody()
       onInicioFechamento?.()
+      if (prefersReducedMotion()) {
+        onFechar()
+        depois?.()
+        return
+      }
       setFechando(true)
       fecharTimerRef.current = window.setTimeout(() => {
         onFechar()
@@ -517,6 +528,7 @@ function TopicosSheet({
     isClosing: () => fechandoRef.current,
     shouldDismiss: (offset) => offset >= ARRASTO_FECHAR_PX,
     onDismiss: fechar,
+    backdropAlpha: 0.28,
   })
 
   useEffect(() => {
@@ -662,11 +674,20 @@ function TopicosSheet({
                       onClick={() => alternarNoRascunho(topico.id)}
                     >
                       <span className="topics-sheet__item-label">{topico.nome}</span>
-                      {marcado ? (
-                        <CheckIcon className="topics-sheet__check" />
-                      ) : (
-                        <span className="topics-sheet__box" aria-hidden="true" />
-                      )}
+                      <span
+                        className={`topics-sheet__checkbox${
+                          marcado ? ' topics-sheet__checkbox--on' : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 24 24" className="topics-sheet__check-svg" fill="none">
+                          <path
+                            d="m5.5 12.5 4.2 4.2 8.8-9.2"
+                            pathLength={1}
+                            className="topics-sheet__check-path"
+                          />
+                        </svg>
+                      </span>
                     </button>
                   </li>
                 )
@@ -685,6 +706,35 @@ function TopicosSheet({
         </footer>
       </div>
     </div>
+  )
+}
+
+/** ✓/✕ desenhado por stroke-dashoffset one-shot (veredito sequencial, opção C). */
+function VereditoIcone({ acertou }: { acertou: boolean }) {
+  const [desenhado, setDesenhado] = useState(() => prefersReducedMotion())
+  useEffect(() => {
+    if (desenhado) return
+    const id = requestAnimationFrame(() => setDesenhado(true))
+    return () => cancelAnimationFrame(id)
+  }, [desenhado])
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className={`study__verdict study__verdict--${acertou ? 'ok' : 'wrong'}${
+        desenhado ? ' study__verdict--in' : ''
+      }`}
+    >
+      {acertou ? (
+        <path pathLength={1} d="m5.5 12.5 4.2 4.2 8.8-9.2" />
+      ) : (
+        <g>
+          <path pathLength={1} d="m6.5 6.5 11 11" />
+          <path pathLength={1} d="m17.5 6.5-11 11" />
+        </g>
+      )}
+    </svg>
   )
 }
 
@@ -714,6 +764,34 @@ export function PausaOverlay({
   const inicioRef = useRef(0)
   const maxRef = useRef(0)
   const ponteiroRef = useRef<number | null>(null)
+  const [montado, setMontado] = useState(false)
+  const [saindo, setSaindo] = useState(false)
+  const saindoRef = useRef(false)
+  const saidaTimerRef = useRef<number | null>(null)
+  const onRetomarRef = useRef(onRetomar)
+
+  useEffect(() => {
+    onRetomarRef.current = onRetomar
+  }, [onRetomar])
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMontado(true))
+    return () => {
+      cancelAnimationFrame(id)
+      if (saidaTimerRef.current !== null) window.clearTimeout(saidaTimerRef.current)
+    }
+  }, [])
+
+  const retomarComSaida = useCallback(() => {
+    if (saindoRef.current) return
+    saindoRef.current = true
+    if (prefersReducedMotion()) {
+      onRetomarRef.current()
+      return
+    }
+    setSaindo(true)
+    saidaTimerRef.current = window.setTimeout(() => onRetomarRef.current(), 220)
+  }, [])
 
   const aoApontarBaixo = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -744,7 +822,7 @@ export function PausaOverlay({
     ponteiroRef.current = null
     setArrastando(false)
     if (maxRef.current > 0 && arrastoRef.current >= maxRef.current * 0.82) {
-      onRetomar()
+      retomarComSaida()
       return
     }
     arrastoRef.current = 0
@@ -764,11 +842,15 @@ export function PausaOverlay({
   return (
     <div
       className="pause-overlay"
+      data-state={montado && !saindo ? 'open' : 'closed'}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pause-title"
     >
-      <div className="pause-modal">
+      <div
+        className="pause-modal"
+        data-state={montado && !saindo ? 'open' : 'closed'}
+      >
         <header className="pause-head">
           <span className="pause-lock" aria-hidden="true">
             <LockIcon className="pause-lock-icon" />
@@ -796,7 +878,9 @@ export function PausaOverlay({
                 >
                   <span
                     className="pause-bar-fill"
-                    style={{ width: `${Math.max(0, Math.min(100, progressoTempo))}%` }}
+                    style={{
+                      transform: `scaleX(${montado ? Math.max(0, Math.min(100, progressoTempo)) / 100 : 0})`,
+                    }}
                   />
                 </div>
               </div>
@@ -815,7 +899,10 @@ export function PausaOverlay({
                   aria-valuemax={total}
                   aria-valuenow={indice + 1}
                 >
-                  <span className="pause-bar-fill" style={{ width: `${progresso}%` }} />
+                  <span
+                    className="pause-bar-fill"
+                    style={{ transform: `scaleX(${montado ? progresso / 100 : 0})` }}
+                  />
                 </div>
               </div>
             </>
@@ -839,7 +926,10 @@ export function PausaOverlay({
                 aria-valuemax={total}
                 aria-valuenow={indice + 1}
               >
-                <span className="pause-bar-fill" style={{ width: `${progresso}%` }} />
+                <span
+                    className="pause-bar-fill"
+                    style={{ transform: `scaleX(${montado ? progresso / 100 : 0})` }}
+                  />
               </div>
             </>
           )}
@@ -862,15 +952,18 @@ export function PausaOverlay({
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault()
-              onRetomar()
+              retomarComSaida()
             }
           }}
         >
-          <span
-            className="pause-slide-fill"
-            style={{ width: `calc(48px + ${arrasto}px)` }}
-            aria-hidden="true"
-          />
+          <span className="pause-slide-fill-viewport" aria-hidden="true">
+            <span
+              className="pause-slide-fill"
+              style={{
+                transform: `translateX(calc(-100% + ${48 + arrasto}px))`,
+              }}
+            />
+          </span>
           <span
             className="pause-slide-thumb"
             style={{ transform: `translateX(${arrasto}px)` }}
@@ -938,7 +1031,12 @@ export function Estudo({
   }, [])
   const [colaDeBolso, setColaDeBolso] = useState<boolean>(() => lerColaDeBolso())
 
+  const [direcaoQuestao, setDirecaoQuestao] = useState<'proxima' | 'anterior' | null>(null)
+  const direcaoTimerRef = useRef<number | null>(null)
   const [menuAberto, setMenuAberto] = useState(false)
+  const [menuRenderizado, setMenuRenderizado] = useState(false)
+  const menuTimerRef = useRef<number | null>(null)
+  const [confirmacaoFecharSignal, setConfirmacaoFecharSignal] = useState(0)
   const [pausada, setPausada] = useState(false)
   const [pausaIniciadaEm, setPausaIniciadaEm] = useState<number | null>(null)
   const [tempoPausadoMs, setTempoPausadoMs] = useState(0)
@@ -948,14 +1046,17 @@ export function Estudo({
   const [revisaoIds, setRevisaoIds] = useState<string[] | null>(null)
   const [posicaoRevisao, setPosicaoRevisao] = useState(0)
   const [colaAberta, setColaAberta] = useState(false)
+  const [colaFechando, setColaFechando] = useState(false)
   const [colaKey, setColaKey] = useState(0)
   const colaFechandoRef = useRef(false)
   const fecharCola = useCallback(() => {
     colaFechandoRef.current = false
+    setColaFechando(false)
     setColaAberta(false)
   }, [])
   const marcarColaFechando = useCallback(() => {
     colaFechandoRef.current = true
+    setColaFechando(true)
   }, [])
   const [agora, setAgora] = useState(() => Date.now())
   const [confirmacao, setConfirmacao] = useState<'concluir' | 'abandonar' | null>(null)
@@ -987,6 +1088,41 @@ export function Estudo({
     }
   }, [acervo, marcas])
 
+  const esconderMenu = useCallback(() => {
+    if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+    setMenuAberto(false)
+    setMenuRenderizado(false)
+  }, [])
+
+  const fecharMenu = useCallback(() => {
+    setMenuAberto(false)
+    if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+    if (prefersReducedMotion()) {
+      setMenuRenderizado(false)
+      return
+    }
+    menuTimerRef.current = window.setTimeout(() => setMenuRenderizado(false), 120)
+  }, [])
+
+  const abrirMenu = useCallback(() => {
+    if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+    setMenuRenderizado(true)
+  }, [])
+
+  useEffect(() => {
+    if (!menuRenderizado) return
+    const id = requestAnimationFrame(() => setMenuAberto(true))
+    return () => cancelAnimationFrame(id)
+  }, [menuRenderizado])
+
+  useEffect(
+    () => () => {
+      if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+      if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+    },
+    [],
+  )
+
   const voltarDaNovaSessao = useCallback(() => {
     setTopicosAberto(false)
     const origem = origemNovaSessaoRef.current
@@ -1008,7 +1144,7 @@ export function Estudo({
     setSessao(null)
     setRespostas({})
     setPosicao(0)
-    setMenuAberto(false)
+    esconderMenu()
     setPausada(false)
     setPausaIniciadaEm(null)
     setTempoPausadoMs(0)
@@ -1024,7 +1160,7 @@ export function Estudo({
     setConfirmacao(null)
     setErroGravacao(null)
     void atualizarHub()
-  }, [atualizarHub])
+  }, [atualizarHub, esconderMenu])
 
   useEffect(() => {
     let ativo = true
@@ -1069,7 +1205,7 @@ export function Estudo({
         setBusca(null)
         setBuscaPendente(false)
         setConfirmacao(null)
-        setMenuAberto(false)
+        esconderMenu()
         setPausada(false)
         setPausaIniciadaEm(null)
         setTempoPausadoMs(0)
@@ -1090,7 +1226,7 @@ export function Estudo({
     return () => {
       ativo = false
     }
-  }, [recarregar])
+  }, [recarregar, esconderMenu])
 
   const emSessao = vista === 'sessao' && sessao?.status === 'aberta'
   const concluida = vista === 'conclusao' && sessao?.status === 'concluida'
@@ -1131,12 +1267,12 @@ export function Estudo({
         setTopicosFecharSignal((valor) => valor + 1)
         return true
       }
-      if (menuAberto) {
-        setMenuAberto(false)
+      if (menuRenderizado) {
+        fecharMenu()
         return true
       }
       if (confirmacao !== null) {
-        setConfirmacao(null)
+        setConfirmacaoFecharSignal((valor) => valor + 1)
         return true
       }
       if (vista === 'nova') {
@@ -1167,7 +1303,7 @@ export function Estudo({
     mapaSessaoAberto,
     colaAberta,
     topicosAberto,
-    menuAberto,
+    menuRenderizado,
     confirmacao,
     vista,
     concluida,
@@ -1175,19 +1311,34 @@ export function Estudo({
     emSessao,
     irParaHub,
     voltarDaNovaSessao,
+    fecharMenu,
     onNavigate,
   ])
 
   useEffect(() => {
     if (!menuAberto) return
+    const naBordaDoGesto = (x: number) =>
+      x < GESTURE_EDGE_PX || window.innerWidth - x < GESTURE_EDGE_PX
+    let inicioFora = false
+    let inicioNaBorda = false
+    const aoPressionar = (event: PointerEvent) => {
+      inicioNaBorda = naBordaDoGesto(event.clientX)
+      inicioFora = menuRef.current !== null && !menuRef.current.contains(event.target as Node)
+    }
+    // Fecha no pointerup: toque na borda do gesto de voltar não pode fechar o menu antes do back.
     const fecharAoClicarFora = (event: PointerEvent) => {
+      if (inicioNaBorda || !inicioFora || naBordaDoGesto(event.clientX)) return
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuAberto(false)
+        fecharMenu()
       }
     }
-    document.addEventListener('pointerdown', fecharAoClicarFora)
-    return () => document.removeEventListener('pointerdown', fecharAoClicarFora)
-  }, [menuAberto])
+    document.addEventListener('pointerdown', aoPressionar)
+    document.addEventListener('pointerup', fecharAoClicarFora)
+    return () => {
+      document.removeEventListener('pointerdown', aoPressionar)
+      document.removeEventListener('pointerup', fecharAoClicarFora)
+    }
+  }, [menuAberto, fecharMenu])
 
   useEffect(() => {
     if (!montando) return
@@ -1294,7 +1445,6 @@ export function Estudo({
     anosAnteriores.length > 0
       ? `${anosAnteriores[0]}–${anosAnteriores[anosAnteriores.length - 1]}`
       : ''
-  const anosVisiveis = edicoesExpandidas ? anosDisponiveis : anosRecentes
 
   const questoesSessao = useMemo(() => {
     if (!sessao) return []
@@ -1356,9 +1506,17 @@ export function Estudo({
   }
 
   const irPara = useCallback(
-    (alvo: number) => {
+    (alvo: number, porTeclado = false) => {
       if (total === 0) return
+      const atual = emRevisao ? posicaoRevisao : indice
       const proximo = Math.max(0, Math.min(alvo, total - 1))
+      if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+      if (proximo === atual || porTeclado || prefersReducedMotion()) {
+        setDirecaoQuestao(null)
+      } else {
+        setDirecaoQuestao(proximo > atual ? 'proxima' : 'anterior')
+        direcaoTimerRef.current = window.setTimeout(() => setDirecaoQuestao(null), 180)
+      }
       setConfirmacao(null)
       if (emRevisao) {
         setPosicaoRevisao(proximo)
@@ -1371,7 +1529,7 @@ export function Estudo({
           .catch(() => setErroGravacao('Não foi possível salvar a posição.'))
       }
     },
-    [sessao, total, emRevisao],
+    [sessao, total, emRevisao, indice, posicaoRevisao],
   )
 
   function guardarRespostas(proximas: Respostas) {
@@ -1473,7 +1631,7 @@ export function Estudo({
 
   function pausarSessao() {
     const momento = Date.now()
-    setMenuAberto(false)
+    esconderMenu()
     setAgora(momento)
     setPausaIniciadaEm(momento)
     setPausada(true)
@@ -1532,7 +1690,7 @@ export function Estudo({
       setMapaSessaoAberto(false)
       setColaAberta(false)
       setTopicosAberto(false)
-      setMenuAberto(false)
+      esconderMenu()
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
@@ -1641,7 +1799,7 @@ export function Estudo({
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
-      setMenuAberto(false)
+      esconderMenu()
       setColaAberta(false)
       setMapaSessaoAberto(false)
       setRevisaoPosConclusao(false)
@@ -1695,7 +1853,7 @@ export function Estudo({
       setRevisaoIds(null)
       setPosicaoRevisao(0)
       setMapaSessaoAberto(false)
-      setMenuAberto(false)
+      esconderMenu()
       setVista('conclusao')
     } catch {
       setErroGravacao('Não foi possível concluir a sessão. Nenhuma tentativa foi perdida.')
@@ -1747,7 +1905,7 @@ export function Estudo({
       setPosicao(restaurada.posicao_atual)
       setFiltros(deFiltrosSessao(restaurada.filtros_json, restaurada.idioma_texto))
       setTopicosAberto(false)
-      setMenuAberto(false)
+      esconderMenu()
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
@@ -1867,7 +2025,7 @@ export function Estudo({
                       role="group"
                       aria-labelledby="nova-edicao-titulo"
                     >
-                      {anosVisiveis.map((ano) => {
+                      {anosRecentes.map((ano) => {
                         const ativo = filtros.anos.includes(ano)
                         return (
                           <button
@@ -1883,16 +2041,44 @@ export function Estudo({
                         )
                       })}
                     </div>
-                    {anosVisiveis.length === 0 ? (
+                    {anosDisponiveis.length === 0 ? (
                       <p className="nova__hint">Nenhuma edição disponível no acervo.</p>
                     ) : null}
                     {anosAnteriores.length > 0 ? (
-                      <button
-                        type="button"
-                        className="nova__edicoes-toggle"
-                        aria-expanded={edicoesExpandidas}
-                        onClick={() => setEdicoesExpandidas((valor) => !valor)}
-                      >
+                      <>
+                        <div
+                          className={`nova__edicoes-extra${
+                            edicoesExpandidas ? ' nova__edicoes-extra--aberta' : ''
+                          }`}
+                          aria-hidden={!edicoesExpandidas}
+                          inert={!edicoesExpandidas}
+                        >
+                          <div className="nova__edicoes-extra-interno">
+                            <div className="nova__edicoes-grid" role="group" aria-label="Edições anteriores">
+                              {anosAnteriores.map((ano) => {
+                                const ativo = filtros.anos.includes(ano)
+                                return (
+                                  <button
+                                    key={ano}
+                                    type="button"
+                                    className="nova__edicao-chip"
+                                    aria-pressed={ativo}
+                                    aria-label={`ENEM ${ano}`}
+                                    onClick={() => alternarAno(ano)}
+                                  >
+                                    {ano}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="nova__edicoes-toggle"
+                          aria-expanded={edicoesExpandidas}
+                          onClick={() => setEdicoesExpandidas((valor) => !valor)}
+                        >
                         <span>
                           {edicoesExpandidas
                             ? `Ocultar edições anteriores (${faixaAnosAnteriores})`
@@ -1904,6 +2090,7 @@ export function Estudo({
                           }`}
                         />
                       </button>
+                      </>
                     ) : null}
                   </Card>
                 </section>
@@ -1963,7 +2150,7 @@ export function Estudo({
                       <span className="nova__topics-title">Selecionar tópicos</span>
                       <span className="nova__topics-meta">
                         <span className="nova__topics-count">
-                          {filtros.topicos.length}{' '}
+                          <Contador valor={filtros.topicos.length} duracao="curta" />{' '}
                           {filtros.topicos.length === 1 ? 'selecionado' : 'selecionados'}
                         </span>
                         <ChevronIcon className="nova__topics-chevron" />
@@ -1985,7 +2172,10 @@ export function Estudo({
                       Quantidade de questões
                     </h2>
                     <span className="nova__quantity-value" aria-live="polite">
-                      {totalDisponivel > 0 ? quantidadeEfetiva : 0}
+                      <Contador
+                        valor={totalDisponivel > 0 ? quantidadeEfetiva : 0}
+                        duracao="rapida"
+                      />
                     </span>
                   </div>
                   <div className="nova__slider-wrap">
@@ -2050,7 +2240,9 @@ export function Estudo({
                     </p>
                   ) : (
                     <p className="nova__availability">
-                      <strong>{totalDisponivel}</strong>{' '}
+                      <strong>
+                        <Contador valor={totalDisponivel} duracao="curta" />
+                      </strong>{' '}
                       {totalDisponivel === 1 ? 'questão disponível' : 'questões disponíveis'} nos
                       filtros
                     </p>
@@ -2174,7 +2366,7 @@ export function Estudo({
                     className="study__position-arrow"
                     aria-label="Questão anterior"
                     disabled={indice === 0 || processando}
-                    onClick={() => irPara(indice - 1)}
+                    onClick={(event) => irPara(indice - 1, event.detail === 0)}
                   >
                     <ChevronIcon className="study__position-arrow-icon study__position-arrow-icon--back" />
                   </button>
@@ -2187,7 +2379,7 @@ export function Estudo({
                   >
                     <GridIcon className="study__position-icon" />
                     <span style={{ minWidth: larguraPosicao }}>
-                      {indice + 1} de {total}
+                      <Contador valor={indice + 1} duracao="curta" /> de {total}
                     </span>
                   </button>
                   <button
@@ -2195,7 +2387,7 @@ export function Estudo({
                     className="study__position-arrow"
                     aria-label="Próxima questão"
                     disabled={indice >= total - 1 || processando}
-                    onClick={() => irPara(indice + 1)}
+                    onClick={(event) => irPara(indice + 1, event.detail === 0)}
                   >
                     <ChevronIcon className="study__position-arrow-icon" />
                   </button>
@@ -2209,16 +2401,17 @@ export function Estudo({
                   <button
                     type="button"
                     className={`study__cola-button${
-                      colaAberta ? ' study__cola-button--on' : ''
+                      colaAberta && !colaFechando ? ' study__cola-button--on' : ''
                     }`}
                     aria-label="Abrir Cola de Bolso"
-                    aria-pressed={colaAberta}
+                    aria-pressed={colaAberta && !colaFechando}
                     title="Cola de Bolso"
                     onClick={() => {
-                      if (colaAberta && !colaFechandoRef.current) {
+                      if (colaAberta && !colaFechando) {
                         colaRef.current?.fechar()
                       } else {
                         colaFechandoRef.current = false
+                        setColaFechando(false)
                         setColaKey((valor) => valor + 1)
                         setColaAberta(true)
                       }
@@ -2236,13 +2429,14 @@ export function Estudo({
                       aria-label="Mais opções da sessão"
                       aria-expanded={menuAberto}
                       aria-haspopup="menu"
-                      onClick={() => setMenuAberto((valor) => !valor)}
+                      onClick={() => (menuRenderizado ? fecharMenu() : abrirMenu())}
                     >
-                      <MoreHorizontalIcon className="study__question-action-icon" />
+                      <MoreHorizontalIcon className="study__question-action-icon study__more-icon" />
                     </button>
-                    {menuAberto ? (
+                    {menuRenderizado ? (
                       <div
                         className="study__menu study__menu--session"
+                        data-state={menuAberto ? 'open' : 'closed'}
                         role="menu"
                         aria-label="Opções da sessão"
                       >
@@ -2252,7 +2446,6 @@ export function Estudo({
                           className="study__menu-item"
                           disabled={processando}
                           onClick={() => {
-                            setMenuAberto(false)
                             pausarSessao()
                           }}
                         >
@@ -2265,7 +2458,7 @@ export function Estudo({
                           className="study__menu-item"
                           disabled={processando}
                           onClick={() => {
-                            setMenuAberto(false)
+                            fecharMenu()
                             setConfirmacao('concluir')
                           }}
                         >
@@ -2278,7 +2471,7 @@ export function Estudo({
                           className="study__menu-item study__menu-item--danger"
                           disabled={processando}
                           onClick={() => {
-                            setMenuAberto(false)
+                            fecharMenu()
                             setConfirmacao('abandonar')
                           }}
                         >
@@ -2294,7 +2487,13 @@ export function Estudo({
 
             {questaoAtual ? (
               <>
-                <main className="study__question-scroll" ref={scrollQuestaoRef}>
+                <main
+                  key={questaoAtual.id}
+                  className={`study__question-scroll${
+                    direcaoQuestao ? ` study__question-scroll--${direcaoQuestao}` : ''
+                  }`}
+                  ref={scrollQuestaoRef}
+                >
                   {erroGravacao ? (
                     <p className="study__error" role="alert">
                       {erroGravacao}
@@ -2316,6 +2515,7 @@ export function Estudo({
                       const classes = [
                         'study__option',
                         !reveladaAtual && escolhida ? 'study__option--on' : '',
+                        reveladaAtual && escolhida ? 'study__option--escolhida' : '',
                         gabarito ? 'study__option--key' : '',
                         errada ? 'study__option--wrong' : '',
                       ]
@@ -2338,9 +2538,9 @@ export function Estudo({
                               {renderizarInline(alternativa.texto, `opt-${alternativa.letra}`)}
                             </span>
                             {gabarito ? (
-                              <CheckIcon className="study__option-result study__option-result--ok" />
+                              <VereditoIcone acertou />
                             ) : errada ? (
-                              <CloseIcon className="study__option-result study__option-result--wrong" />
+                              <VereditoIcone acertou={false} />
                             ) : null}
                           </button>
                         </li>
@@ -2378,21 +2578,22 @@ export function Estudo({
                         {MARCACOES.map((marcacao) => {
                           const ativa = marcasAtual.includes(marcacao)
                           return (
-                            <button
-                              key={marcacao}
-                              type="button"
-                              className={`study__error-option${
-                                ativa ? ' study__error-option--on' : ''
-                              }`}
-                              aria-pressed={ativa}
-                              disabled={processando}
-                              onClick={() => alternarMarca(questaoAtual.id, marcacao)}
-                            >
-                              <span>{marcacao}</span>
-                              {ativa ? (
-                                <CheckIcon className="study__error-option-check" />
-                              ) : null}
-                            </button>
+                            <div key={marcacao} className="study__error-option-entrada">
+                              <button
+                                type="button"
+                                className={`study__error-option${
+                                  ativa ? ' study__error-option--on' : ''
+                                }`}
+                                aria-pressed={ativa}
+                                disabled={processando}
+                                onClick={() => alternarMarca(questaoAtual.id, marcacao)}
+                              >
+                                <span>{marcacao}</span>
+                                {ativa ? (
+                                  <CheckIcon className="study__error-option-check" />
+                                ) : null}
+                              </button>
+                            </div>
                           )
                         })}
                       </div>
@@ -2434,7 +2635,8 @@ export function Estudo({
                     disabled={
                       processando || (!emClassificacao && !ultimaQuestaoAtiva && indice >= total - 1)
                     }
-                    onClick={() => {
+                    onClick={(event) => {
+                      const porTeclado = event.detail === 0
                       if (ultimaQuestaoAtiva) {
                         setConfirmacao('concluir')
                       } else if (emClassificacao) {
@@ -2444,10 +2646,10 @@ export function Estudo({
                           setRevisaoIds(null)
                           setPosicaoRevisao(0)
                         } else {
-                          irPara(indice + 1)
+                          irPara(indice + 1, porTeclado)
                         }
                       } else {
-                        irPara(indice + 1)
+                        irPara(indice + 1, porTeclado)
                       }
                     }}
                   >
@@ -2526,6 +2728,7 @@ export function Estudo({
           cancelLabel="Cancelar"
           onConfirm={() => void concluir()}
           onCancel={() => setConfirmacao(null)}
+          closeSignal={confirmacaoFecharSignal}
         />
       ) : null}
 
@@ -2539,8 +2742,10 @@ export function Estudo({
           }
           confirmLabel={respondidas === 0 ? 'Voltar ao Início' : 'Abandonar'}
           cancelLabel="Cancelar"
+          destructive={respondidas > 0}
           onConfirm={() => void abandonar()}
           onCancel={() => setConfirmacao(null)}
+          closeSignal={confirmacaoFecharSignal}
         />
       ) : null}
 

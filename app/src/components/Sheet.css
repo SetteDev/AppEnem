@@ -8,14 +8,14 @@
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   opacity: 1;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity var(--motion-medium) var(--ease-out);
 }
 
 .sheet-backdrop[data-state='closed'] {
   opacity: 0;
+  transition-duration: var(--motion-medium);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  pointer-events: none;
   touch-action: auto;
 }
 
@@ -33,8 +33,7 @@
   background: var(--color-surface);
   touch-action: pan-y;
   transform: translateY(0);
-  transition: transform 300ms var(--ease-drawer);
-  will-change: transform;
+  transition: transform var(--motion-long) var(--ease-drawer);
 }
 
 .sheet--with-footer {
@@ -47,8 +46,10 @@
 .sheet__scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .sheet__footer {
@@ -61,7 +62,7 @@
 
 .sheet[data-state='closed'] {
   transform: translateY(100%);
-  transition-duration: 220ms;
+  transition-duration: var(--motion-medium);
   pointer-events: none;
   touch-action: auto;
 }
@@ -93,8 +94,7 @@
   .sheet-backdrop,
   .sheet,
   .sheet[data-state='closed'] {
-    transition-property: opacity;
-    transition-duration: 160ms;
+    transition: none;
     transform: none;
   }
 }

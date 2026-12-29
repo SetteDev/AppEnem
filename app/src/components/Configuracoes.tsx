@@ -16,6 +16,8 @@ import {
 } from '../data'
 import type { BackHandler } from '../nav/useNavigation'
 import { Button } from './Button'
+import { Contador } from './Contador'
+import { prefersReducedMotion } from './sheetDrag'
 import { Card } from './Card'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DevEstadoErros } from './DevEstadoErros'
@@ -79,10 +81,6 @@ function iniciaisDoNome(nome: string): string {
   if (partes.length === 0) return '?'
   if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
   return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase()
-}
-
-function textoPendentes(total: number): string {
-  return total === 1 ? '1 alteração pendente' : `${total} alterações pendentes`
 }
 
 function horaParaDraft(valor: string): HoraDraft {
@@ -188,6 +186,7 @@ function HoraColuna({ rotulo, valores, selecionado, onSelecionar }: HoraColunaPr
 type ExcluirContaDialogProps = {
   onConfirm: () => void
   onCancel: () => void
+  closeSignal?: number
 }
 
 type Tap = {
@@ -198,27 +197,62 @@ type Tap = {
   edge: boolean
 }
 
+// Saída em --motion-medium (220 ms), igual ao estado closed do diálogo.
+const SAIDA_DIALOG_MS = 220
+
 /** Diálogo destrutivo da exclusão de conta: texto curto e ação de excluir em vermelho. */
-function ExcluirContaDialog({ onConfirm, onCancel }: ExcluirContaDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null)
+function ExcluirContaDialog({
+  onConfirm,
+  onCancel,
+  closeSignal,
+}: ExcluirContaDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null)
   const tapRef = useRef<Tap | null>(null)
+  const timerRef = useRef<number | null>(null)
+  const fechandoRef = useRef(false)
+  const signalRef = useRef(closeSignal ?? 0)
   const [mounted, setMounted] = useState(false)
+  const [closing, setClosing] = useState(false)
+
+  const fecharComSaida = useCallback((depois: () => void) => {
+    if (fechandoRef.current) return
+    fechandoRef.current = true
+    if (prefersReducedMotion()) {
+      depois()
+      return
+    }
+    setClosing(true)
+    timerRef.current = window.setTimeout(depois, SAIDA_DIALOG_MS)
+  }, [])
 
   useEffect(() => {
-    cancelRef.current?.focus()
+    dialogRef.current?.focus()
     const id = requestAnimationFrame(() => setMounted(true))
-    return () => cancelAnimationFrame(id)
+    return () => {
+      cancelAnimationFrame(id)
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
   }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        fecharComSaida(onCancel)
+      }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onCancel])
+  }, [fecharComSaida, onCancel])
+
+  useEffect(() => {
+    if (closeSignal === undefined || closeSignal === signalRef.current) return
+    signalRef.current = closeSignal
+    fecharComSaida(onCancel)
+  }, [closeSignal, fecharComSaida, onCancel])
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (fechandoRef.current) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
     tapRef.current = {
       id: event.pointerId,
@@ -234,25 +268,32 @@ function ExcluirContaDialog({ onConfirm, onCancel }: ExcluirContaDialogProps) {
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const tap = tapRef.current
     tapRef.current = null
+    if (fechandoRef.current) return
     if (!tap || tap.edge || !tap.onBackdrop || tap.id !== event.pointerId) return
-    if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP_PX) onCancel()
+    if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP_PX) {
+      fecharComSaida(onCancel)
+    }
   }
 
   const onPointerCancel = () => {
     tapRef.current = null
   }
 
+  const state = mounted && !closing ? 'open' : 'closed'
+
   return (
     <div
       className="config-danger-backdrop"
-      data-state={mounted ? 'open' : 'closed'}
+      data-state={state}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="config-danger-dialog"
-        data-state={mounted ? 'open' : 'closed'}
+        data-state={state}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="config-danger-title"
@@ -268,15 +309,14 @@ function ExcluirContaDialog({ onConfirm, onCancel }: ExcluirContaDialogProps) {
           <Button
             variant="secondary"
             className="config-danger-dialog__cancel"
-            ref={cancelRef}
-            onClick={onCancel}
+            onClick={() => fecharComSaida(onCancel)}
           >
             Cancelar
           </Button>
           <Button
             variant="danger"
             className="config-danger-dialog__confirm"
-            onClick={onConfirm}
+            onClick={() => fecharComSaida(onConfirm)}
           >
             Excluir
           </Button>
@@ -299,6 +339,7 @@ export function Configuracoes({ onBack, onRegisterBackHandler }: Props) {
   const [tentandoSync, setTentandoSync] = useState(false)
   const [toast, setToast] = useState<{ id: number; mensagem: string } | null>(null)
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
+  const [dialogoFecharSignal, setDialogoFecharSignal] = useState(0)
   const [testesAbertos, setTestesAbertos] = useState(false)
   const salvandoRef = useRef(false)
   const syncTimerRef = useRef<number | null>(null)
@@ -354,7 +395,7 @@ export function Configuracoes({ onBack, onRegisterBackHandler }: Props) {
         return true
       }
       if (dialogo) {
-        setDialogo(null)
+        setDialogoFecharSignal((valor) => valor + 1)
         return true
       }
       if (testesAbertos) {
@@ -524,6 +565,18 @@ export function Configuracoes({ onBack, onRegisterBackHandler }: Props) {
                     role="group"
                     aria-labelledby="config-idioma-label"
                   >
+                    <span
+                      className="config-seg__pill"
+                      style={{
+                        transform: `translateX(${Math.max(
+                          0,
+                          IDIOMAS.findIndex(
+                            (item) => item.valor === dados.preferencias.idioma_padrao,
+                          ),
+                        ) * 100}%)`,
+                      }}
+                      aria-hidden="true"
+                    />
                     {IDIOMAS.map(({ valor, rotulo }) => {
                       const ativo = dados.preferencias.idioma_padrao === valor
                       return (
@@ -597,7 +650,10 @@ export function Configuracoes({ onBack, onRegisterBackHandler }: Props) {
                   <div className="config-sync">
                     <div className="config-sync__linha">
                       <AlertIcon filled={false} className="config-sync__alerta" />
-                      <p className="config-sync__titulo">{textoPendentes(pendentes)}</p>
+                      <p className="config-sync__titulo">
+                        <Contador valor={pendentes} duracao="curta" />{' '}
+                        {pendentes === 1 ? 'alteração pendente' : 'alterações pendentes'}
+                      </p>
                     </div>
                     <p className="config-sync__sub">Aguardando conexão para enviar ao servidor.</p>
                     <Button
@@ -727,11 +783,16 @@ export function Configuracoes({ onBack, onRegisterBackHandler }: Props) {
           cancelLabel="Cancelar"
           onConfirm={confirmarDialogo}
           onCancel={() => setDialogo(null)}
+          closeSignal={dialogoFecharSignal}
         />
       ) : null}
 
       {dialogo?.tipo === 'excluir' ? (
-        <ExcluirContaDialog onConfirm={confirmarDialogo} onCancel={() => setDialogo(null)} />
+        <ExcluirContaDialog
+          onConfirm={confirmarDialogo}
+          onCancel={() => setDialogo(null)}
+          closeSignal={dialogoFecharSignal}
+        />
       ) : null}
 
       {toast ? (

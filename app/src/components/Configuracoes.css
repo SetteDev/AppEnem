@@ -43,7 +43,7 @@
   color: var(--color-text);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .config__back:active {
@@ -147,6 +147,7 @@
 
 /* Controle segmentado em pílula (42 px visuais; área clicável de 48 dp). */
 .config-seg {
+  position: relative;
   display: grid;
   width: 176px;
   height: 42px;
@@ -155,6 +156,19 @@
   padding: 4px;
   border-radius: var(--radius-full);
   background: var(--color-surface-alt);
+}
+
+.config-seg__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-low);
+  transition: transform var(--motion-short) var(--ease-out);
+  pointer-events: none;
 }
 
 .config-seg__opt {
@@ -176,10 +190,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 120ms var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
     color 120ms var(--ease-out),
-    box-shadow 120ms var(--ease-out),
-    transform 90ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out);
 }
 
 .config-seg__opt::before {
@@ -189,10 +202,8 @@
 }
 
 .config-seg__opt[aria-pressed='true'] {
-  background: var(--color-surface);
   color: var(--color-primary);
   font-weight: 700;
-  box-shadow: var(--shadow-low);
 }
 
 .config-seg__opt:active {
@@ -225,8 +236,8 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 120ms var(--ease-out),
-    transform 90ms var(--ease-out);
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-press) var(--ease-out);
 }
 
 .config-time::before {
@@ -443,8 +454,8 @@
   color: var(--color-text);
   text-align: left;
   transition:
-    background-color 120ms var(--ease-out),
-    transform 90ms var(--ease-out);
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-press) var(--ease-out);
 }
 
 .button.config-acao + .button.config-acao {
@@ -510,7 +521,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  transition: transform 120ms var(--ease-out);
+  transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .config-dev__chevron--aberto {
@@ -525,6 +536,19 @@
   padding: 16px 0 0;
   border-top: 1px dashed var(--color-border);
   text-align: left;
+}
+
+.config-dev__painel {
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
+}
+
+@starting-style {
+  .config-dev__painel {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .config-dev__aviso {
@@ -657,7 +681,7 @@
   padding: var(--space-5);
   background: rgb(32 51 47 / 32%);
   opacity: 1;
-  transition: opacity 200ms var(--ease-out);
+  transition: opacity var(--motion-medium) var(--ease-out);
 }
 
 .config-danger-backdrop[data-state='closed'] {
@@ -674,13 +698,20 @@
   box-shadow: var(--shadow-high);
   transform: scale(1);
   transform-origin: center;
-  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+  transition:
+    transform var(--motion-long) var(--ease-out),
+    opacity var(--motion-long) var(--ease-out);
 }
 
 .config-danger-dialog[data-state='closed'] {
   transform: scale(0.95);
   opacity: 0;
-  transition-duration: 180ms;
+  transition-duration: var(--motion-medium);
+  pointer-events: none;
+}
+
+.config-danger-dialog:focus {
+  outline: none;
 }
 
 .config-danger-dialog__title {
@@ -709,11 +740,6 @@
   flex: 1 1 0;
 }
 
-.button.config-danger-dialog__cancel {
-  color: var(--color-primary);
-  box-shadow: inset 0 0 0 1.5px var(--color-primary);
-}
-
 .button.config-danger-dialog__confirm {
   background: var(--color-danger);
   color: var(--color-surface);
@@ -740,7 +766,7 @@
 .config-skeleton {
   display: block;
   background: var(--color-surface-alt);
-  animation: config-pulse 1400ms ease-in-out infinite;
+  animation: config-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .config-skeleton--titulo {
@@ -846,8 +872,24 @@
   .config-danger-backdrop,
   .config-danger-dialog,
   .config-danger-dialog[data-state='closed'] {
-    transition-property: opacity;
-    transition-duration: 160ms;
+    transition: none;
     transform: none;
+  }
+
+  .config-dev__painel {
+    transition: none;
+  }
+
+  @starting-style {
+    .config-dev__painel {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-seg__pill {
+    transition: none;
   }
 }

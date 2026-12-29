@@ -86,9 +86,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .study__topbar-more:active {
@@ -110,18 +110,18 @@
     inset 0 0 0 1px var(--color-border),
     var(--shadow-medium);
   transform-origin: top right;
-  animation: study-menu-in 150ms var(--ease-out);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
 }
 
-@keyframes study-menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.study__menu[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.95);
+  transition-duration: var(--motion-fast);
+  pointer-events: none;
 }
 
 .study__menu-item {
@@ -262,9 +262,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .study__chip:active {
@@ -305,9 +305,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .study__segment:active {
@@ -534,9 +534,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .study__option:active {
@@ -691,9 +691,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .study__guess-toggle:active {
@@ -1050,7 +1050,7 @@
   height: 48px;
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
-  animation: study-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: study-skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .study__skeleton--title {
@@ -1185,9 +1185,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .nova__edicao-chip:active {
@@ -1259,10 +1259,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .nova__disciplina:active {
@@ -1601,12 +1600,11 @@
   backdrop-filter: blur(2px);
   opacity: 1;
   overscroll-behavior: contain;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity var(--motion-medium) var(--ease-out);
 }
 
 .topics-sheet-backdrop[data-state='closed'] {
   opacity: 0;
-  pointer-events: none;
   touch-action: auto;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -1624,13 +1622,12 @@
   overscroll-behavior: contain;
   touch-action: pan-y;
   transform: translateY(0);
-  transition: transform 300ms var(--ease-drawer);
-  will-change: transform;
+  transition: transform var(--motion-long) var(--ease-drawer);
 }
 
 .topics-sheet[data-state='closed'] {
   transform: translateY(100%);
-  transition-duration: 220ms;
+  transition-duration: var(--motion-medium);
   pointer-events: none;
   touch-action: auto;
 }
@@ -1743,9 +1740,9 @@
   line-height: 1.25rem;
   white-space: nowrap;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .topics-sheet__tab:active .topics-sheet__tab-chip {
@@ -1870,8 +1867,7 @@
   .topics-sheet-backdrop,
   .topics-sheet,
   .topics-sheet[data-state='closed'] {
-    transition-property: opacity;
-    transition-duration: 160ms;
+    transition: none;
     transform: none;
   }
 }
@@ -1929,7 +1925,6 @@
   flex: 1 1 auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
-  transition: filter 180ms var(--ease-out);
 }
 
 .study__session-frame--pausada {
@@ -2377,9 +2372,13 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out),
+    transform var(--motion-press) var(--ease-out);
+}
+
+.study__error-option:active {
+  transform: scale(0.97);
 }
 
 .study__error-option--on {
@@ -2480,7 +2479,12 @@
   justify-content: center;
   padding: var(--space-5);
   background: rgb(32 51 47 / 26%);
-  animation: pause-overlay-in 160ms var(--ease-out);
+  opacity: 1;
+  transition: opacity var(--motion-medium) var(--ease-out);
+}
+
+.pause-overlay[data-state='closed'] {
+  opacity: 0;
 }
 
 .pause-modal {
@@ -2494,7 +2498,17 @@
   corner-shape: superellipse(1.3);
   background: var(--color-surface);
   box-shadow: var(--shadow-high);
-  animation: pause-modal-in 220ms var(--ease-out);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    transform var(--motion-long) var(--ease-out),
+    opacity var(--motion-long) var(--ease-out);
+}
+
+.pause-modal[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition-duration: var(--motion-medium);
 }
 
 .pause-head {
@@ -2574,10 +2588,12 @@
 
 .pause-bar-fill {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: var(--radius-full);
   background: var(--color-primary);
-  transition: width 180ms var(--ease-out);
+  transform-origin: left center;
+  transition: transform var(--motion-short) var(--ease-out);
 }
 
 .pause-slide {
@@ -2595,18 +2611,30 @@
   user-select: none;
 }
 
+/* Recorte interno com 4 px de respiro em todos os lados da trilha: o rastro nunca
+   encosta na borda da pílula e tem a frente sempre coincidente com a do puxador. */
+.pause-slide-fill-viewport {
+  position: absolute;
+  inset: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
 .pause-slide-fill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
+  inset: 0;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-primary) 20%, transparent);
-  pointer-events: none;
+  transition: transform var(--motion-short) var(--ease-out);
 }
 
 .pause-slide--arrastando {
   cursor: grabbing;
+}
+
+.pause-slide--arrastando .pause-slide-fill {
+  transition: none;
 }
 
 .pause-slide-thumb {
@@ -2622,7 +2650,7 @@
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  transition: transform 180ms var(--ease-out);
+  transition: transform var(--motion-short) var(--ease-out);
 }
 
 .pause-slide--arrastando .pause-slide-thumb {
@@ -2649,26 +2677,6 @@
   transition: none;
 }
 
-@keyframes pause-overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes pause-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .study__session-frame,
   .pause-overlay,
@@ -2679,6 +2687,10 @@
   .pause-bar-fill {
     animation: none;
     transition: none;
+  }
+
+  .pause-modal[data-state='closed'] {
+    transform: none;
   }
 }
 
@@ -2693,5 +2705,344 @@
 
   .study__footer-button--next:not(:disabled):hover {
     opacity: 0.92;
+  }
+}
+
+/* Microinterações de seleção, feedback de questão e campo (2.4a Lote 1) */
+
+.study__error-option-check {
+  transition:
+    transform var(--motion-medium) var(--ease-out),
+    opacity var(--motion-medium) var(--ease-out);
+}
+
+.study__option-letter {
+  transition:
+    background-color var(--motion-medium) var(--ease-in-out),
+    color var(--motion-medium) var(--ease-in-out);
+}
+
+.study__option--key,
+.study__option--wrong {
+  transition:
+    background-color var(--motion-medium) var(--ease-in-out),
+    color var(--motion-medium) var(--ease-in-out),
+    transform var(--motion-press) var(--ease-out);
+}
+
+.study__option:active:not(:disabled) {
+  transform: scale(0.99);
+  background-color: var(--color-surface-alt);
+}
+
+.study__error {
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .study__error-option-check {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    .study__error {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .study__error-option-entrada {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .study__error-option-entrada {
+    transition:
+      opacity var(--motion-short) var(--ease-out),
+      transform var(--motion-short) var(--ease-out);
+  }
+
+  .study__error-option-entrada:nth-child(2) {
+    transition-delay: 30ms;
+  }
+
+  .study__error-option-entrada:nth-child(3) {
+    transition-delay: 60ms;
+  }
+
+  .study__error-option-entrada:nth-child(n + 4) {
+    transition-delay: 90ms;
+  }
+}
+
+.study__error-option-entrada {
+  width: 100%;
+}
+
+/* Disclosure pequeno de edições anteriores: grid-template-rows 0fr↔1fr */
+.nova__edicoes-extra {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-short) var(--ease-standard);
+}
+
+.nova__edicoes-extra--aberta {
+  grid-template-rows: 1fr;
+  transition-duration: var(--motion-medium);
+}
+
+.nova__edicoes-extra-interno {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nova__edicoes-extra-interno > .nova__edicoes-grid {
+  padding-top: var(--space-2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
+}
+
+.nova__edicoes-extra--aberta .nova__edicoes-extra-interno > .nova__edicoes-grid {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Checkbox reversível com traço SVG */
+.topics-sheet__checkbox {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 5px;
+  background: transparent;
+  transition:
+    background-color var(--motion-short) var(--ease-out),
+    border-color var(--motion-short) var(--ease-out);
+}
+
+.topics-sheet__checkbox--on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.topics-sheet__check-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.topics-sheet__check-path {
+  fill: none;
+  stroke: var(--color-on-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-short) var(--ease-in-out);
+}
+
+.topics-sheet__checkbox--on .topics-sheet__check-path {
+  stroke-dashoffset: 0;
+}
+
+.study__cola-button {
+  transition:
+    background-color var(--motion-short) var(--ease-out),
+    border-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out),
+    opacity var(--motion-press) var(--ease-out);
+}
+
+.study__cola-button:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+.pause-bar-fill {
+  transition: transform var(--motion-long) var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study__option,
+  .study__option-letter,
+  .study__option--key,
+  .study__option--wrong,
+  .study__error-option,
+  .study__error-option-check,
+  .study__error-option-check,
+  .study__error,
+  .study__menu,
+  .study__menu-item,
+  .nova__edicao-chip,
+  .nova__edicoes-extra,
+  .nova__edicoes-extra-interno > .nova__edicoes-grid,
+  .nova__edicoes-arrow,
+  .nova__edicoes-toggle,
+  .nova__topics,
+  .topics-sheet__checkbox,
+  .topics-sheet__check-path,
+  .study__cola-button,
+  .pause-bar-fill {
+    transition: none;
+  }
+
+  .nova__edicoes-extra--aberta .nova__edicoes-extra-interno > .nova__edicoes-grid,
+  .nova__edicoes-extra-interno > .nova__edicoes-grid {
+    opacity: 1;
+    transform: none;
+  }
+
+  .study__option:active:not(:disabled),
+  .study__error-option:active,
+  .study__cola-button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .study__error {
+    transform: none;
+  }
+
+  .study__skeleton {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.study__more-button {
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    opacity var(--motion-press) var(--ease-out);
+}
+
+.study__more-button[aria-expanded='true'] {
+  background: var(--color-surface-alt);
+  color: var(--color-primary);
+}
+
+.study__more-icon {
+  transform: rotate(0deg);
+  transition: transform var(--motion-short) var(--ease-out);
+}
+
+.study__more-button[aria-expanded='true'] .study__more-icon {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .study__question-scroll--proxima,
+  .study__question-scroll--anterior {
+    transition:
+      transform var(--motion-short) var(--ease-out),
+      opacity var(--motion-short) var(--ease-out);
+  }
+
+  @starting-style {
+    .study__question-scroll--proxima {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+
+    .study__question-scroll--anterior {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study__question-scroll--proxima,
+  .study__question-scroll--anterior {
+    transition: none;
+  }
+}
+
+.study__more-button:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study__more-button,
+  .study__more-icon {
+    transition: none;
+  }
+}
+
+/* Veredito sequencial (opção C): escolhida primeiro; gabarito 80 ms depois */
+
+.study__option {
+  --verdict-delay: 0ms;
+}
+
+.study__option--key {
+  --verdict-delay: 80ms;
+}
+
+.study__option--key.study__option--escolhida,
+.study__option--wrong {
+  --verdict-delay: 0ms;
+}
+
+.study__verdict {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 4px;
+  transform: scale(0.9);
+  transition: transform var(--motion-short) var(--ease-out) var(--verdict-delay);
+}
+
+.study__verdict--in {
+  transform: scale(1);
+}
+
+.study__verdict--ok {
+  color: var(--color-success);
+}
+
+.study__verdict--wrong {
+  color: var(--color-danger);
+}
+
+.study__verdict path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--motion-short) var(--ease-out) var(--verdict-delay);
+}
+
+.study__verdict--in path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study__option--key,
+  .study__option--wrong {
+    --verdict-delay: 0ms;
+  }
+
+  .study__verdict,
+  .study__verdict path {
+    transition: none;
+  }
+
+  .study__verdict {
+    transform: none;
+  }
+
+  .study__verdict path {
+    stroke-dashoffset: 0;
   }
 }

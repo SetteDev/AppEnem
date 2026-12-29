@@ -28,11 +28,12 @@ import {
   TrashIcon,
 } from './icons'
 import { VerPropostaModal } from './VerPropostaModal'
+import { GESTURE_EDGE_PX, prefersReducedMotion } from './sheetDrag'
 import './RedacaoEditor.css'
 
 const AUTOSAVE_MS = 400
 const MAX_CARACTERES_COMPLETA = 2400
-const MIN_CARACTERES_COMPLETA = 450
+const MIN_LINHAS_COMPLETA = 8
 const CARACTERES_POR_LINHA = 78
 const RECUO_PARAGRAFO = 5
 const RECUO = ' '.repeat(RECUO_PARAGRAFO)
@@ -257,6 +258,19 @@ export function RedacaoEditor({
   const ultimosBlocosSalvosRef = useRef(serializarBlocos(blocosIniciais))
   const timerBlocosRef = useRef<number | null>(null)
 
+  // Selo discreto de confirmação do autosave (opacity + translateY, 160 ms,
+  // sem loop e sem bloquear a digitação).
+  const [salvoVisivel, setSalvoVisivel] = useState(false)
+  const salvoTimerRef = useRef<number | null>(null)
+  const exibirSeloSalvo = useCallback(() => {
+    if (salvoTimerRef.current !== null) window.clearTimeout(salvoTimerRef.current)
+    setSalvoVisivel(true)
+    salvoTimerRef.current = window.setTimeout(() => {
+      salvoTimerRef.current = null
+      setSalvoVisivel(false)
+    }, 1400)
+  }, [])
+
   const salvarTextoAgora = useCallback(async (): Promise<boolean> => {
     if (timerTextoRef.current !== null) {
       window.clearTimeout(timerTextoRef.current)
@@ -268,12 +282,13 @@ export function RedacaoEditor({
     ultimoTextoSalvoRef.current = valor
     try {
       await repositorio.atualizarTextoRedacao(redacao.id, valor)
+      exibirSeloSalvo()
       return true
     } catch {
       ultimoTextoSalvoRef.current = anterior
       return false
     }
-  }, [redacao.id])
+  }, [redacao.id, exibirSeloSalvo])
 
   const salvarBlocosAgora = useCallback(async (): Promise<boolean> => {
     if (timerBlocosRef.current !== null) {
@@ -287,12 +302,13 @@ export function RedacaoEditor({
     ultimosBlocosSalvosRef.current = serializado
     try {
       await repositorio.atualizarBlocosEsqueleto(redacao.id, { ...atuais })
+      exibirSeloSalvo()
       return true
     } catch {
       ultimosBlocosSalvosRef.current = anterior
       return false
     }
-  }, [redacao.id])
+  }, [redacao.id, exibirSeloSalvo])
 
   const salvarPendente = useCallback(async (): Promise<boolean> => {
     if (esqueleto) return salvarBlocosAgora()
@@ -337,6 +353,7 @@ export function RedacaoEditor({
   // Flush de segurança se o editor for desmontado com debounce pendente.
   useEffect(() => {
     return () => {
+      if (salvoTimerRef.current !== null) window.clearTimeout(salvoTimerRef.current)
       if (timerTextoRef.current === null) return
       window.clearTimeout(timerTextoRef.current)
       timerTextoRef.current = null
@@ -363,16 +380,55 @@ export function RedacaoEditor({
   /* ------------------------------- Ações -------------------------------- */
 
   const [menuAberto, setMenuAberto] = useState(false)
+  const [menuRenderizado, setMenuRenderizado] = useState(false)
+  const menuTimerRef = useRef<number | null>(null)
+  const menuRafRef = useRef<number | null>(null)
   const [verPropostaAberto, setVerPropostaAberto] = useState(false)
-  const [lightboxAberto, setLightboxAberto] = useState(false)
+  const [verPropostaFecharSignal, setVerPropostaFecharSignal] = useState(0)
+  const [confirmFecharSignal, setConfirmFecharSignal] = useState(0)
   const [confirmacao, setConfirmacao] = useState<Confirmacao>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const processandoRef = useRef(false)
 
+  const fecharMenu = useCallback(() => {
+    if (menuRafRef.current !== null) {
+      cancelAnimationFrame(menuRafRef.current)
+      menuRafRef.current = null
+    }
+    setMenuAberto(false)
+    if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+    if (prefersReducedMotion()) {
+      setMenuRenderizado(false)
+      return
+    }
+    menuTimerRef.current = window.setTimeout(() => {
+      menuTimerRef.current = null
+      setMenuRenderizado(false)
+    }, 120)
+  }, [])
+
+  const abrirMenu = useCallback(() => {
+    if (menuTimerRef.current !== null) {
+      window.clearTimeout(menuTimerRef.current)
+      menuTimerRef.current = null
+    }
+    setMenuRenderizado(true)
+    if (menuRafRef.current !== null) cancelAnimationFrame(menuRafRef.current)
+    if (prefersReducedMotion()) {
+      setMenuAberto(true)
+      return
+    }
+    menuRafRef.current = requestAnimationFrame(() => {
+      menuRafRef.current = null
+      setMenuAberto(true)
+    })
+  }, [])
+
   const voltar = useCallback(async () => {
+    fecharMenu()
     await salvarPendente()
     onVoltar()
-  }, [onVoltar, salvarPendente])
+  }, [onVoltar, salvarPendente, fecharMenu])
 
   function redacaoAtualizada(): Redacao {
     if (esqueleto) {
@@ -382,13 +438,13 @@ export function RedacaoEditor({
   }
 
   async function abrirGuia() {
-    setMenuAberto(false)
+    fecharMenu()
     await salvarPendente()
     onAbrirGuia(redacaoAtualizada())
   }
 
   function pedirExclusao() {
-    setMenuAberto(false)
+    fecharMenu()
     setConfirmacao('excluir')
   }
 
@@ -435,47 +491,74 @@ export function RedacaoEditor({
   /* ------------------------------- Efeitos ------------------------------- */
 
   useEffect(() => {
-    if (!menuAberto) return
+    if (!menuRenderizado) return
+    const naBordaDoGesto = (x: number) =>
+      x < GESTURE_EDGE_PX || window.innerWidth - x < GESTURE_EDGE_PX
+    let inicioFora = false
+    let inicioNaBorda = false
     function onPointerDown(event: PointerEvent) {
+      inicioNaBorda = naBordaDoGesto(event.clientX)
+      inicioFora = menuRef.current !== null && !menuRef.current.contains(event.target as Node)
+    }
+    // Fecha no pointerup, não no pointerdown: o toque na borda de voltar fecharia
+    // o menu antes do backButton, e o voltar acabaria saindo do rascunho.
+    function onPointerUp(event: PointerEvent) {
+      if (inicioNaBorda || !inicioFora || naBordaDoGesto(event.clientX)) return
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuAberto(false)
+        fecharMenu()
       }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuAberto(false)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        fecharMenu()
+      }
     }
     document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('pointerup', onPointerUp)
     window.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [menuAberto])
+  }, [menuRenderizado, fecharMenu])
+
+  useEffect(
+    () => () => {
+      if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+      if (menuRafRef.current !== null) cancelAnimationFrame(menuRafRef.current)
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!onRegisterBackHandler) return
     onRegisterBackHandler(() => {
-      if (lightboxAberto) {
-        setLightboxAberto(false)
-        return true
-      }
       if (confirmacao) {
-        setConfirmacao(null)
+        setConfirmFecharSignal((valor) => valor + 1)
         return true
       }
-      if (menuAberto) {
-        setMenuAberto(false)
+      if (menuRenderizado) {
+        fecharMenu()
         return true
       }
       if (verPropostaAberto) {
-        setVerPropostaAberto(false)
+        setVerPropostaFecharSignal((valor) => valor + 1)
         return true
       }
       void voltar()
       return true
     })
     return () => onRegisterBackHandler(null)
-  }, [confirmacao, lightboxAberto, menuAberto, onRegisterBackHandler, verPropostaAberto, voltar])
+  }, [
+    confirmacao,
+    menuRenderizado,
+    fecharMenu,
+    onRegisterBackHandler,
+    verPropostaAberto,
+    voltar,
+  ])
 
   /* ------------------------------- Derivados ----------------------------- */
 
@@ -560,7 +643,7 @@ export function RedacaoEditor({
   const caracteres = textoLimpo.length
   const palavras = caracteres === 0 ? 0 : textoLimpo.split(/\s+/).length
   const linhas = contarLinhas(texto)
-  const podeEnviar = caracteres >= MIN_CARACTERES_COMPLETA
+  const podeEnviar = linhas >= MIN_LINHAS_COMPLETA
 
   const preenchidos = CAMPOS_ESQUELETO.reduce(
     (total, campo) => total + (blocos[campo.id].trim().length > 0 ? 1 : 0),
@@ -582,6 +665,15 @@ export function RedacaoEditor({
         >
           <ArrowBackIcon className="redacao-editor__back-icon" />
         </button>
+
+        <span
+          className="redacao-editor__salvo"
+          data-state={salvoVisivel ? 'open' : 'closed'}
+          role="status"
+          aria-live="polite"
+        >
+          Salvo
+        </span>
 
         <div className="redacao-editor__header-actions">
           {proposta ? (
@@ -611,14 +703,19 @@ export function RedacaoEditor({
               aria-label="Mais opções"
               aria-haspopup="menu"
               aria-expanded={menuAberto}
-              onClick={() => setMenuAberto((valor) => !valor)}
+              onClick={() => {
+                if (menuRenderizado && menuAberto) fecharMenu()
+                else abrirMenu()
+              }}
             >
-              <MoreHorizontalIcon className="redacao-editor__action-icon" />
+              <MoreHorizontalIcon className="redacao-editor__action-icon redacao-editor__more-icon" />
             </button>
 
-            {menuAberto ? (
+            {menuRenderizado ? (
               <div
                 className="redacao-editor__menu"
+                data-state={menuAberto ? 'open' : 'closed'}
+                inert={!menuAberto}
                 role="menu"
                 aria-label="Opções do rascunho"
               >
@@ -698,18 +795,14 @@ export function RedacaoEditor({
       {verPropostaAberto && proposta ? (
         <VerPropostaModal
           proposta={proposta}
-          lightboxAberto={lightboxAberto}
-          onAbrirLightbox={() => setLightboxAberto(true)}
-          onFecharLightbox={() => setLightboxAberto(false)}
-          onFechar={() => {
-            setLightboxAberto(false)
-            setVerPropostaAberto(false)
-          }}
+          closeSignal={verPropostaFecharSignal}
+          onFechar={() => setVerPropostaAberto(false)}
         />
       ) : null}
 
       {confirmacao === 'enviar' ? (
         <ConfirmDialog
+          closeSignal={confirmFecharSignal}
           title={esqueleto ? 'Enviar esqueleto?' : 'Enviar redação?'}
           message={
             esqueleto
@@ -725,10 +818,12 @@ export function RedacaoEditor({
 
       {confirmacao === 'excluir' ? (
         <ConfirmDialog
+          closeSignal={confirmFecharSignal}
           title="Excluir rascunho?"
           message="Essa ação remove o rascunho definitivamente deste aparelho."
           confirmLabel="Excluir"
           cancelLabel="Cancelar"
+          destructive
           onConfirm={() => void confirmarExclusao()}
           onCancel={() => setConfirmacao(null)}
         />

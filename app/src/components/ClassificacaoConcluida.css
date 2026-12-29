@@ -28,6 +28,9 @@
   corner-shape: superellipse(1.3);
   background: #cfe5d8;
   text-align: center;
+  transition:
+    opacity var(--motion-long) var(--ease-out),
+    transform var(--motion-long) var(--ease-out);
 }
 
 .classificacao-concluida__icon {
@@ -40,11 +43,35 @@
   border-radius: var(--radius-full);
   background: #2f7351;
   color: #ffffff;
+  transition: transform var(--motion-short) var(--ease-out);
 }
 
 .classificacao-concluida__check {
   width: 28px;
   height: 28px;
+}
+
+.classificacao-concluida__check-traco {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--motion-draw) var(--ease-out) 60ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .classificacao-concluida__card {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .classificacao-concluida__icon {
+      transform: scale(0.9);
+    }
+
+    .classificacao-concluida__check-traco {
+      stroke-dashoffset: 1;
+    }
+  }
 }
 
 .classificacao-concluida__title {
@@ -94,10 +121,33 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .classificacao-concluida__button:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .classificacao-concluida__card,
+  .classificacao-concluida__icon,
+  .classificacao-concluida__check-traco,
+  .classificacao-concluida__button {
+    transition: none;
+  }
+
+  .classificacao-concluida__card,
+  .classificacao-concluida__icon {
+    opacity: 1;
+    transform: none;
+  }
+
+  .classificacao-concluida__check-traco {
+    stroke-dashoffset: 0;
+  }
+
+  .classificacao-concluida__button:active {
+    transform: none;
+  }
 }

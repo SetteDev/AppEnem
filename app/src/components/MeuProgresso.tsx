@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnelProgresso } from './AnelProgresso'
+import { BarraProgresso } from './BarraProgresso'
 import { Button } from './Button'
+import { Contador } from './Contador'
 import { Card } from './Card'
 import { EvolucaoSemanal } from './EvolucaoSemanal'
 import { ArrowBackIcon } from './icons'
 import { lerScrollProgresso, salvarScrollProgresso } from './progressoScroll'
+import { prefersReducedMotion } from './sheetDrag'
 import type {
   DesempenhoArea,
   DestaquesProgresso,
@@ -58,14 +61,102 @@ export function MeuProgresso({
 }: Props) {
   const semDados = resumo.respondidas === 0
   const [areaSelecionada, setAreaSelecionada] = useState<string | null>(null)
+  const [areaFechando, setAreaFechando] = useState<string | null>(null)
+  const [replays, setReplays] = useState<Record<string, number>>({})
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const origemCardElRef = useRef<Element | null>(null)
+  const superficieRef = useRef<HTMLDivElement | null>(null)
+  const conteudoRef = useRef<HTMLDivElement | null>(null)
+  const timerVoltarRef = useRef<number | null>(null)
+  const voltandoRef = useRef(false)
+  const areaDetalheNome = areaSelecionada
+  const areaDetalhe =
+    desempenho.find((area) => area.nome === areaSelecionada) ?? null
+
+  useEffect(
+    () => () => {
+      if (timerVoltarRef.current !== null) window.clearTimeout(timerVoltarRef.current)
+    },
+    [],
+  )
+
+  // Container transform (FLIP): superfície parte do card clicado; conteúdo não escala.
+  useLayoutEffect(() => {
+    if (!areaDetalheNome || prefersReducedMotion()) return
+    const superficie = superficieRef.current
+    const conteudo = conteudoRef.current
+    const origem = origemCardElRef.current
+    if (!superficie || !conteudo || !origem) return
+
+    voltandoRef.current = false
+    const first = origem.getBoundingClientRect()
+    const last = superficie.getBoundingClientRect()
+    const dx = first.left - last.left
+    const dy = first.top - last.top
+    const sx = first.width / Math.max(last.width, 1)
+    const sy = first.height / Math.max(last.height, 1)
+
+    superficie.style.transition = 'none'
+    superficie.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`
+    superficie.style.backgroundColor = 'var(--color-surface)'
+    conteudo.style.transition = 'none'
+    conteudo.style.opacity = '0'
+    conteudo.style.transform = 'translateY(6px)'
+    void superficie.offsetHeight
+
+    const id = requestAnimationFrame(() => {
+      superficie.style.transition =
+        'transform var(--motion-long) var(--ease-in-out), background-color var(--motion-long) var(--ease-in-out)'
+      superficie.style.transform = 'translate(0px, 0px) scale(1, 1)'
+      superficie.style.backgroundColor = ''
+      conteudo.style.transition =
+        'opacity var(--motion-long) var(--ease-in-out), transform var(--motion-long) var(--ease-in-out)'
+      conteudo.style.opacity = '1'
+      conteudo.style.transform = 'translateY(0)'
+    })
+    return () => cancelAnimationFrame(id)
+  }, [areaDetalheNome])
+
+  function voltarDaArea() {
+    if (voltandoRef.current) return
+    const superficie = superficieRef.current
+    const conteudo = conteudoRef.current
+    const origem = origemCardElRef.current
+    if (prefersReducedMotion() || !superficie || !conteudo || !origem) {
+      setAreaSelecionada(null)
+      return
+    }
+    voltandoRef.current = true
+    const nome = areaDetalheNome
+    // O card de origem fica vazio durante o encolhimento e reanima o anel ao voltar.
+    if (nome) setAreaFechando(nome)
+    const atual = superficie.getBoundingClientRect()
+    const destino = origem.getBoundingClientRect()
+    const dx = destino.left - atual.left
+    const dy = destino.top - atual.top
+    const sx = destino.width / Math.max(atual.width, 1)
+    const sy = destino.height / Math.max(atual.height, 1)
+
+    superficie.style.transition =
+      'transform var(--motion-medium) var(--ease-in-out), background-color var(--motion-medium) var(--ease-in-out)'
+    superficie.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`
+    superficie.style.backgroundColor = 'var(--color-surface)'
+    conteudo.style.transition = 'opacity var(--motion-fast) var(--ease-out)'
+    conteudo.style.opacity = '0'
+    timerVoltarRef.current = window.setTimeout(() => {
+      voltandoRef.current = false
+      setAreaFechando(null)
+      setAreaSelecionada(null)
+      if (nome) {
+        setReplays((atual) => ({ ...atual, [nome]: (atual[nome] ?? 0) + 1 }))
+      }
+    }, 220)
+  }
 
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollTop = lerScrollProgresso()
   }, [])
-  const areaDetalhe =
-    desempenho.find((area) => area.nome === areaSelecionada) ?? null
 
   return (
     <section className="meu-progresso" aria-label="Meu progresso">
@@ -108,31 +199,45 @@ export function MeuProgresso({
               <dl className="progresso__resumo">
                 <div className="progresso__resumo-row">
                   <dt>Questões respondidas</dt>
-                  <dd>{resumo.respondidas}</dd>
+                  <dd>
+                    <Contador valor={resumo.respondidas} duracao="curta" />
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Aproveitamento</dt>
-                  <dd>{resumo.aproveitamento ?? 0}%</dd>
+                  <dd>
+                    <Contador valor={resumo.aproveitamento ?? 0} duracao="curta" />%
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Chutes Certos</dt>
-                  <dd>{resumo.chutesCertos}</dd>
+                  <dd>
+                    <Contador valor={resumo.chutesCertos} duracao="curta" />
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Sessões concluídas</dt>
-                  <dd>{resumo.sessoesConcluidas}</dd>
+                  <dd>
+                    <Contador valor={resumo.sessoesConcluidas} duracao="curta" />
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Provas concluídas</dt>
-                  <dd>{resumo.provasConcluidas}</dd>
+                  <dd>
+                    <Contador valor={resumo.provasConcluidas} duracao="curta" />
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Redações corrigidas</dt>
-                  <dd>{resumo.redacoesCorrigidas}</dd>
+                  <dd>
+                    <Contador valor={resumo.redacoesCorrigidas} duracao="curta" />
+                  </dd>
                 </div>
                 <div className="progresso__resumo-row">
                   <dt>Esqueletos corrigidos</dt>
-                  <dd>{resumo.esqueletosCorrigidos}</dd>
+                  <dd>
+                    <Contador valor={resumo.esqueletosCorrigidos} duracao="curta" />
+                  </dd>
                 </div>
               </dl>
             )}
@@ -161,6 +266,7 @@ export function MeuProgresso({
                     areaDetalhe ? ' progresso__areas-grid--oculta' : ''
                   }`}
                   aria-hidden={areaDetalhe ? true : undefined}
+                  inert={areaDetalhe ? true : undefined}
                 >
                   {desempenho.map((area) => {
                     const percentual =
@@ -176,11 +282,19 @@ export function MeuProgresso({
                       <Card key={area.nome} className="progresso__area">
                         <button
                           type="button"
-                          className="progresso__area-btn"
+                          className={`progresso__area-btn${
+                            areaFechando === area.nome
+                              ? ' progresso__area-btn--vazia'
+                              : ''
+                          }`}
                           aria-label={`${area.nome}, ${percentual}. Ver disciplinas`}
-                          onClick={() => setAreaSelecionada(area.nome)}
+                          onClick={(event) => {
+                            origemCardElRef.current = event.currentTarget.closest('.progresso__area')
+                            setAreaSelecionada(area.nome)
+                          }}
                         >
                           <AnelProgresso
+                            key={`${area.nome}-${replays[area.nome] ?? 0}`}
                             valor={area.aproveitamento}
                             ariaLabel={rotuloAnel}
                             espessura={8}
@@ -194,7 +308,14 @@ export function MeuProgresso({
                 </div>
 
                 {areaDetalhe ? (
-                  areaDetalhe.nome === 'Matemática' ? (
+                  <div className="progresso__detalhe-flip">
+                    <div
+                      className="progresso__detalhe-superficie"
+                      ref={superficieRef}
+                      aria-hidden="true"
+                    />
+                    <div className="progresso__detalhe-conteudo" ref={conteudoRef}>
+                  {areaDetalhe.nome === 'Matemática' ? (
                     <Card
                       className="progresso__area-detalhe"
                       role="region"
@@ -205,7 +326,7 @@ export function MeuProgresso({
                           type="button"
                           className="progresso__detalhe-voltar"
                           aria-label="Voltar para as áreas"
-                          onClick={() => setAreaSelecionada(null)}
+                          onClick={voltarDaArea}
                         >
                           <ArrowBackIcon className="progresso__detalhe-voltar-icon" />
                         </button>
@@ -240,7 +361,7 @@ export function MeuProgresso({
                           type="button"
                           className="progresso__detalhe-voltar"
                           aria-label="Voltar para as áreas"
-                          onClick={() => setAreaSelecionada(null)}
+                          onClick={voltarDaArea}
                         >
                           <ArrowBackIcon className="progresso__detalhe-voltar-icon" />
                         </button>
@@ -288,46 +409,36 @@ export function MeuProgresso({
                                   </span>
                                 )}
                               </div>
-                              <div
+                              <BarraProgresso
+                                chave={`${areaDetalhe.nome}:${disciplina.nome}`}
+                                valor={disciplina.aproveitamento ?? 0}
                                 className={`progresso__bar progresso__bar--disciplina${
                                   vazia ? ' progresso__bar--vazia' : ''
                                 }`}
-                                role={vazia ? undefined : 'progressbar'}
-                                aria-label={
+                                ariaLabel={
                                   vazia
                                     ? undefined
                                     : `Aproveitamento em ${disciplina.nome}`
                                 }
-                                aria-valuemin={vazia ? undefined : 0}
-                                aria-valuemax={vazia ? undefined : 100}
-                                aria-valuenow={
-                                  vazia ? undefined : disciplina.aproveitamento ?? 0
-                                }
-                              >
-                                {!vazia ? (
-                                  <span
-                                    style={{
-                                      transform: `scaleX(${
-                                        (disciplina.aproveitamento ?? 0) / 100
-                                      })`,
-                                    }}
-                                  />
-                                ) : null}
-                              </div>
+                                semPreenchimento={vazia}
+                              />
                             </li>
                           )
                         })}
                       </ul>
                     </Card>
-                  )
+                  )}
+                    </div>
+                  </div>
                 ) : null}
               </div>
 
-              {areaDetalhe ? null : (
-                <p className="progresso__dica">
-                  Toque em uma área para ver as disciplinas.
-                </p>
-              )}
+              <p
+                className={`progresso__dica${areaDetalhe ? ' progresso__dica--oculta' : ''}`}
+                aria-hidden={areaDetalhe ? true : undefined}
+              >
+                Toque em uma área para ver as disciplinas.
+              </p>
             </>
           )}
         </section>
@@ -463,32 +574,23 @@ export function MeuProgresso({
                       <span className="progresso__erro-nome">{item.motivo}</span>
                       <span className="progresso__linha-dados">
                         <span className="progresso__linha-qtd">
-                          {item.quantidade}{' '}
+                          <Contador valor={item.quantidade} duracao="curta" />{' '}
                           {item.quantidade === 1 ? 'questão' : 'questões'}
                         </span>
                         <span className="progresso__linha-pct">
-                          {item.percentual ?? 0}%
+                          <Contador valor={item.percentual ?? 0} duracao="curta" />%
                         </span>
                       </span>
                     </div>
-                    <div
+                    <BarraProgresso
+                      chave={`erro:${item.motivo}`}
+                      valor={item.percentual ?? 0}
                       className={`progresso__bar progresso__bar--erro${
                         item.quantidade === 0 ? ' progresso__bar--vazia' : ''
                       }`}
-                      role="progressbar"
-                      aria-label={`${item.motivo}: ${item.percentual ?? 0}% das questões com motivo marcado`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={item.percentual ?? 0}
-                    >
-                      {item.quantidade > 0 ? (
-                        <span
-                          style={{
-                            transform: `scaleX(${(item.percentual ?? 0) / 100})`,
-                          }}
-                        />
-                      ) : null}
-                    </div>
+                      ariaLabel={`${item.motivo}: ${item.percentual ?? 0}% das questões com motivo marcado`}
+                      semPreenchimento={item.quantidade === 0}
+                    />
                   </li>
                 ))}
                 {distribuicaoErros.semClassificacao.quantidade > 0 ? (
@@ -497,35 +599,28 @@ export function MeuProgresso({
                       <span className="progresso__erro-nome">Sem classificação</span>
                       <span className="progresso__linha-dados">
                         <span className="progresso__linha-qtd">
-                          {distribuicaoErros.semClassificacao.quantidade}{' '}
+                          <Contador
+                            valor={distribuicaoErros.semClassificacao.quantidade}
+                            duracao="curta"
+                          />{' '}
                           {distribuicaoErros.semClassificacao.quantidade === 1
                             ? 'questão'
                             : 'questões'}
                         </span>
                         <span className="progresso__linha-pct">
-                          {distribuicaoErros.semClassificacao.percentual ?? 0}%
+                          <Contador
+                            valor={distribuicaoErros.semClassificacao.percentual ?? 0}
+                            duracao="curta"
+                          />%
                         </span>
                       </span>
                     </div>
-                    <div
+                    <BarraProgresso
+                      chave="erro:sem-classificacao"
+                      valor={distribuicaoErros.semClassificacao.percentual ?? 0}
                       className="progresso__bar progresso__bar--erro progresso__bar--sem-classificacao"
-                      role="progressbar"
-                      aria-label={`Sem classificação: ${distribuicaoErros.semClassificacao.percentual ?? 0}% das questões com motivo marcado`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={
-                        distribuicaoErros.semClassificacao.percentual ?? 0
-                      }
-                    >
-                      <span
-                        style={{
-                          transform: `scaleX(${
-                            (distribuicaoErros.semClassificacao.percentual ?? 0) /
-                            100
-                          })`,
-                        }}
-                      />
-                    </div>
+                      ariaLabel={`Sem classificação: ${distribuicaoErros.semClassificacao.percentual ?? 0}% das questões com motivo marcado`}
+                    />
                   </li>
                 ) : null}
               </ul>

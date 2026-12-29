@@ -1,5 +1,7 @@
+import { useLayoutEffect, useState } from 'react'
 import type { Redacao } from '../data'
 import { ArrowBackIcon, LockIcon } from './icons'
+import { prefersReducedMotion } from './sheetDrag'
 import {
   BLOCOS_ESQUELETO_LEITURA,
   contarLinhasRedacao,
@@ -17,6 +19,20 @@ type Props = {
 
 /** Tela 13 — Leitura bloqueada (somente leitura, sem edição). */
 export function LeituraBloqueada({ redacao, onVoltar }: Props) {
+  // Entrada curta da folha pautada (translateY 6 px, 160 ms), sem screen__enter.
+  const [entrando, setEntrando] = useState(() => !prefersReducedMotion())
+  useLayoutEffect(() => {
+    if (!entrando) return
+    let raf2 = 0
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setEntrando(false))
+    })
+    return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
+    }
+  }, [entrando])
+
   const ehCompleta = redacao.tipo === 'completa'
   const dataEnvio = redacao.enviada_em ?? redacao.atualizado_em
   const blocos = redacao.blocos_esqueleto
@@ -32,6 +48,7 @@ export function LeituraBloqueada({ redacao, onVoltar }: Props) {
   return (
     <section
       className="redacao resultado-redacao leitura"
+      data-state={entrando ? 'entrando' : 'open'}
       aria-label={`Leitura bloqueada — ${redacao.titulo}`}
     >
       <header className="resultado__header">

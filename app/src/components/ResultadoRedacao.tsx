@@ -8,8 +8,11 @@ import {
   type Redacao,
 } from '../data'
 import { ArcoPontuacao } from './ArcoPontuacao'
+import { BarraProgresso } from './BarraProgresso'
 import { Button } from './Button'
+import { Contador, ContadorRevelado } from './Contador'
 import { ArrowBackIcon, LockIcon } from './icons'
+import type { EstadoAnimacaoRedacao } from './useRevelacaoProgresso'
 import {
   alvoNota,
   calcularComparativoDesempate,
@@ -37,6 +40,8 @@ type Props = {
   onFinalizarParcial: (mensagem: string) => void
   /** Avisa o Hub quando uma ação mock altera notas/status da correção. */
   onDadosAlterados?: () => void
+  /** Memória de animações por visita à tela principal (compartilhada com a Análise). */
+  estadoAnimacao: EstadoAnimacaoRedacao
 }
 
 type DadosResultado = {
@@ -103,7 +108,15 @@ export function ResultadoRedacao({
   onVerTexto,
   onFinalizarParcial,
   onDadosAlterados,
+  estadoAnimacao,
 }: Props) {
+  // Anima uma vez por abertura da tela principal; voltar de Ver análise ou
+  // Ver redação reutiliza o mesmo registry e não redispara arco/barras/números.
+  const [animar] = useState(() => !estadoAnimacao.vistos.has('resultado'))
+  useEffect(() => {
+    estadoAnimacao.marcarVisto('resultado')
+  }, [estadoAnimacao])
+
   const [dados, setDados] = useState<DadosResultado | null>(null)
   const [erro, setErro] = useState(false)
   const [recarregar, setRecarregar] = useState(0)
@@ -195,6 +208,7 @@ export function ResultadoRedacao({
         ) : (
           <ResultadoConteudo
             redacao={redacao}
+            animar={animar}
             dados={dados}
             competencias={competencias}
             alvo={alvo}
@@ -212,6 +226,7 @@ export function ResultadoRedacao({
 
 type ConteudoProps = {
   redacao: Redacao
+  animar: boolean
   dados: DadosResultado
   competencias: ReturnType<typeof competenciasAvaliadas>
   alvo: number
@@ -224,6 +239,7 @@ type ConteudoProps = {
 
 function ResultadoConteudo({
   redacao,
+  animar,
   dados,
   competencias,
   alvo,
@@ -255,6 +271,7 @@ function ResultadoConteudo({
     return (
       <ResultadoParcial
         correcao={correcao}
+        animar={animar}
         principais={principais}
         terceiro={terceiro}
         competencias={competencias}
@@ -291,7 +308,7 @@ function ResultadoConteudo({
 
   return (
     <>
-      <ArcoPontuacao valor={nota} alvo={alvo} delta={delta} />
+      <ArcoPontuacao valor={nota} alvo={alvo} delta={delta} semAnimacao={!animar} />
 
       <section className="faixas" aria-label="Faixas de nota">
         {faixas.map((faixa) => (
@@ -331,13 +348,27 @@ function ResultadoConteudo({
                       ) : null}
                     </span>
                     <span className="comp-nota">
-                      <strong>{valor ?? '—'}</strong>
+                      <strong>
+                        {valor !== null && valor !== undefined ? (
+                          <ContadorRevelado
+                            valor={valor}
+                            chave={`resultado:${redacao.id}:${sigla}`}
+                            duracao="longa"
+                            semAnimacao={!animar}
+                          />
+                        ) : (
+                          '—'
+                        )}
+                      </strong>
                       <span>/200</span>
                     </span>
                   </div>
-                  <div className="comp-barra" aria-hidden="true">
-                    <span className="comp-barra__fill" style={{ width: `${pct}%` }} />
-                  </div>
+                  <BarraProgresso
+                    valor={pct}
+                    chave={`${redacao.id}:${sigla}`}
+                    className="comp-barra"
+                    semAnimacao={!animar}
+                  />
                 </div>
               </li>
             )
@@ -357,7 +388,13 @@ function ResultadoConteudo({
               <article key={corretor.id} className="avaliacao-card">
                 <div className="avaliacao__topo">
                   <span className="avaliacao__nome">{rotuloCorretor(indice)}</span>
-                  <span className="avaliacao__total">{total ?? '—'}</span>
+                  <span className="avaliacao__total">
+                    {total !== null ? (
+                      <Contador valor={total} duracao="curta" />
+                    ) : (
+                      '—'
+                    )}
+                  </span>
                 </div>
                 <span className="card-divisor" aria-hidden="true" />
                 <ul className="avaliacao__notas">
@@ -372,7 +409,17 @@ function ResultadoConteudo({
                       <li key={sigla} className="avaliacao__linha">
                         <span className="avaliacao__comp">{sigla}</span>
                         <span className={classeValor}>
-                          {corretor.notas_competencias[sigla] ?? '—'}
+                          {corretor.notas_competencias[sigla] !== null &&
+                          corretor.notas_competencias[sigla] !== undefined ? (
+                            <ContadorRevelado
+                              valor={corretor.notas_competencias[sigla] as number}
+                              chave={`resultado:${redacao.id}:${corretor.id}:${sigla}`}
+                              duracao="longa"
+                              semAnimacao={!animar}
+                            />
+                          ) : (
+                            '—'
+                          )}
                         </span>
                       </li>
                     )
@@ -465,6 +512,7 @@ function ResultadoConteudo({
 
 type ParcialProps = {
   correcao: Correcao
+  animar: boolean
   principais: CorrecaoPorIA[]
   terceiro: CorrecaoPorIA | null
   competencias: ReturnType<typeof competenciasAvaliadas>
@@ -478,6 +526,7 @@ type ParcialProps = {
 
 function ResultadoParcial({
   correcao,
+  animar,
   principais,
   terceiro,
   competencias,
@@ -506,7 +555,13 @@ function ResultadoParcial({
 
   return (
     <>
-      <ArcoPontuacao valor={null} alvo={alvo} legenda="Nota parcial" shimmer={tentando} />
+      <ArcoPontuacao
+        valor={null}
+        alvo={alvo}
+        legenda="Nota parcial"
+        shimmer={tentando}
+        semAnimacao={!animar}
+      />
 
       <div className="parcial__aviso" role="status" aria-busy={tentando}>
         <p className="parcial__titulo">{tituloBanner}</p>
@@ -566,14 +621,25 @@ function ResultadoParcial({
                       <span className="comp-nota comp-nota--sem-resultado">Sem resultado</span>
                     ) : (
                       <span className="comp-nota">
-                        <strong>{valor}</strong>
+                        <strong>
+                          <ContadorRevelado
+                            valor={valor as number}
+                            chave={`parcial:${correcao.id}:${sigla}`}
+                            duracao="longa"
+                            semAnimacao={!animar}
+                          />
+                        </strong>
                         <span>/200</span>
                       </span>
                     )}
                   </div>
-                  <div className="comp-barra" aria-hidden="true">
-                    {pct > 0 ? <span className="comp-barra__fill" style={{ width: `${pct}%` }} /> : null}
-                  </div>
+                  <BarraProgresso
+                    valor={pct}
+                    chave={`${correcao.id}:${sigla}`}
+                    className="comp-barra"
+                    semPreenchimento={pct <= 0}
+                    semAnimacao={!animar}
+                  />
                 </div>
               </li>
             )
@@ -614,7 +680,13 @@ function ResultadoParcial({
               <article key={corretor.id} className="avaliacao-card">
                 <div className="avaliacao__topo">
                   <span className="avaliacao__nome">{rotuloCorretor(indice)}</span>
-                  <span className="avaliacao__total">{total ?? '—'}</span>
+                  <span className="avaliacao__total">
+                    {total !== null ? (
+                      <Contador valor={total} duracao="curta" />
+                    ) : (
+                      '—'
+                    )}
+                  </span>
                 </div>
                 <span className="card-divisor" aria-hidden="true" />
                 <ul className="avaliacao__notas">
@@ -629,7 +701,17 @@ function ResultadoParcial({
                     >
                       <span className="avaliacao__comp">{sigla}</span>
                       <span className="avaliacao__valor">
-                        {corretor.notas_competencias[sigla] ?? '—'}
+                        {corretor.notas_competencias[sigla] !== null &&
+                        corretor.notas_competencias[sigla] !== undefined ? (
+                          <ContadorRevelado
+                            valor={corretor.notas_competencias[sigla] as number}
+                            chave={`parcial:${correcao.id}:${corretor.id}:${sigla}`}
+                            duracao="longa"
+                            semAnimacao={!animar}
+                          />
+                        ) : (
+                          '—'
+                        )}
                       </span>
                     </li>
                   ))}

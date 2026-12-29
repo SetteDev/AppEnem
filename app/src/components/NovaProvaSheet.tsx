@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import type { Questao } from '../data'
 import { Button } from './Button'
 import { Card } from './Card'
+import { Contador } from './Contador'
 import { Sheet } from './Sheet'
 import { ChevronIcon, ClockIcon } from './icons'
 import {
   DIAS_ORDEM,
   anosDoAcervo,
+  formatarDuracaoMinutos,
   questoesDoDia,
   regraDoDia,
   type DiaProva,
@@ -53,7 +55,6 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
   const [processando, setProcessando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
-  const anosVisiveis = edicoesExpandidas ? anosDisponiveis : anosRecentes
   const questoes = useMemo(
     () => questoesDoDia(acervo, anoSelecionado, dia),
     [acervo, anoSelecionado, dia],
@@ -90,6 +91,22 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
       setErro('Não foi possível iniciar a prova. Tente novamente.')
       setProcessando(false)
     }
+  }
+
+  function renderBotaoAno(ano: number) {
+    const ativo = anoSelecionado === ano
+    return (
+      <button
+        key={ano}
+        type="button"
+        className="nova-prova__edition"
+        aria-pressed={ativo}
+        aria-label={`ENEM ${ano}`}
+        onClick={() => alternarAno(ano)}
+      >
+        {ano}
+      </button>
+    )
   }
 
   return (
@@ -131,24 +148,29 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
               role="group"
               aria-labelledby="nova-prova-edicao"
             >
-              {anosVisiveis.map((ano) => {
-                const ativo = anoSelecionado === ano
-                return (
-                  <button
-                    key={ano}
-                    type="button"
-                    className="nova-prova__edition"
-                    aria-pressed={ativo}
-                    aria-label={`ENEM ${ano}`}
-                    onClick={() => alternarAno(ano)}
-                  >
-                    {ano}
-                  </button>
-                )
-              })}
+              {anosRecentes.map(renderBotaoAno)}
             </div>
-            {anosVisiveis.length === 0 ? (
+            {anosDisponiveis.length === 0 ? (
               <p className="nova-prova__hint">Nenhuma edição disponível no acervo.</p>
+            ) : null}
+            {anosAnteriores.length > 0 ? (
+              <div
+                className={`nova-prova__edicoes-extra${
+                  edicoesExpandidas ? ' nova-prova__edicoes-extra--aberta' : ''
+                }`}
+                aria-hidden={!edicoesExpandidas}
+                inert={!edicoesExpandidas}
+              >
+                <div className="nova-prova__edicoes-extra-interno">
+                  <div
+                    className="nova-prova__edicoes-extra-grid"
+                    role="group"
+                    aria-label="Edições anteriores"
+                  >
+                    {anosAnteriores.map(renderBotaoAno)}
+                  </div>
+                </div>
+              </div>
             ) : null}
             {anosAnteriores.length > 0 ? (
               <button
@@ -181,6 +203,13 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
             role="group"
             aria-labelledby="nova-prova-dia"
           >
+            <span
+              className="prova-seg__pill"
+              style={{
+                transform: `translateX(${Math.max(0, DIAS_ORDEM.indexOf(dia)) * 100}%)`,
+              }}
+              aria-hidden="true"
+            />
             {DIAS_ORDEM.map((opcao) => (
               <button
                 key={opcao}
@@ -192,9 +221,7 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
                   setErro(null)
                 }}
               >
-                <span className="prova-seg__pill">
-                  <DiaLabel dia={opcao} />
-                </span>
+                <DiaLabel dia={opcao} />
               </button>
             ))}
           </div>
@@ -202,7 +229,11 @@ export function NovaProvaSheet({ acervo, closeSignal, onClose, onIniciar }: Prop
             <span className="nova-prova__summary-areas">{regraDia.areas}</span>
             <span className="nova-prova__summary-time">
               <ClockIcon className="nova-prova__clock" />
-              {regraDia.duracao}
+              <Contador
+                valor={regraDia.minutos}
+                formatar={formatarDuracaoMinutos}
+                duracao="curta"
+              />
             </span>
           </Card>
         </section>

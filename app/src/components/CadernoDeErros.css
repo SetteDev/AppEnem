@@ -19,7 +19,7 @@
   border-radius: var(--radius-md);
   corner-shape: superellipse(1.3);
   background: var(--color-surface-alt);
-  animation: caderno-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: caderno-skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .caderno__skeleton--hero {
@@ -194,11 +194,14 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .caderno__pending:active {
   background: var(--color-surface-alt);
+  transform: scale(0.99);
 }
 
 .caderno__pending-icon {
@@ -217,6 +220,10 @@
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.25rem;
+}
+
+.caderno__pending-num {
+  white-space: nowrap;
 }
 
 .caderno__pending-hint {
@@ -298,11 +305,14 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .caderno__mini:active {
   background: var(--color-surface-alt);
+  transform: scale(0.99);
 }
 
 .caderno__mini-info {
@@ -391,7 +401,9 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .caderno__quiet-link:active {
@@ -441,7 +453,9 @@
   color: var(--color-text);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .caderno__list-back::before {
@@ -516,6 +530,18 @@
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1;
+  transition:
+    transform var(--motion-short) var(--ease-out),
+    opacity var(--motion-short) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .caderno__list-filter-count {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
 }
 
 .caderno__list-empty-wrap {
@@ -574,7 +600,9 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .caderno__list-item:active {
@@ -644,5 +672,75 @@
 
   .caderno__quiet-link:hover {
     background: var(--color-surface-alt);
+  }
+}
+
+.caderno__section-link {
+  position: relative;
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.caderno__section-link::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.caderno__section-link:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+.caderno__list-filter {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.caderno__list-filter:active {
+  transform: scale(0.97);
+}
+
+.caderno__quiet-link:active,
+.caderno__list-item:active {
+  transform: scale(0.99);
+}
+
+.caderno__list-back:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caderno__pending,
+  .caderno__mini,
+  .caderno__quiet-link,
+  .caderno__list-back,
+  .caderno__list-item,
+  .caderno__section-link,
+  .caderno__list-filter,
+  .caderno__list-filter-count {
+    transition: none;
+  }
+
+  .caderno__pending:active,
+  .caderno__mini:active,
+  .caderno__quiet-link:active,
+  .caderno__list-back:active,
+  .caderno__list-item:active,
+  .caderno__section-link:active,
+  .caderno__list-filter:active {
+    transform: none;
+  }
+
+  .caderno__list-filter-count {
+    opacity: 1;
+    transform: none;
+  }
+
+  .caderno__skeleton {
+    animation: none;
+    opacity: 0.6;
   }
 }

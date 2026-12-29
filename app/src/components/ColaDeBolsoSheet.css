@@ -13,7 +13,6 @@
 
 .cola-backdrop[data-state='closed'] {
   opacity: 0;
-  pointer-events: none;
   touch-action: auto;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -32,13 +31,12 @@
   box-shadow: inset 0 1px 0 var(--color-border);
   touch-action: pan-y;
   transform: translateY(0);
-  transition: transform 300ms var(--ease-drawer);
-  will-change: transform;
+  transition: transform var(--motion-long) var(--ease-drawer);
 }
 
 .cola-sheet[data-state='closed'] {
   transform: translateY(100%);
-  transition-duration: 220ms;
+  transition-duration: var(--motion-medium);
   pointer-events: none;
   touch-action: auto;
 }
@@ -285,7 +283,12 @@
   background: rgb(32 51 47 / 38%);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
-  animation: cola-fade-in 160ms var(--ease-out);
+  opacity: 1;
+  transition: opacity var(--motion-medium) var(--ease-out);
+}
+
+.cola-modal-backdrop[data-state='closed'] {
+  opacity: 0;
 }
 
 .cola-modal {
@@ -302,8 +305,18 @@
   box-shadow:
     inset 0 0 0 1px var(--color-border),
     var(--shadow-high);
-  animation: cola-modal-in 220ms var(--ease-out);
   -webkit-overflow-scrolling: touch;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    transform var(--motion-long) var(--ease-out),
+    opacity var(--motion-long) var(--ease-out);
+}
+
+.cola-modal[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition-duration: var(--motion-medium);
 }
 
 .cola-modal__head {
@@ -427,42 +440,17 @@
   font-weight: 700;
 }
 
-@keyframes cola-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes cola-sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes cola-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cola-backdrop,
   .cola-sheet,
   .cola-modal-backdrop,
   .cola-modal {
-    animation: none;
     transition: none;
+  }
+
+  .cola-sheet[data-state='closed'],
+  .cola-modal[data-state='closed'] {
+    transform: none;
   }
 }
 
@@ -475,5 +463,88 @@
   .cola-formula:hover,
   .cola-modal__close:hover {
     background: var(--color-border);
+  }
+}
+/* Drill-in de níveis dentro da folha (só transform/opacity) */
+.cola-niveis {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  --cola-dir: 1;
+}
+
+.cola-niveis--voltar {
+  --cola-dir: -1;
+}
+
+.cola-nivel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.cola-nivel--atual {
+  flex: 1 1 auto;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    transform var(--motion-short) var(--ease-out),
+    opacity var(--motion-short) var(--ease-out);
+}
+
+.cola-nivel--saindo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  transform: translateX(calc(-24px * var(--cola-dir)));
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .cola-nivel--atual {
+      opacity: 0;
+      transform: translateX(calc(20px * var(--cola-dir)));
+    }
+
+    .cola-nivel--saindo {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+.cola-modal {
+  transform-origin: center;
+}
+
+.cola-modal[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cola-nivel--atual,
+  .cola-nivel--saindo {
+    transition: none;
+  }
+
+  .cola-nivel--atual {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cola-modal,
+  .cola-modal[data-state='closed'] {
+    transform: none;
   }
 }

@@ -9,6 +9,7 @@ import { ConclusaoSessao } from './ConclusaoSessao'
 import { MapaSessao } from './MapaSessao'
 import { QuestaoCorrigida } from './QuestaoCorrigida'
 import { MARCACOES, carenciaDe, proximaRevisaoEm } from './marcacoes'
+import { prefersReducedMotion } from './sheetDrag'
 import {
   ArrowBackIcon,
   BookIcon,
@@ -57,9 +58,11 @@ export function CadernoRevisao({
   const [respostas, setRespostas] = useState<Record<string, RespostaRascunho>>(
     () => ({ ...(respostasIniciais ?? {}) }),
   )
-  const [marcas, setMarcas] = useState<Record<string, MarcacaoErro[]>>(() => ({
-    ...marcasIniciais,
-  }))
+  const [marcas, setMarcas] = useState<Record<string, MarcacaoErro[]>>(() =>
+    // Revisão começa limpa: a questão errada deve ser marcada de novo, mesmo que
+    // já tenha motivos persistidos de ciclos anteriores (modo `classificar` mantém).
+    modo === 'revisar' ? {} : { ...marcasIniciais },
+  )
   const [feedback, setFeedback] = useState<Record<string, 'concluida' | 'reiniciada'>>({})
   const [processando, setProcessando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -67,10 +70,13 @@ export function CadernoRevisao({
   const [concluido, setConcluido] = useState(false)
   const [revisaoAposConclusao, setRevisaoAposConclusao] = useState(false)
   const [colaAberta, setColaAberta] = useState(false)
+  const [direcaoQuestao, setDirecaoQuestao] = useState<'proxima' | 'anterior' | null>(null)
+  const direcaoTimerRef = useRef<number | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const colaRef = useRef<ColaDeBolsoHandle | null>(null)
   const processadasRef = useRef<Set<string>>(new Set())
   const marcasPersistidasRef = useRef<Record<string, MarcacaoErro[]>>({ ...marcasIniciais })
+  const marcasTocadasRef = useRef<Set<string>>(new Set())
 
   const questaoAtual = questoes[indice] ?? null
   const respostaAtual = questaoAtual ? respostas[questaoAtual.id] : undefined
@@ -94,10 +100,16 @@ export function CadernoRevisao({
   }, [questaoAtual?.id])
 
   useEffect(() => {
+    return () => {
+      if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!onRegisterBackHandler) return
     onRegisterBackHandler(() => {
       if (colaAberta) {
-        setColaAberta(false)
+        colaRef.current?.fechar()
         return true
       }
       if (mapaAberto) {
@@ -142,6 +154,7 @@ export function CadernoRevisao({
     const proximas = atuais.includes(marcacao)
       ? atuais.filter((m) => m !== marcacao)
       : [...atuais, marcacao]
+    marcasTocadasRef.current.add(questaoAtual.id)
     setMarcas((atual) => ({ ...atual, [questaoAtual.id]: proximas }))
 
     // Na classificação a marcação só é persistida ao tocar em "Classificar".
@@ -196,7 +209,13 @@ export function CadernoRevisao({
   async function aplicarResposta(questao: Questao, resposta: RespostaRascunho) {
     const respondidaEm = new Date().toISOString()
     const acertou = questao.correta === resposta.alternativa
-    const lista = marcas[questao.id] ?? []
+    const selecionadas = marcas[questao.id] ?? []
+    // Sem toque nesta passada, preserva os motivos já persistidos (a revisão
+    // começa visualmente limpa, mas não apaga classificação anterior à toa).
+    const lista =
+      selecionadas.length === 0 && !marcasTocadasRef.current.has(questao.id)
+        ? (marcasPersistidasRef.current[questao.id] ?? [])
+        : selecionadas
     const existentes = await repositorio.getRevisoes(USUARIO_DESENVOLVIMENTO)
     const anterior = existentes.find((r) => r.questao_id === questao.id)
 
@@ -283,12 +302,24 @@ export function CadernoRevisao({
     }
   }
 
+  function irParaIndice(novoIndice: number) {
+    const proximo = Math.min(Math.max(novoIndice, 0), total - 1)
+    if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+    if (proximo === indice || prefersReducedMotion()) {
+      setDirecaoQuestao(null)
+    } else {
+      setDirecaoQuestao(proximo > indice ? 'proxima' : 'anterior')
+      direcaoTimerRef.current = window.setTimeout(() => setDirecaoQuestao(null), 180)
+    }
+    setIndice(proximo)
+  }
+
   function avancar() {
     if (indice >= total - 1) {
       setConcluido(true)
       return
     }
-    setIndice((valor) => Math.min(valor + 1, total - 1))
+    irParaIndice(indice + 1)
   }
 
   function voltarQuestao() {
@@ -296,7 +327,7 @@ export function CadernoRevisao({
       onSair()
       return
     }
-    setIndice((valor) => Math.max(valor - 1, 0))
+    irParaIndice(indice - 1)
   }
 
   function selecionarAlternativa(letra: string) {
@@ -334,6 +365,7 @@ export function CadernoRevisao({
     const proximaLista = atuais.includes(marcacao)
       ? atuais.filter((m) => m !== marcacao)
       : [...atuais, marcacao]
+    marcasTocadasRef.current.add(questaoAtual.id)
     setMarcas((atual) => ({ ...atual, [questaoAtual.id]: proximaLista }))
     setErro(null)
     setProcessando(true)
@@ -383,7 +415,7 @@ export function CadernoRevisao({
           onVoltar={() => setMapaAberto(false)}
           onIrPara={(novoIndice) => {
             setMapaAberto(false)
-            setIndice(Math.min(Math.max(novoIndice, 0), total - 1))
+            irParaIndice(novoIndice)
             if (concluido) setRevisaoAposConclusao(true)
           }}
         />
@@ -539,7 +571,13 @@ export function CadernoRevisao({
 
         {questaoAtual ? (
           <>
-            <main className="study__question-scroll" ref={scrollRef}>
+            <main
+              key={questaoAtual.id}
+              className={`study__question-scroll${
+                direcaoQuestao ? ` study__question-scroll--${direcaoQuestao}` : ''
+              }`}
+              ref={scrollRef}
+            >
               {erro ? (
                 <p className="study__error" role="alert">
                   {erro}
@@ -649,7 +687,7 @@ export function CadernoRevisao({
                         <button
                           key={marcacao}
                           type="button"
-                          className={`study__error-option${
+                          className={`study__error-option study__error-option-entrada${
                             ativa ? ' study__error-option--on' : ''
                           }`}
                           aria-pressed={ativa}
@@ -657,7 +695,6 @@ export function CadernoRevisao({
                           onClick={() => void alternarMarca(marcacao)}
                         >
                           <span>{marcacao}</span>
-                          {ativa ? <CheckIcon className="study__error-option-check" /> : null}
                         </button>
                       )
                     })}

@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { ChevronIcon, CloseIcon } from './icons'
-import { disableOverlayInteraction, useSheetDrag } from './sheetDrag'
+import { disableOverlayInteraction, prefersReducedMotion, useSheetDrag } from './sheetDrag'
 import './ColaDeBolsoSheet.css'
 
 type Termo = { simbolo: string; descricao: string }
@@ -19,7 +19,7 @@ export type ColaDeBolsoHandle = {
   fechar: () => void
 }
 
-const FECHAR_COLA_MS = 240
+const FECHAR_COLA_MS = 220
 const ARRASTO_FECHAR_PX = 90
 const MATERIAS_CONCEITUAIS = new Set([
   'Língua Portuguesa',
@@ -672,6 +672,127 @@ function renderNota(texto: string) {
   )
 }
 
+function ColaFormulaModal({
+  topicoNome,
+  formula,
+  closeSignal,
+  origemY,
+  onFechar,
+}: {
+  topicoNome: string
+  formula: Formula
+  closeSignal: number
+  origemY: number | null
+  onFechar: () => void
+}) {
+  const [montado, setMontado] = useState(false)
+  const [fechando, setFechando] = useState(false)
+  const modalRef = useRef<HTMLDivElement | null>(null)
+  const fechandoRef = useRef(false)
+  const timerRef = useRef<number | null>(null)
+  const signalRef = useRef(closeSignal)
+  const onFecharRef = useRef(onFechar)
+
+  useEffect(() => {
+    onFecharRef.current = onFechar
+  }, [onFechar])
+
+  useEffect(() => {
+    const modal = modalRef.current
+    if (modal && origemY !== null) {
+      const rect = modal.getBoundingClientRect()
+      const localY = Math.min(Math.max(origemY - rect.top, 0), rect.height)
+      modal.style.transformOrigin = `50% ${Math.round(localY)}px`
+    }
+  }, [origemY])
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMontado(true))
+    return () => {
+      cancelAnimationFrame(id)
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const fecharModal = useCallback(() => {
+    if (fechandoRef.current) return
+    fechandoRef.current = true
+    if (prefersReducedMotion()) {
+      onFecharRef.current()
+      return
+    }
+    setFechando(true)
+    timerRef.current = window.setTimeout(() => onFecharRef.current(), 220)
+  }, [])
+
+  useEffect(() => {
+    const aoTeclar = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') fecharModal()
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [fecharModal])
+
+  useEffect(() => {
+    if (closeSignal === signalRef.current) return
+    signalRef.current = closeSignal
+    fecharModal()
+  }, [closeSignal, fecharModal])
+
+  const estado = montado && !fechando ? 'open' : 'closed'
+
+  return (
+    <div
+      className="cola-modal-backdrop"
+      data-state={estado}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) fecharModal()
+      }}
+    >
+      <div
+        ref={modalRef}
+        className="cola-modal"
+        data-state={estado}
+        role="dialog"
+        aria-modal="true"
+        aria-label={formula.titulo}
+      >
+        <div className="cola-modal__head">
+          <span className="cola-modal__topic">{topicoNome}</span>
+          <button
+            type="button"
+            className="cola-modal__close"
+            aria-label="Fechar detalhes da fórmula"
+            onClick={fecharModal}
+          >
+            <CloseIcon className="cola-modal__close-icon" />
+          </button>
+        </div>
+
+        <h3 className="cola-modal__title">{formula.titulo}</h3>
+
+        <div className="cola-modal__expressions">
+          {formula.expressoes.map((expressao) => (
+            <span key={expressao}>{expressao}</span>
+          ))}
+        </div>
+
+        <p className="cola-modal__terms-title">O que significa cada termo</p>
+        <ul className="cola-modal__terms">
+          {formula.termos.map((termo) => (
+            <li key={`${termo.simbolo}-${termo.descricao}`}>
+              <span className="cola-modal__symbol">{termo.simbolo}</span>
+              <span>{termo.descricao}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="cola-modal__note">{renderNota(formula.nota)}</p>
+      </div>
+    </div>
+  )
+}
+
 export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function ColaDeBolsoSheet(
   { subareas, subareaAtual, onClose, onInicioFechamento },
   ref,
@@ -708,6 +829,10 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
     fechandoRef.current = true
     disableOverlayInteraction(backdropRef.current, panelRef.current)
     onInicioFechamento?.()
+    if (prefersReducedMotion()) {
+      onClose()
+      return
+    }
     setFechando(true)
     timerRef.current = window.setTimeout(() => {
       onClose()
@@ -720,46 +845,154 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
     isClosing: () => fechandoRef.current,
     shouldDismiss: (offset) => offset >= ARRASTO_FECHAR_PX,
     onDismiss: fechar,
+    backdropAlpha: 0.28,
   })
+
+  const [nivelVisual, setNivelVisual] = useState<1 | 2>(1)
+  const [nivelSaindo, setNivelSaindo] = useState<1 | 2 | null>(null)
+  const [direcaoVolta, setDirecaoVolta] = useState(false)
+  const nivelTimerRef = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (nivelTimerRef.current !== null) window.clearTimeout(nivelTimerRef.current)
+    },
+    [],
+  )
+
+  const mudarNivelVisual = useCallback((destino: 1 | 2, voltar: boolean) => {
+    if (nivelTimerRef.current !== null) window.clearTimeout(nivelTimerRef.current)
+    if (prefersReducedMotion()) {
+      setNivelVisual(destino)
+      setNivelSaindo(null)
+      return
+    }
+    setDirecaoVolta(voltar)
+    setNivelSaindo(nivelVisual)
+    setNivelVisual(destino)
+    nivelTimerRef.current = window.setTimeout(() => setNivelSaindo(null), 160)
+  }, [nivelVisual])
+
+  function voltarParaTopicos() {
+    setNivel(1)
+    setTopicoAtivo(null)
+    mudarNivelVisual(1, true)
+  }
 
   function abrirTopico(topico: Topico) {
     setTopicoAtivo(topico)
     setNivel(2)
+    mudarNivelVisual(2, false)
   }
 
-  function abrirFormula(formula: Formula) {
+  function abrirFormula(formula: Formula, clientY?: number) {
+    setOrigemModalY(clientY ?? null)
     setFormulaAtiva(formula)
     setNivel(3)
   }
 
+  const [modalFecharSignal, setModalFecharSignal] = useState(0)
+  const [origemModalY, setOrigemModalY] = useState<number | null>(null)
   const voltarNivel = useCallback(() => {
     if (nivel === 3) {
-      setNivel(2)
-      setFormulaAtiva(null)
+      setModalFecharSignal((valor) => valor + 1)
       return true
     }
     if (nivel === 2) {
       setNivel(1)
       setTopicoAtivo(null)
+      if (nivelVisual !== 1) {
+        mudarNivelVisual(1, true)
+      }
       return true
     }
     fechar()
     return true
-  }, [nivel, fechar])
+  }, [nivel, nivelVisual, fechar, mudarNivelVisual])
 
   useImperativeHandle(ref, () => ({ voltar: voltarNivel, fechar }), [voltarNivel, fechar])
 
   const aoApagarBackdrop = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!shouldCloseOnBackdropClick(event)) return
     if (nivel === 2) {
-      setNivel(1)
-      setTopicoAtivo(null)
+      voltarParaTopicos()
       return
     }
-    fechar()
+    if (nivel === 1) fechar()
   }
 
   const estado = montado && !fechando ? 'open' : 'closed'
+
+  const conteudo1 = (
+    <>
+      <h2 className="cola-sheet__title">Cola de Bolso</h2>
+
+      <div className="cola-tabs" role="tablist" aria-label="Disciplinas da Cola">
+        {abas.map((subarea) => (
+          <button
+            key={subarea}
+            type="button"
+            role="tab"
+            className="cola-tab"
+            aria-selected={subarea === subareaAtiva}
+            onClick={() => setSubareaAtiva(subarea)}
+          >
+            {subarea}
+          </button>
+        ))}
+      </div>
+
+      <div className="cola-list">
+        {topicos.map((topico) => (
+          <button
+            key={topico.nome}
+            type="button"
+            className="cola-list__item"
+            onClick={() => abrirTopico(topico)}
+          >
+            <span className="cola-list__name">{topico.nome}</span>
+            <span className="cola-list__meta">
+              {rotuloConteudo(subareaAtiva, topico.formulas.length)}
+              <ChevronIcon className="cola-chevron" />
+            </span>
+          </button>
+        ))}
+      </div>
+    </>
+  )
+
+  const conteudo2 = (
+    <>
+      <header className="cola-topic-head">
+        <button
+          type="button"
+          className="cola-topic-back"
+          aria-label="Voltar para os tópicos"
+          onClick={voltarParaTopicos}
+        >
+          <ChevronIcon className="cola-chevron-back" />
+        </button>
+        <h2 className="cola-sheet__title">{topicoAtivo?.nome}</h2>
+      </header>
+
+      <div className="cola-formulas">
+        {topicoAtivo?.formulas.map((formula) => (
+          <button
+            key={formula.titulo}
+            type="button"
+            className="cola-formula"
+            onClick={(event) => abrirFormula(formula, event.clientY)}
+          >
+            <span className="cola-formula__body">
+              <span className="cola-formula__label">{formula.titulo}</span>
+              <span className="cola-formula__expr">{formula.expressoes[0]}</span>
+            </span>
+            <ChevronIcon className="cola-chevron" />
+          </button>
+        ))}
+      </div>
+    </>
+  )
 
   return (
     <>
@@ -782,131 +1015,35 @@ export const ColaDeBolsoSheet = forwardRef<ColaDeBolsoHandle, Props>(function Co
             <div className="cola-sheet__handle" aria-hidden="true" />
           </div>
 
-          {nivel === 1 ? (
-            <>
-              <h2 className="cola-sheet__title">Cola de Bolso</h2>
-
-              <div className="cola-tabs" role="tablist" aria-label="Disciplinas da Cola">
-                {abas.map((subarea) => (
-                  <button
-                    key={subarea}
-                    type="button"
-                    role="tab"
-                    className="cola-tab"
-                    aria-selected={subarea === subareaAtiva}
-                    onClick={() => setSubareaAtiva(subarea)}
-                  >
-                    {subarea}
-                  </button>
-                ))}
+          <div className={`cola-niveis${direcaoVolta ? ' cola-niveis--voltar' : ''}`}>
+            {nivelSaindo !== null && nivelSaindo !== nivelVisual ? (
+              <div
+                key={`saindo-${nivelSaindo}`}
+                className="cola-nivel cola-nivel--saindo"
+                aria-hidden="true"
+                inert
+              >
+                {nivelSaindo === 1 ? conteudo1 : conteudo2}
               </div>
-
-              <div className="cola-list">
-                {topicos.map((topico) => (
-                  <button
-                    key={topico.nome}
-                    type="button"
-                    className="cola-list__item"
-                    onClick={() => abrirTopico(topico)}
-                  >
-                    <span className="cola-list__name">{topico.nome}</span>
-                    <span className="cola-list__meta">
-                      {rotuloConteudo(subareaAtiva, topico.formulas.length)}
-                      <ChevronIcon className="cola-chevron" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <header className="cola-topic-head">
-                <button
-                  type="button"
-                  className="cola-topic-back"
-                  aria-label="Voltar para os tópicos"
-                  onClick={() => {
-                    setNivel(1)
-                    setTopicoAtivo(null)
-                  }}
-                >
-                  <ChevronIcon className="cola-chevron-back" />
-                </button>
-                <h2 className="cola-sheet__title">{topicoAtivo?.nome}</h2>
-              </header>
-
-              <div className="cola-formulas">
-                {topicoAtivo?.formulas.map((formula) => (
-                  <button
-                    key={formula.titulo}
-                    type="button"
-                    className="cola-formula"
-                    onClick={() => abrirFormula(formula)}
-                  >
-                    <span className="cola-formula__body">
-                      <span className="cola-formula__label">{formula.titulo}</span>
-                      <span className="cola-formula__expr">{formula.expressoes[0]}</span>
-                    </span>
-                    <ChevronIcon className="cola-chevron" />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+            ) : null}
+            <div key={`atual-${nivelVisual}`} className="cola-nivel cola-nivel--atual">
+              {nivelVisual === 1 ? conteudo1 : conteudo2}
+            </div>
+          </div>
         </section>
       </div>
 
       {nivel === 3 && formulaAtiva ? (
-        <div
-          className="cola-modal-backdrop"
-          onClick={() => {
+        <ColaFormulaModal
+          topicoNome={topicoAtivo?.nome ?? ''}
+          formula={formulaAtiva}
+          closeSignal={modalFecharSignal}
+          origemY={origemModalY}
+          onFechar={() => {
             setNivel(2)
             setFormulaAtiva(null)
           }}
-        >
-          <div
-            className="cola-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={formulaAtiva.titulo}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="cola-modal__head">
-              <span className="cola-modal__topic">{topicoAtivo?.nome}</span>
-              <button
-                type="button"
-                className="cola-modal__close"
-                aria-label="Fechar detalhes da fórmula"
-                onClick={() => {
-                  setNivel(2)
-                  setFormulaAtiva(null)
-                }}
-              >
-                <CloseIcon className="cola-modal__close-icon" />
-              </button>
-            </div>
-
-            <h3 className="cola-modal__title">{formulaAtiva.titulo}</h3>
-
-            <div className="cola-modal__expressions">
-              {formulaAtiva.expressoes.map((expressao) => (
-                <span key={expressao}>{expressao}</span>
-              ))}
-            </div>
-
-            <p className="cola-modal__terms-title">O que significa cada termo</p>
-            <ul className="cola-modal__terms">
-              {formulaAtiva.termos.map((termo) => (
-                <li key={`${termo.simbolo}-${termo.descricao}`}>
-                  <span className="cola-modal__symbol">{termo.simbolo}</span>
-                  <span>{termo.descricao}</span>
-                </li>
-              ))}
-            </ul>
-
-            <p className="cola-modal__note">{renderNota(formulaAtiva.nota)}</p>
-          </div>
-        </div>
+        />
       ) : null}
     </>
   )

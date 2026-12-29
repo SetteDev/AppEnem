@@ -71,13 +71,32 @@ function findTouchById(touches: TouchList, id: number): Touch | null {
   return null
 }
 
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+// Backdrop acompanha o arrasto 1:1 por opacidade (só background-color inline no backdrop).
+function aplicarBackdropArrasto(
+  backdrop: HTMLElement | null,
+  offset: number,
+  height: number,
+  alpha: number,
+) {
+  if (!backdrop) return
+  const progresso = Math.min(1, Math.max(0, offset / Math.max(height, 1)))
+  const alfa = alpha * (1 - progresso * 0.7)
+  backdrop.style.backgroundColor = `rgb(32 51 47 / ${alfa.toFixed(3)})`
+}
+
 export function disableOverlayInteraction(
   backdrop: HTMLElement | null,
   panel: HTMLElement | null,
 ) {
+  // O backdrop precisa continuar interceptando toques até desmontar; se ficar com
+  // pointer-events: none durante a saída, o toque passa para botões da tela por baixo.
   if (backdrop) {
-    backdrop.style.pointerEvents = 'none'
-    backdrop.style.touchAction = 'auto'
+    backdrop.style.pointerEvents = 'auto'
   }
   if (panel) {
     panel.style.pointerEvents = 'none'
@@ -107,6 +126,8 @@ type UseSheetDragOptions = {
   isClosing: () => boolean
   shouldDismiss: (offset: number, height: number, velocity: number) => boolean
   onDismiss: () => void
+  /** Alfa base do backdrop (ex.: 0.32 na Sheet, 0.28 na Cola); usado só no feedback de arrasto. */
+  backdropAlpha?: number
 }
 
 /**
@@ -120,6 +141,7 @@ export function useSheetDrag({
   isClosing,
   shouldDismiss,
   onDismiss,
+  backdropAlpha = 0.32,
 }: UseSheetDragOptions) {
   const dragRef = useRef<SheetDrag | null>(null)
   const suppressBackdropClickRef = useRef(false)
@@ -132,10 +154,12 @@ export function useSheetDrag({
 
   const resetPanel = useCallback(() => {
     const panel = panelRef.current
-    if (!panel) return
-    panel.style.removeProperty('transition')
-    panel.style.removeProperty('transform')
-  }, [panelRef])
+    if (panel) {
+      panel.style.removeProperty('transition')
+      panel.style.removeProperty('transform')
+    }
+    backdropRef.current?.style.removeProperty('background-color')
+  }, [panelRef, backdropRef])
 
   const cancelDrag = useCallback(() => {
     dragRef.current = null
@@ -169,6 +193,7 @@ export function useSheetDrag({
       const velocity = drag.offset / elapsed
       const height = panel.offsetHeight || 1
       panel.style.removeProperty('transition')
+      if (drag.dragging) backdrop.style.removeProperty('background-color')
 
       if (callbacksRef.current.shouldDismiss(drag.offset, height, velocity)) {
         callbacksRef.current.onDismiss()
@@ -201,7 +226,7 @@ export function useSheetDrag({
       const target = event.target instanceof HTMLElement ? event.target : null
       const fromPanel = target !== null && panel.contains(target)
       // Segurar/arrastar a partir de um botão não deve deslocar a folha.
-      if (fromPanel && target?.closest('button, a, input, textarea, select, [role="button"]')) {
+      if (fromPanel && target?.closest('button, a, input, textarea, select, [role="button"], [data-no-sheet-drag]')) {
         dragRef.current = null
         return
       }
@@ -290,6 +315,9 @@ export function useSheetDrag({
       const offset = Math.max(dy, 0)
       drag.offset = offset
       panel.style.transform = offset === 0 ? '' : `translateY(${offset}px)`
+      if (offset > 0) {
+        aplicarBackdropArrasto(backdrop, offset, panel.offsetHeight || 1, backdropAlpha)
+      }
     }
 
     const onTouchEnd = (event: TouchEvent) => {
@@ -342,6 +370,9 @@ export function useSheetDrag({
       const offset = Math.max(dy, 0)
       drag.offset = offset
       panel.style.transform = offset === 0 ? '' : `translateY(${offset}px)`
+      if (offset > 0) {
+        aplicarBackdropArrasto(backdrop, offset, panel.offsetHeight || 1, backdropAlpha)
+      }
     }
 
     const onMouseUp = () => {
@@ -361,7 +392,7 @@ export function useSheetDrag({
       suppressBackdropClickRef.current = false
       const target = event.target instanceof HTMLElement ? event.target : null
       const fromPanel = target !== null && panel.contains(target)
-      if (fromPanel && target?.closest('button, a, input, textarea, select, [role="button"]')) {
+      if (fromPanel && target?.closest('button, a, input, textarea, select, [role="button"], [data-no-sheet-drag]')) {
         dragRef.current = null
         return
       }
@@ -416,7 +447,7 @@ export function useSheetDrag({
       window.removeEventListener('touchcancel', onTouchCancel)
       dragRef.current = null
     }
-  }, [backdropRef, panelRef, resetPanel])
+  }, [backdropRef, panelRef, resetPanel, backdropAlpha])
 
   const shouldCloseOnBackdropClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {

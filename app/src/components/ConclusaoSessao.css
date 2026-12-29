@@ -119,6 +119,9 @@
   display: block;
   width: 108px;
   height: 108px;
+  transition:
+    opacity var(--motion-long) var(--ease-in-out),
+    transform var(--motion-long) var(--ease-in-out);
 }
 
 .conclusao__donut-value {
@@ -346,6 +349,8 @@
   border-radius: var(--radius-xs);
   background: var(--color-surface-alt);
   box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  transform-origin: left center;
+  transition: transform var(--motion-long) var(--ease-in-out);
 }
 
 .conclusao__bar-segment {
@@ -479,4 +484,24 @@
   .conclusao__footer-button--review:hover:not(:disabled) {
     opacity: 0.92;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conclusao__donut-svg,
+  .conclusao__bar,
+  .conclusao__back {
+    transition: none;
+  }
+
+  .conclusao__back:active {
+    transform: none;
+  }
+}
+
+.conclusao__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }

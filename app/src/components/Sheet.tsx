@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { disableOverlayInteraction, TAP_SLOP_PX, useSheetDrag } from './sheetDrag'
+import { disableOverlayInteraction, prefersReducedMotion, TAP_SLOP_PX, useSheetDrag } from './sheetDrag'
 import './Sheet.css'
 
 type Props = {
@@ -44,6 +44,10 @@ export function Sheet({ title, onClose, closeSignal, hideTitle = false, lockHeig
     if (closingRef.current) return
     closingRef.current = true
     disableOverlayInteraction(backdropRef.current, panelRef.current)
+    if (prefersReducedMotion()) {
+      onClose()
+      return
+    }
     setClosing(true)
     closeTimerRef.current = window.setTimeout(onClose, CLOSE_MS)
   }, [onClose])

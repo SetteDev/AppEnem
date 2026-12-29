@@ -1,3 +1,5 @@
+import { Contador } from './Contador'
+import { useRevelacaoProgresso } from './useRevelacaoProgresso'
 import './AnelProgresso.css'
 
 type Props = {
@@ -9,7 +11,6 @@ type Props = {
 }
 
 const RAIO = 42
-const CIRCUNFERENCIA = 2 * Math.PI * RAIO
 
 export function AnelProgresso({
   valor,
@@ -19,10 +20,12 @@ export function AnelProgresso({
   espessura = 9,
 }: Props) {
   const preenchido = valor === null ? 0 : Math.max(0, Math.min(100, valor))
-  const comprimento = (preenchido / 100) * CIRCUNFERENCIA
+  const fracao = preenchido / 100
+  const { ref, revelado } = useRevelacaoProgresso<HTMLSpanElement>('anel')
 
   return (
     <span
+      ref={ref}
       className={`anel-progresso${className ? ` ${className}` : ''}`}
       role="img"
       aria-label={ariaLabel}
@@ -43,7 +46,9 @@ export function AnelProgresso({
             r={RAIO}
             fill="none"
             strokeWidth={espessura}
-            strokeDasharray={`${comprimento} ${CIRCUNFERENCIA - comprimento}`}
+            pathLength={1}
+            strokeDasharray={`${fracao} 1`}
+            style={{ strokeDashoffset: revelado ? 0 : fracao }}
             transform="rotate(-90 50 50)"
             className="anel-progresso__fill"
           />
@@ -51,7 +56,15 @@ export function AnelProgresso({
       </svg>
       <span className="anel-progresso__centro" aria-hidden="true">
         <span className="anel-progresso__valor">
-          {valor === null ? '—' : `${valor}%`}
+          {valor === null ? (
+            '—'
+          ) : (
+            <Contador
+              valor={revelado ? preenchido : 0}
+              duracao="longa"
+              formatar={(n) => `${n}%`}
+            />
+          )}
         </span>
         {legenda ? (
           <span className="anel-progresso__legenda">{legenda}</span>

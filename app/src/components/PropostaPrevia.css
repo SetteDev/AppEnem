@@ -84,11 +84,10 @@
   text-align: left;
   cursor: zoom-in;
   touch-action: manipulation;
-  transition: transform 120ms var(--ease-out);
 }
 
 .previa-proposta__sheet-btn:active {
-  transform: scale(0.99);
+  opacity: 0.96;
 }
 
 .previa-proposta__img {
@@ -210,23 +209,60 @@
   min-height: 48px;
 }
 
-/* --------------------- Lightbox fullscreen branco ----------------------- */
+/* Folha de origem fica vazia (branca) enquanto a proposta está ampliada. */
+.previa-proposta__sheet-btn--vazio {
+  background: #ffffff;
+  cursor: default;
+}
+
+.previa-proposta__sheet-btn--vazio > * {
+  visibility: hidden;
+}
+
+/* --------------- Lightbox: fundo desfocado + container transform --------------- */
 
 .proposta-lightbox {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
+  background: rgb(32 51 47 / 36%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: #20332f;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  opacity: 1;
+  transition: opacity var(--motion-medium) var(--ease-out);
+}
+
+/* Backdrop continua interceptando toques até desmontar. */
+.proposta-lightbox[data-state='closed'] {
+  opacity: 0;
+  transition-duration: var(--motion-medium);
+}
+
+.proposta-lightbox__painel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sat) + var(--space-12)) calc(var(--sar) + var(--space-4))
+    calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-4));
+}
+
+.proposta-lightbox__painel[data-state='closed'] {
+  pointer-events: none;
+}
+
+.proposta-lightbox__flip {
+  width: 100%;
+  max-width: 680px;
 }
 
 .proposta-lightbox__close {
-  position: fixed;
+  position: absolute;
   top: calc(var(--sat) + var(--space-3));
   right: calc(var(--sar) + var(--space-3));
   z-index: 1002;
@@ -243,10 +279,17 @@
   color: #20332f;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  opacity: 0;
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
-.proposta-lightbox__close:active {
+.proposta-lightbox[data-state='open'] .proposta-lightbox__close {
+  opacity: 1;
+}
+
+.proposta-lightbox[data-state='open'] .proposta-lightbox__close:active {
   background: #e4eae6;
 }
 
@@ -255,44 +298,71 @@
   height: 22px;
 }
 
-.proposta-lightbox__stage {
+.folha-zoom {
   position: relative;
-  display: flex;
   width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  padding: calc(var(--sat) + var(--space-12)) calc(var(--sar) + var(--space-2))
-    calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-2));
-  overflow: hidden;
-  touch-action: none;
 }
 
-.proposta-lightbox__canvas {
+.folha-zoom--lightbox {
   display: flex;
-  width: 100%;
-  max-width: 680px;
   align-items: center;
   justify-content: center;
+}
+
+.folha-zoom__canvas {
+  width: 100%;
   transform-origin: center center;
-  will-change: transform;
+  transition: transform var(--motion-short) var(--ease-out);
 }
 
-.proposta-lightbox__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
+.folha-zoom__canvas[data-gesto='true'] {
+  transition: none;
 }
 
-.proposta-lightbox__canvas .proposta-folha {
+.proposta-lightbox__flip .proposta-folha {
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px #d5e0db;
   pointer-events: none;
 }
 
+.proposta-lightbox__flip .previa-proposta__img {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .proposta-lightbox {
+      opacity: 0;
+    }
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .proposta-lightbox__close:hover {
     background: #f2f5f3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proposta-lightbox,
+  .proposta-lightbox__close,
+  .folha-zoom__canvas,
+  .proposta-lightbox__close {
+    transition: none;
+  }
+
+  .proposta-lightbox__close,
+  .proposta-lightbox[data-state='open'] .proposta-lightbox__close,
+  .proposta-lightbox__close:active,
+  .previa-proposta__sheet-btn:active {
+    transform: none;
+  }
+
+  .proposta-lightbox__close {
+    opacity: 1;
+  }
+
+  .proposta-lightbox[data-state='closed'] {
+    opacity: 0;
   }
 }

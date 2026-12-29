@@ -112,8 +112,8 @@ export function useNavigation(): Navigation {
     void CapacitorApp.addListener('backButton', () => {
       const { pendingExit: exitPending } = stateRef.current
       if (exitPending) {
-        // O diálogo é uma sobreposição: o voltar cancela e fecha, sem sair do app.
-        cancelExit()
+        // O diálogo é uma sobreposição: o voltar aciona a saída animada via closeRequest.
+        setCloseRequest((count) => count + 1)
         return
       }
       if (back()) return

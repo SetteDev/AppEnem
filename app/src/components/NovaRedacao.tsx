@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { repositorio, type EdicaoPropostaRedacao, type PropostaRedacao } from '../data'
 import { Button } from './Button'
+import { Contador } from './Contador'
 import { ArrowBackIcon, ChevronIcon, SearchIcon } from './icons'
+import { prefersReducedMotion } from './sheetDrag'
 import {
   EDICOES_FILTRO,
   filtrarPropostas,
-  pluralPropostas,
   subtituloProposta,
   type ModoRedacao,
 } from './redacaoFormat'
@@ -33,6 +34,9 @@ export function NovaRedacao({
   onComecarTemaLivre,
 }: NovaRedacaoProps) {
   const [aba, setAba] = useState<Aba>('acervo')
+  const [direcaoAba, setDirecaoAba] = useState<'direita' | 'esquerda'>('direita')
+  // Só desliza o painel quando há troca real de aba; voltar da prévia não anima.
+  const [animarPainel, setAnimarPainel] = useState(false)
   const [propostas, setPropostas] = useState<PropostaRedacao[] | null>(null)
   const [erro, setErro] = useState(false)
   const [busca, setBusca] = useState('')
@@ -81,13 +85,23 @@ export function NovaRedacao({
       </header>
 
       <div className="nova__tabs" role="tablist" aria-label="Escolher origem do tema">
+        <span
+          className="nova__tabs-pill"
+          style={{ transform: `translateX(${aba === 'acervo' ? 0 : 100}%)` }}
+          aria-hidden="true"
+        />
         <button
           type="button"
           role="tab"
           className="nova__tab"
           aria-selected={aba === 'acervo'}
           aria-pressed={aba === 'acervo'}
-          onClick={() => setAba('acervo')}
+          onClick={() => {
+            if (aba === 'acervo') return
+            setDirecaoAba('esquerda')
+            setAnimarPainel(true)
+            setAba('acervo')
+          }}
         >
           Acervo
         </button>
@@ -97,7 +111,12 @@ export function NovaRedacao({
           className="nova__tab"
           aria-selected={aba === 'tema_livre'}
           aria-pressed={aba === 'tema_livre'}
-          onClick={() => setAba('tema_livre')}
+          onClick={() => {
+            if (aba === 'tema_livre') return
+            setDirecaoAba('direita')
+            setAnimarPainel(true)
+            setAba('tema_livre')
+          }}
         >
           Tema livre
         </button>
@@ -112,11 +131,18 @@ export function NovaRedacao({
           onBusca={setBusca}
           edicoes={edicoes}
           onAlternarEdicao={alternarEdicao}
+          entrada={direcaoAba}
+          animarEntrada={animarPainel}
           onEscolher={(proposta) => onEscolherProposta(modo, proposta)}
         />
       ) : (
         <>
-          <TemaLivre titulo={titulo} onTitulo={setTitulo} />
+          <TemaLivre
+            titulo={titulo}
+            onTitulo={setTitulo}
+            entrada={direcaoAba}
+            animarEntrada={animarPainel}
+          />
           <footer className="nova__footer">
             <Button
               className="nova__start"
@@ -140,6 +166,32 @@ function rotuloBotao(modo: ModoRedacao): string {
   return modo === 'esqueleto' ? 'Começar esqueleto' : 'Começar a escrever'
 }
 
+/** Slide do painel nas duas direções, só em troca de aba (sem @starting-style). */
+function useEntradaPainel(entrada: 'direita' | 'esquerda', animar: boolean) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !animar || prefersReducedMotion()) return
+    const dx = entrada === 'direita' ? 18 : -18
+    el.style.transition = 'none'
+    el.style.transform = `translateX(${dx}px)`
+    void el.offsetHeight
+    const raf = requestAnimationFrame(() => {
+      el.style.transition = 'transform var(--motion-short) var(--ease-out)'
+      el.style.transform = ''
+    })
+    const timer = window.setTimeout(() => {
+      el.style.removeProperty('transition')
+      el.style.removeProperty('transform')
+    }, 220)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(timer)
+    }
+  }, [entrada, animar])
+  return ref
+}
+
 type AcervoProps = {
   propostas: PropostaRedacao[] | null
   filtradas: PropostaRedacao[]
@@ -148,6 +200,8 @@ type AcervoProps = {
   onBusca: (valor: string) => void
   edicoes: Set<EdicaoPropostaRedacao>
   onAlternarEdicao: (edicao: EdicaoPropostaRedacao) => void
+  entrada: 'direita' | 'esquerda'
+  animarEntrada: boolean
   onEscolher: (proposta: PropostaRedacao) => void
 }
 
@@ -159,10 +213,13 @@ function Acervo({
   onBusca,
   edicoes,
   onAlternarEdicao,
+  entrada,
+  animarEntrada,
   onEscolher,
 }: AcervoProps) {
+  const paneRef = useEntradaPainel(entrada, animarEntrada)
   return (
-    <div className="nova__pane">
+    <div ref={paneRef} className="nova__pane">
       <label className="nova__busca">
         <SearchIcon className="nova__busca-icon" />
         <input
@@ -205,7 +262,10 @@ function Acervo({
         </div>
       ) : (
         <>
-          <p className="nova__count">{pluralPropostas(filtradas.length)}</p>
+          <p className="nova__count">
+            <Contador valor={filtradas.length} duracao="curta" />{' '}
+            {filtradas.length === 1 ? 'proposta' : 'propostas'}
+          </p>
           {filtradas.length === 0 ? (
             <p className="nova__state">
               Nenhuma proposta encontrada. Ajuste a busca ou os filtros.
@@ -238,11 +298,14 @@ function Acervo({
 type TemaLivreProps = {
   titulo: string
   onTitulo: (valor: string) => void
+  entrada: 'direita' | 'esquerda'
+  animarEntrada: boolean
 }
 
-function TemaLivre({ titulo, onTitulo }: TemaLivreProps) {
+function TemaLivre({ titulo, onTitulo, entrada, animarEntrada }: TemaLivreProps) {
+  const paneRef = useEntradaPainel(entrada, animarEntrada)
   return (
-    <div className="nova__pane nova__pane--livre">
+    <div ref={paneRef} className="nova__pane nova__pane--livre">
       <label className="nova__field">
         <span className="nova__field-label">Título da proposta</span>
         <input

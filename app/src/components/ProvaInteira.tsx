@@ -28,6 +28,7 @@ import {
 } from './ProvaInteiraHub'
 import { QuestaoCorrigida } from './QuestaoCorrigida'
 import { Toast } from './Toast'
+import { GESTURE_EDGE_PX, prefersReducedMotion } from './sheetDrag'
 import {
   AlertIcon,
   ArrowBackIcon,
@@ -170,6 +171,12 @@ export function ProvaInteira({
   const [pausaIniciadaEm, setPausaIniciadaEm] = useState<number | null>(null)
   const [tempoPausadoMs, setTempoPausadoMs] = useState(0)
   const [menuAberto, setMenuAberto] = useState(false)
+  const [menuRenderizado, setMenuRenderizado] = useState(false)
+  const menuTimerRef = useRef<number | null>(null)
+  const menuRafRef = useRef<number | null>(null)
+  const [confirmFecharSignal, setConfirmFecharSignal] = useState(0)
+  const [direcaoQuestao, setDirecaoQuestao] = useState<'proxima' | 'anterior' | null>(null)
+  const direcaoTimerRef = useRef<number | null>(null)
   const [confirmacao, setConfirmacao] = useState<'encerrar' | 'abandonar' | null>(null)
   const [processando, setProcessando] = useState(false)
   const [erroGravacao, setErroGravacao] = useState<string | null>(null)
@@ -283,6 +290,10 @@ export function ProvaInteira({
     : -1
   const indiceAtualMapa = indiceRevisaoNaProva >= 0 ? indiceRevisaoNaProva : indice
 
+  const alternarCronometro = useCallback(() => {
+    setCronometroOculto((valor) => !valor)
+  }, [])
+
   const cronometroProva = (
     <button
       type="button"
@@ -292,17 +303,17 @@ export function ProvaInteira({
       aria-label={cronometroOculto ? 'Mostrar cronômetro' : 'Ocultar cronômetro'}
       aria-pressed={cronometroOculto}
       title={cronometroOculto ? 'Mostrar cronômetro' : 'Ocultar cronômetro'}
-      onClick={() => setCronometroOculto((valor) => !valor)}
+      onClick={alternarCronometro}
     >
       {cronometroOculto ? (
-        <TimerOffIcon className="prova__timer-off-icon" />
+        <TimerOffIcon className="prova__timer-off-icon prova__timer-entrada" />
       ) : (
         <>
-          <TimerIcon className="prova__pill-icon" />
-          <span className="prova__timer-value" aria-hidden="true">
+          <TimerIcon className="prova__pill-icon prova__timer-entrada" />
+          <span className="prova__timer-value prova__timer-entrada" aria-hidden="true">
             {formatarRelogio(tempoRestanteSeg)}
           </span>
-          <VisibilityOffIcon className="prova__timer-toggle" />
+          <VisibilityOffIcon className="prova__timer-toggle prova__timer-entrada" />
         </>
       )}
     </button>
@@ -315,11 +326,56 @@ export function ProvaInteira({
     setPosicaoRevisao(0)
   }, [])
 
+  const fecharMenu = useCallback(() => {
+    if (menuRafRef.current !== null) {
+      cancelAnimationFrame(menuRafRef.current)
+      menuRafRef.current = null
+    }
+    setMenuAberto(false)
+    if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+    if (prefersReducedMotion()) {
+      setMenuRenderizado(false)
+      return
+    }
+    menuTimerRef.current = window.setTimeout(() => {
+      menuTimerRef.current = null
+      setMenuRenderizado(false)
+    }, 120)
+  }, [])
+
+  const abrirMenu = useCallback(() => {
+    if (menuTimerRef.current !== null) {
+      window.clearTimeout(menuTimerRef.current)
+      menuTimerRef.current = null
+    }
+    setMenuRenderizado(true)
+    if (menuRafRef.current !== null) cancelAnimationFrame(menuRafRef.current)
+    if (prefersReducedMotion()) {
+      setMenuAberto(true)
+      return
+    }
+    menuRafRef.current = requestAnimationFrame(() => {
+      menuRafRef.current = null
+      setMenuAberto(true)
+    })
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (menuTimerRef.current !== null) window.clearTimeout(menuTimerRef.current)
+      if (menuRafRef.current !== null) cancelAnimationFrame(menuRafRef.current)
+      if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+    },
+    [],
+  )
+
   const sairParaHub = useCallback(() => {
+    fecharMenu()
     setSessao(null)
     setRespostas({})
     setPosicao(0)
     setMenuAberto(false)
+    setMenuRenderizado(false)
     setPausada(false)
     setPausaIniciadaEm(null)
     setTempoPausadoMs(0)
@@ -332,7 +388,7 @@ export function ProvaInteira({
     setRevisaoIds(null)
     setPosicaoRevisao(0)
     concluindoRef.current = false
-  }, [])
+  }, [fecharMenu])
 
   const respostasValidas = useCallback((): Respostas => {
     const validas: Respostas = {}
@@ -352,9 +408,17 @@ export function ProvaInteira({
     setProcessando(true)
     try {
       if (alvo) {
+        // Desloca `inicio` pelo tempo de pausa dentro da prova para que o hub
+        // mostre o restante travado correto (sem contar pausa nem tempo de hub).
+        const inicioDeslocado = new Date(
+          Date.parse(alvo.inicio) + tempoPausadoMs,
+        ).toISOString()
         await Promise.all([
           repositorio.salvarRascunhoSessao(alvo.id, respostasFinais),
-          repositorio.atualizarSessao(alvo.id, { posicao_atual: posFinal }),
+          repositorio.atualizarSessao(alvo.id, {
+            posicao_atual: posFinal,
+            inicio: inicioDeslocado,
+          }),
         ])
       }
     } catch {
@@ -364,7 +428,50 @@ export function ProvaInteira({
     }
     sairParaHub()
     await atualizarResumo()
-  }, [processando, sessao, respostasValidas, indice, sairParaHub, atualizarResumo])
+  }, [
+    processando,
+    sessao,
+    respostasValidas,
+    indice,
+    tempoPausadoMs,
+    sairParaHub,
+    atualizarResumo,
+  ])
+
+  useEffect(() => {
+    if (!menuRenderizado) return
+    const naBordaDoGesto = (x: number) =>
+      x < GESTURE_EDGE_PX || window.innerWidth - x < GESTURE_EDGE_PX
+    let inicioFora = false
+    let inicioNaBorda = false
+    const aoPressionar = (event: PointerEvent) => {
+      inicioNaBorda = naBordaDoGesto(event.clientX)
+      inicioFora =
+        menuRef.current !== null && !menuRef.current.contains(event.target as Node)
+    }
+    // Fecha no pointerup, não no pointerdown: encostar o dedo na borda para o
+    // gesto de voltar fecharia o menu antes do backButton e o voltar sairia da prova.
+    const fecharAoClicarFora = (event: PointerEvent) => {
+      if (inicioNaBorda || !inicioFora || naBordaDoGesto(event.clientX)) return
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        fecharMenu()
+      }
+    }
+    const aoTeclar = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        fecharMenu()
+      }
+    }
+    document.addEventListener('pointerdown', aoPressionar)
+    document.addEventListener('pointerup', fecharAoClicarFora)
+    document.addEventListener('keydown', aoTeclar)
+    return () => {
+      document.removeEventListener('pointerdown', aoPressionar)
+      document.removeEventListener('pointerup', fecharAoClicarFora)
+      document.removeEventListener('keydown', aoTeclar)
+    }
+  }, [menuRenderizado, fecharMenu])
 
   useEffect(() => {
     let ativo = true
@@ -425,21 +532,14 @@ export function ProvaInteira({
   }, [indice])
 
   useEffect(() => {
-    if (!menuAberto) return
-    const fecharAoClicarFora = (event: PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuAberto(false)
-      }
-    }
-    document.addEventListener('pointerdown', fecharAoClicarFora)
-    return () => document.removeEventListener('pointerdown', fecharAoClicarFora)
-  }, [menuAberto])
-
-  useEffect(() => {
     if (!onRegisterBackHandler) return
     onRegisterBackHandler(() => {
       if (sheetAberta) {
         setSheetFecharSignal((valor) => valor + 1)
+        return true
+      }
+      if (menuRenderizado) {
+        fecharMenu()
         return true
       }
       if (pausada) return true
@@ -447,12 +547,8 @@ export function ProvaInteira({
         setMapaAberto(false)
         return true
       }
-      if (menuAberto) {
-        setMenuAberto(false)
-        return true
-      }
       if (confirmacao !== null) {
-        setConfirmacao(null)
+        setConfirmFecharSignal((valor) => valor + 1)
         return true
       }
       if (concluida) {
@@ -474,9 +570,10 @@ export function ProvaInteira({
   }, [
     onRegisterBackHandler,
     sheetAberta,
+    menuRenderizado,
+    fecharMenu,
     pausada,
     mapaAberto,
-    menuAberto,
     confirmacao,
     concluida,
     revisaoPosConclusao,
@@ -508,7 +605,8 @@ export function ProvaInteira({
       setModoRevisao(null)
       setRevisaoIds(null)
       setPosicaoRevisao(0)
-      setMenuAberto(false)
+      fecharMenu()
+      setMenuRenderizado(false)
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
@@ -520,8 +618,17 @@ export function ProvaInteira({
           0,
           Math.min(alvo.posicao_atual, Math.max(0, alvo.ordem_questoes.length - 1)),
         )
+        // Tempo passado fora da prova (no hub) não conta: desloca `inicio` pelo
+        // intervalo entre a saída (`atualizado_em`) e a retomada.
+        const saidaMs = Date.parse(alvo.atualizado_em)
+        const pausaForaMs =
+          Number.isFinite(saidaMs) ? Math.max(0, Date.now() - saidaMs) : 0
+        const inicioDeslocado = new Date(
+          Date.parse(alvo.inicio) + pausaForaMs,
+        ).toISOString()
         const atualizada = await repositorio.atualizarSessao(alvo.id, {
           posicao_atual: pos,
+          inicio: inicioDeslocado,
         })
         setSessao(atualizada)
         setRespostas(rascunho?.respostas_json ?? {})
@@ -590,7 +697,7 @@ export function ProvaInteira({
       setSessao(atualizada)
       setRespostas({})
       setPosicao(0)
-      setMenuAberto(false)
+      fecharMenu()
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
@@ -610,9 +717,16 @@ export function ProvaInteira({
     }
   }
 
-  function irPara(alvo: number) {
+  function irPara(alvo: number, porTeclado = false) {
     if (total === 0 || processando) return
     const proximo = Math.max(0, Math.min(alvo, total - 1))
+    if (direcaoTimerRef.current !== null) window.clearTimeout(direcaoTimerRef.current)
+    if (proximo === indice || porTeclado || prefersReducedMotion()) {
+      setDirecaoQuestao(null)
+    } else {
+      setDirecaoQuestao(proximo > indice ? 'proxima' : 'anterior')
+      direcaoTimerRef.current = window.setTimeout(() => setDirecaoQuestao(null), 180)
+    }
     setConfirmacao(null)
     setPosicao(proximo)
     if (sessao && sessao.status === 'aberta') {
@@ -697,7 +811,7 @@ export function ProvaInteira({
 
   function pausarProva() {
     const momento = Date.now()
-    setMenuAberto(false)
+    fecharMenu()
     setAgora(momento)
     setPausaIniciadaEm(momento)
     setPausada(true)
@@ -739,7 +853,7 @@ export function ProvaInteira({
     const respostasFinais = respostasValidas()
     const posFinal = indice
     setConfirmacao(null)
-    setMenuAberto(false)
+    fecharMenu()
     setProcessando(true)
     setErroGravacao(null)
     concluindoRef.current = true
@@ -761,7 +875,8 @@ export function ProvaInteira({
       )
       setRespostas(respostasFinais)
       setPosicao(posFinal)
-      setMenuAberto(false)
+      fecharMenu()
+      setMenuRenderizado(false)
       setPausada(false)
       setPausaIniciadaEm(null)
       setConfirmacao(null)
@@ -792,7 +907,7 @@ export function ProvaInteira({
       return
     }
     const alvo = sessao
-    setMenuAberto(false)
+    fecharMenu()
     setProcessando(true)
     setErroGravacao(null)
     try {
@@ -828,7 +943,8 @@ export function ProvaInteira({
           ),
         ),
       )
-      setMenuAberto(false)
+      fecharMenu()
+      setMenuRenderizado(false)
       setPausada(false)
       setPausaIniciadaEm(null)
       setTempoPausadoMs(0)
@@ -990,13 +1106,17 @@ export function ProvaInteira({
                   aria-label="Mais opções da prova"
                   aria-expanded={menuAberto}
                   aria-haspopup="menu"
-                  onClick={() => setMenuAberto((valor) => !valor)}
+                  onClick={() => {
+                    if (menuRenderizado && menuAberto) fecharMenu()
+                    else abrirMenu()
+                  }}
                 >
-                  <MoreHorizontalIcon className="study__question-action-icon" />
+                  <MoreHorizontalIcon className="study__question-action-icon study__more-icon" />
                 </button>
-                {menuAberto ? (
+                {menuRenderizado ? (
                   <div
                     className="study__menu study__menu--session"
+                    data-state={menuAberto ? 'open' : 'closed'}
                     role="menu"
                     aria-label="Opções da prova"
                   >
@@ -1006,7 +1126,6 @@ export function ProvaInteira({
                       className="study__menu-item"
                       disabled={processando}
                       onClick={() => {
-                        setMenuAberto(false)
                         pausarProva()
                       }}
                     >
@@ -1019,7 +1138,7 @@ export function ProvaInteira({
                       className="study__menu-item study__menu-item--danger"
                       disabled={processando}
                       onClick={() => {
-                        setMenuAberto(false)
+                        fecharMenu()
                         setConfirmacao('abandonar')
                       }}
                     >
@@ -1033,7 +1152,13 @@ export function ProvaInteira({
 
             {questaoAtual ? (
               <>
-                <main className="study__question-scroll" ref={scrollQuestaoRef}>
+                <main
+                  key={questaoAtual.id}
+                  className={`study__question-scroll${
+                    direcaoQuestao ? ` study__question-scroll--${direcaoQuestao}` : ''
+                  }`}
+                  ref={scrollQuestaoRef}
+                >
                   {erroGravacao ? (
                     <p className="study__error" role="alert">
                       {erroGravacao}
@@ -1115,7 +1240,7 @@ export function ProvaInteira({
                     type="button"
                     className="study__footer-button study__footer-button--answer"
                     disabled={indice === 0 || processando}
-                    onClick={() => irPara(indice - 1)}
+                    onClick={(event) => irPara(indice - 1, event.detail === 0)}
                   >
                     Anterior
                   </button>
@@ -1126,11 +1251,11 @@ export function ProvaInteira({
                       indice >= total - 1 ? 'Concluir prova' : undefined
                     }
                     disabled={processando || total === 0}
-                    onClick={() => {
+                    onClick={(event) => {
                       if (indice >= total - 1) {
                         setConfirmacao('encerrar')
                       } else {
-                        irPara(indice + 1)
+                        irPara(indice + 1, event.detail === 0)
                       }
                     }}
                   >
@@ -1201,6 +1326,7 @@ export function ProvaInteira({
           } definitiva${
             respondidas === 1 ? '' : 's'
           } e libera o gabarito completo.`}
+          closeSignal={confirmFecharSignal}
           confirmLabel="Concluir"
           cancelLabel="Cancelar"
           onConfirm={() => void concluir(false)}
@@ -1216,8 +1342,10 @@ export function ProvaInteira({
               ? 'Sem nenhuma resposta marcada, a prova continua como rascunho retomável ao voltar para o hub.'
               : 'Abandonar encerra a sessão em aberto e apaga ela permanentemente'
           }
+          closeSignal={confirmFecharSignal}
           confirmLabel={respondidas === 0 ? 'Voltar ao hub' : 'Abandonar'}
           cancelLabel="Cancelar"
+          destructive={respondidas > 0}
           onConfirm={() => void abandonar()}
           onCancel={() => setConfirmacao(null)}
         />

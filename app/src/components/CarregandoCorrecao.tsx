@@ -6,7 +6,9 @@ import {
   type Redacao,
 } from '../data'
 import { ArcoPontuacao } from './ArcoPontuacao'
+import { BarraProgresso } from './BarraProgresso'
 import { Button } from './Button'
+import { Contador, ContadorRevelado } from './Contador'
 import { ArrowBackIcon, LockIcon } from './icons'
 import {
   alvoNota,
@@ -215,9 +217,11 @@ export function CarregandoCorrecao({
                             <span>/200</span>
                           </span>
                         </div>
-                        <div className="comp-barra" aria-hidden="true">
-                          <span className="comp-barra__fill" style={{ width: `${pct}%` }} />
-                        </div>
+                        <BarraProgresso
+                          valor={pct}
+                          chave={`${redacao.id}:${sigla}`}
+                          className="comp-barra"
+                        />
                       </div>
                     </li>
                   )
@@ -236,7 +240,13 @@ export function CarregandoCorrecao({
                     <article key={corretor.id} className="avaliacao-card">
                       <div className="avaliacao__topo">
                         <span className="avaliacao__nome">{rotuloCorretor(indice)}</span>
-                        <span className="avaliacao__total">{total ?? '—'}</span>
+                        <span className="avaliacao__total">
+                          {total !== null ? (
+                            <Contador valor={total} duracao="curta" />
+                          ) : (
+                            '—'
+                          )}
+                        </span>
                       </div>
                       <span className="card-divisor" aria-hidden="true" />
                       <ul className="avaliacao__notas">
@@ -249,7 +259,16 @@ export function CarregandoCorrecao({
                           >
                             <span className="avaliacao__comp">{sigla}</span>
                             <span className="avaliacao__valor">
-                              {corretor.notas_competencias[sigla] ?? '—'}
+                              {corretor.notas_competencias[sigla] !== null &&
+                              corretor.notas_competencias[sigla] !== undefined ? (
+                                <ContadorRevelado
+                                  valor={corretor.notas_competencias[sigla] as number}
+                                  chave={`carregando:${dados.correcao.id}:${corretor.id}:${sigla}`}
+                                  duracao="curta"
+                                />
+                              ) : (
+                                '—'
+                              )}
                             </span>
                           </li>
                         ))}

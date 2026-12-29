@@ -53,6 +53,7 @@ function App() {
           cancelLabel="Cancelar"
           onConfirm={nav.confirmExit}
           onCancel={nav.cancelExit}
+          closeSignal={nav.closeRequest}
         />
       ) : null}
     </div>

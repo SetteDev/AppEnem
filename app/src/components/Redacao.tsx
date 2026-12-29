@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   repositorio,
   USUARIO_DESENVOLVIMENTO,
@@ -27,6 +27,7 @@ import {
 } from './redacaoFormat'
 import { ResultadoRedacao } from './ResultadoRedacao'
 import { Toast } from './Toast'
+import type { EstadoAnimacaoRedacao } from './useRevelacaoProgresso'
 import './Redacao.css'
 
 type Props = {
@@ -124,7 +125,9 @@ function propostaDaRedacao(
 
 export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
   const [vista, setVista] = useState<Vista>({ tela: 'hub' })
+  const [previaFecharSignal, setPreviaFecharSignal] = useState(0)
   const [lightboxAberto, setLightboxAberto] = useState(false)
+  const [lightboxFecharSignal, setLightboxFecharSignal] = useState(0)
   const [rascunhos, setRascunhos] = useState<RedacaoDados[] | null>(null)
   const [corrigidas, setCorrigidas] = useState<ItemHub[] | null>(null)
   const [propostas, setPropostas] = useState<PropostaRedacao[]>([])
@@ -134,6 +137,25 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
   const [toast, setToast] = useState<{ id: number; mensagem: string } | null>(null)
   const recargaIdRef = useRef(0)
   const criandoRef = useRef(false)
+  // Memória de animações por visita à tela principal: sobrevive a Resultado ↔
+  // Análise/Leitura e só reseta quando a tela principal é aberta de novo pelo
+  // hub ou pelo carregamento. Atualização imutável (sem mutar refs no render).
+  const [vistosAnimacao, setVistosAnimacao] = useState<Set<string>>(() => new Set())
+  const estadoAnimacao = useMemo<EstadoAnimacaoRedacao>(
+    () => ({
+      vistos: vistosAnimacao,
+      marcarVisto: (chave) =>
+        setVistosAnimacao((atual) =>
+          atual.has(chave) ? atual : new Set(atual).add(chave),
+        ),
+    }),
+    [vistosAnimacao],
+  )
+
+  function entrarResultado(redacao: RedacaoDados) {
+    setVistosAnimacao(new Set())
+    setVista({ tela: 'resultado', redacao })
+  }
 
   const emFluxo = vista.tela !== 'hub'
 
@@ -209,7 +231,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
     }
     onRegisterBackHandler(() => {
       if (lightboxAberto) {
-        setLightboxAberto(false)
+        setLightboxFecharSignal((valor) => valor + 1)
         return true
       }
       if (vista.tela === 'analise') {
@@ -257,7 +279,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
         return true
       }
       if (vista.tela === 'previa_proposta') {
-        setVista({ tela: 'nova_redacao', modo: vista.modo })
+        setPreviaFecharSignal((valor) => valor + 1)
         return true
       }
       setVista({ tela: 'hub' })
@@ -298,13 +320,13 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
           )
           .sort((a, b) => Date.parse(b.atualizado_em) - Date.parse(a.atualizado_em))[0]
         if (final) {
-          setVista({ tela: 'resultado', redacao })
+          entrarResultado(redacao)
           setRecarregar((valor) => valor + 1)
           return
         }
         // Fallback: se houver outra correção (ex.: parcial), abre o resultado correspondente.
         if (correcoes.length > 0) {
-          setVista({ tela: 'resultado', redacao })
+          entrarResultado(redacao)
           setRecarregar((valor) => valor + 1)
           return
         }
@@ -346,7 +368,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
         return
       }
       // `ResultadoRedacao` deriva Tela 9, Tela 11 (desempate) ou Tela 12 (parcial/falha).
-      setVista({ tela: 'resultado', redacao })
+      entrarResultado(redacao)
     } catch {
       avisarProximoLote('Não foi possível abrir o resultado.')
     }
@@ -528,6 +550,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
       <>
         <ResultadoRedacao
           redacao={redacao}
+          estadoAnimacao={estadoAnimacao}
           onVoltar={voltarDoResultado}
           onVerAnalise={(_correcao, corretores, indice) =>
             setVista({
@@ -557,6 +580,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
           redacao={vista.redacao}
           corretores={vista.corretores}
           inicial={vista.inicial}
+          estadoAnimacao={estadoAnimacao}
           onVoltar={voltarDaAnalise}
         />
         {toastNode}
@@ -633,7 +657,9 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
         <PropostaPrevia
           proposta={vista.proposta}
           modo={vista.modo}
+          fecharSignal={previaFecharSignal}
           lightboxAberto={lightboxAberto}
+          lightboxCloseSignal={lightboxFecharSignal}
           onAbrirLightbox={() => setLightboxAberto(true)}
           onFecharLightbox={() => setLightboxAberto(false)}
           onVoltar={() => {
@@ -657,6 +683,7 @@ export function Redacao({ onSessionModeChange, onRegisterBackHandler }: Props) {
           onVoltar={() => setVista({ tela: 'hub' })}
           onEscolherProposta={(modo, proposta) => {
             setLightboxAberto(false)
+            setPreviaFecharSignal(0)
             setVista({ tela: 'previa_proposta', modo, proposta })
           }}
           onComecarTemaLivre={(modo, titulo) =>

@@ -1,4 +1,3 @@
-import { CheckIcon } from './icons'
 import './ClassificacaoConcluida.css'
 
 type Props = {
@@ -17,7 +16,23 @@ export function ClassificacaoConcluida({ total, onVoltar }: Props) {
       <main className="classificacao-concluida__body">
         <div className="classificacao-concluida__card" role="status">
           <span className="classificacao-concluida__icon">
-            <CheckIcon className="classificacao-concluida__check" />
+            <svg
+              viewBox="0 0 24 24"
+              className="classificacao-concluida__check"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                className="classificacao-concluida__check-traco"
+                pathLength={1}
+                d="m5.5 12.5 4.2 4.2 8.8-9.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
           <h1 className="classificacao-concluida__title">Classificação concluída</h1>
           <p className="classificacao-concluida__text">{texto}</p>

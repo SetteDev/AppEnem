@@ -152,7 +152,7 @@
 }
 
 .progresso__areas-grid--oculta {
-  visibility: hidden;
+  pointer-events: none;
 }
 
 .card.progresso__area {
@@ -419,6 +419,7 @@
   border-radius: inherit;
   background: var(--color-primary);
   transform-origin: left center;
+  transition: transform var(--motion-long) var(--ease-in-out);
 }
 
 .progresso__disciplina--vazia .progresso__bar {
@@ -592,4 +593,72 @@
   min-height: 48px;
   background: var(--color-surface-alt);
   box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.progresso__area-btn {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.progresso__area-btn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progresso__bar span {
+    transition: none;
+  }
+
+  .progresso__area-btn,
+  .progresso__back,
+  .progresso__detalhe-voltar::before {
+    transition: none;
+  }
+
+  .progresso__area-btn:active {
+    transform: none;
+  }
+}
+
+/* Container transform (card → detalhe): superfície escala, conteúdo só faz crossfade */
+.progresso__detalhe-flip {
+  position: absolute;
+  inset: 0;
+}
+
+.progresso__detalhe-superficie {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.3);
+  background: color-mix(in srgb, var(--color-surface-alt) 45%, var(--color-surface));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.progresso__detalhe-conteudo {
+  position: relative;
+  height: 100%;
+}
+
+.progresso__detalhe-flip .card.progresso__area-detalhe {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.progresso__detalhe-superficie {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+/* Card de origem vazio durante o retorno do FLIP; dica mantém o espaço reservado */
+.progresso__area-btn--vazia {
+  visibility: hidden;
+}
+
+.progresso__dica--oculta {
+  visibility: hidden;
 }

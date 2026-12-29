@@ -43,6 +43,7 @@
   height: 28px;
   border-radius: var(--radius-full);
   background: var(--color-border);
+  transition: background-color var(--motion-short) var(--ease-out);
 }
 
 .toggle__thumb {
@@ -51,7 +52,9 @@
   height: 28px;
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  transition: transform 160ms var(--ease-out);
+  transition:
+    transform var(--motion-short) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out);
 }
 
 .toggle__control[aria-checked='true'] .toggle__track {
@@ -75,4 +78,11 @@
 .toggle__control:disabled {
   cursor: default;
   opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle__track,
+  .toggle__thumb {
+    transition: none;
+  }
 }

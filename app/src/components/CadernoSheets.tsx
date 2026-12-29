@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MarcacaoErro, Questao, Revisao } from '../data'
 import { MARCACOES } from './marcacoes'
+import { Contador } from './Contador'
 import { Sheet } from './Sheet'
 import './CadernoSheets.css'
 
@@ -21,6 +22,7 @@ type DetalheProps = {
   onClose: () => void
   onAbrirQuestao: () => void
   onSalvar: (marcas: MarcacaoErro[]) => void
+  closeSignal?: number
 }
 
 function tituloRevisao(questao: Questao | null) {
@@ -38,10 +40,14 @@ export function SheetDetalheRevisao({
   onClose,
   onAbrirQuestao,
   onSalvar,
+  closeSignal,
 }: DetalheProps) {
   const [marcas, setMarcas] = useState<MarcacaoErro[]>(revisao.marcacoes)
-  const [closeSignal, setCloseSignal] = useState(0)
-  const marcasParaSalvarRef = useRef<MarcacaoErro[] | null>(null)
+  const [closeInterno, setCloseInterno] = useState(0)
+  const signalExternoRef = useRef(closeSignal ?? 0)
+  const pendenteRef = useRef<
+    { tipo: 'salvar'; marcas: MarcacaoErro[] } | { tipo: 'abrir' } | null
+  >(null)
   const semMarcas = marcas.length === 0
 
   function alternar(marcacao: MarcacaoErro) {
@@ -54,15 +60,30 @@ export function SheetDetalheRevisao({
 
   function solicitarSalvar() {
     if (semMarcas) return
-    marcasParaSalvarRef.current = [...marcas]
-    setCloseSignal((valor) => valor + 1)
+    pendenteRef.current = { tipo: 'salvar', marcas: [...marcas] }
+    setCloseInterno((valor) => valor + 1)
   }
 
+  function solicitarAbrir() {
+    pendenteRef.current = { tipo: 'abrir' }
+    setCloseInterno((valor) => valor + 1)
+  }
+
+  useEffect(() => {
+    const atual = closeSignal ?? 0
+    if (atual === signalExternoRef.current) return
+    signalExternoRef.current = atual
+    pendenteRef.current = null
+    setCloseInterno((valor) => valor + 1)
+  }, [closeSignal])
+
+  // Chamado pelo Sheet somente depois da saída animada (ou na hora em movimento reduzido).
   function fechar() {
-    const paraSalvar = marcasParaSalvarRef.current
-    marcasParaSalvarRef.current = null
-    if (paraSalvar) onSalvar(paraSalvar)
-    else onClose()
+    const pendente = pendenteRef.current
+    pendenteRef.current = null
+    if (!pendente) onClose()
+    else if (pendente.tipo === 'abrir') onAbrirQuestao()
+    else onSalvar(pendente.marcas)
   }
 
   const posTexto = questao ? `Questão ${questao.posicao}` : 'Questão'
@@ -83,7 +104,7 @@ export function SheetDetalheRevisao({
     <Sheet
       title={tituloRevisao(questao)}
       hideTitle
-      closeSignal={closeSignal}
+      closeSignal={closeInterno}
       onClose={fechar}
       footer={
         <div className="caderno-sheet__footer">
@@ -91,7 +112,7 @@ export function SheetDetalheRevisao({
             <button
               type="button"
               className="caderno-sheet__btn caderno-sheet__btn--primary"
-              onClick={onAbrirQuestao}
+              onClick={solicitarAbrir}
             >
               Abrir questão
             </button>
@@ -178,8 +199,10 @@ const AREAS = ['Linguagens', 'Humanas', 'Natureza', 'Matemática'] as const
 type FiltrosProps = {
   grupo: GrupoCaderno
   iniciais?: FiltrosAplicados | null
+  itensParaFiltro: { marcacoes: MarcacaoErro[]; area: string | null }[]
   onClose: () => void
   onAplicar: (filtros: FiltrosAplicados) => void
+  closeSignal?: number
 }
 
 const ROTULOS_ORDENACAO: Record<
@@ -192,13 +215,31 @@ const ROTULOS_ORDENACAO: Record<
 }
 
 /** Bottom sheet de filtros da lista completa. */
-export function SheetFiltros({ grupo, iniciais, onClose, onAplicar }: FiltrosProps) {
+export function SheetFiltros({
+  grupo,
+  iniciais,
+  itensParaFiltro,
+  onClose,
+  onAplicar,
+  closeSignal,
+}: FiltrosProps) {
   const [motivos, setMotivos] = useState<MarcacaoErro[]>(iniciais?.motivos ?? [])
   const [areas, setAreas] = useState<string[]>(iniciais?.areas ?? [])
   const [ordenar, setOrdenar] = useState<'atrasadas' | 'recentes'>(
     iniciais?.ordenar ?? 'atrasadas',
   )
+  const [closeInterno, setCloseInterno] = useState(0)
+  const signalExternoRef = useRef(closeSignal ?? 0)
+  const filtrosPendentesRef = useRef<FiltrosAplicados | null>(null)
   const rotulosOrdenacao = ROTULOS_ORDENACAO[grupo]
+
+  useEffect(() => {
+    const atual = closeSignal ?? 0
+    if (atual === signalExternoRef.current) return
+    signalExternoRef.current = atual
+    filtrosPendentesRef.current = null
+    setCloseInterno((valor) => valor + 1)
+  }, [closeSignal])
 
   function alternarMotivo(marcacao: MarcacaoErro) {
     setMotivos((atual) =>
@@ -221,20 +262,52 @@ export function SheetFiltros({ grupo, iniciais, onClose, onAplicar }: FiltrosPro
   }
 
   const total = useMemo(() => motivos.length + areas.length, [motivos, areas])
+  const encontradas = useMemo(
+    () =>
+      itensParaFiltro.filter((item) => {
+        if (motivos.length > 0 && !item.marcacoes.some((m) => motivos.includes(m))) {
+          return false
+        }
+        if (areas.length > 0 && (!item.area || !areas.includes(item.area))) {
+          return false
+        }
+        return true
+      }).length,
+    [itensParaFiltro, motivos, areas],
+  )
+
+  function solicitarAplicar() {
+    filtrosPendentesRef.current = { motivos, areas, ordenar }
+    setCloseInterno((valor) => valor + 1)
+  }
+
+  function fecharFiltros() {
+    const pendentes = filtrosPendentesRef.current
+    filtrosPendentesRef.current = null
+    if (pendentes) onAplicar(pendentes)
+    else onClose()
+  }
 
   return (
     <Sheet
       title="Filtrar"
       hideTitle
-      onClose={onClose}
+      closeSignal={closeInterno}
+      onClose={fecharFiltros}
       footer={
         <div className="caderno-sheet__footer">
           <button
             type="button"
             className="caderno-sheet__btn caderno-sheet__btn--primary"
-            onClick={() => onAplicar({ motivos, areas, ordenar })}
+            onClick={solicitarAplicar}
           >
-            {total === 0 ? 'Aplicar filtros' : `Aplicar filtros (${total})`}
+            {total === 0 ? (
+              'Aplicar filtros'
+            ) : (
+              <>
+                Aplicar filtros (<Contador valor={total} duracao="curta" />)
+              </>
+            )}
           </button>
         </div>
       }
@@ -246,6 +319,10 @@ export function SheetFiltros({ grupo, iniciais, onClose, onAplicar }: FiltrosPro
             Limpar
           </button>
         </div>
+
+        <p className="caderno-sheet__encontradas" aria-live="polite">
+          <Contador valor={encontradas} duracao="curta" /> questões encontradas
+        </p>
 
         <p className="caderno-sheet__section" id="caderno-filtro-motivo">
           Motivo do erro

@@ -71,7 +71,7 @@ pendências; atualize docs/estado-atual.md e o mapa de docs/registro-telas.md. N
 
 **Modelo:** M4 · **Skills:** `emil-design-eng`, `android-design-guidelines` (regras de feedback de toque e alvo de 48dp), `react-best-practices` · **Leitura:** `DESIGN.md`, `docs/componentes-base.md`, `docs/registro-telas.md`, `docs/interface-e-android.md`, `docs/estado-atual.md`
 
-Decisão do dono registrada em 2026-12-18 (commit `e155849`) e restaurada em 2026-12-25 após se perder na compactação de 2026-12-24. Ampliada por decisão do dono em 2026-12-25 (tokens, catálogo, SVG funcional, pílula do segmentado, contagem e até 2 lotes). Executar depois da 2.3g, quando as telas 2.3a–2.3g existirem.
+Decisão do dono registrada em 2026-12-18 (commit `e155849`) e restaurada em 2026-12-25 após se perder na compactação de 2026-12-24. Ampliada por decisão do dono em 2026-12-25 (tokens, catálogo, SVG funcional, pílula do segmentado, contagem e até 2 lotes). Executar depois da 2.3g, quando as telas 2.3a–2.3g existirem. **Decisão do dono (2026-12-27):** executar em 4 partes na mesma etapa — Etapa 0 (conferir contrato, implementar tokens em `app/src/index.css` e inventariar), Lote 1 (Casca/componentes base, Configurações, Início, Estudo), Lote 2 (Prova Inteira, Caderno de Erros, Redação) e Etapa final (auditoria); cada lote em sessão isolada, lendo a base obrigatória + este bloco + tokens de `DESIGN.md` + §10 de `docs/componentes-base.md` + arquivos do grupo. A 2.3h do Início está validada e entra no código atual.
 
 ```
 Leia antes de começar: AGENTS.md, documentacao.md, docs/fases.md, docs/estado-atual.md,
@@ -83,72 +83,132 @@ ambiente, avise antes de seguir. Uma decisão que não estiver em docs/ não exi
 pergunte.
 
 Etapa 2.4a — Microanimações e feedback visual em todas as telas já construídas
-(2.3a a 2.3g).
-- Antes de editar, faça o inventário por tela/componente (o que existe e o que falta):
-  feedback de toque (:active), transições de estado, abertura e fechamento de
-  folhas/sheets/diálogos/lightbox/menus/toast, expansão/recolhimento, seleção de
-  chips/alternativas/segmentos/toggles, barras de progresso, arcos/checks e skeletons.
-  Entregue no relatório o antes/depois e a cobertura contra o catálogo da seção 10 de
-  docs/componentes-base.md; não invente novos padrões nem tokens.
-- Implemente os tokens de duração de DESIGN.md em app/src/index.css (--motion-press,
-  --motion-fast, --motion-short, --motion-medium, --motion-long, --motion-skeleton,
-  --motion-draw) reutilizando --ease-out, --ease-in-out e --ease-drawer. Sem novo easing.
-- Controles: feedback de toque por transform/opacity em <100 ms (--motion-press, 90 ms);
-  seleção/estado por cor/contorno em 120–160 ms; pílula do controle segmentado desliza
-  por transform (translateX) em --motion-short; toggle/alavanca por transform. Não animar
-  ação por teclado; foco por teclado é imediato; hover só em
-  @media (hover: hover) and (pointer: fine).
-- Overlays: entrada e saída por transform/opacity via data-state, nunca keyframe só de
-  entrada; fechamento por X, toque fora, Escape/voltar e arrasto usa a saída animada antes
-  de desmontar. Cobrir as camadas atuais (Sheet, ConfirmDialog, topics-sheet,
-  caderno-sheet, ColaDeBolsoSheet/cola-modal, PropostaPrevia/lightbox, pause-overlay/
-  pause-modal, menus de Estudo/Prova Inteira e RedacaoEditor, VerPropostaModal e Toast).
-  Backdrop só opacity; painel com translate/scale(>=0.95); arrasto segue o dedo 1:1;
-  entrada 300 ms/saída 220 ms em folhas/diálogos/lightbox, menus pequenos 160/120 ms,
-  toast 220/160 ms. Em movimento reduzido, sem deslocamento/escala e desmonte imediato.
-- Feedback de questão e campo: alternativa/faixa de acerto/erro com cor/contorno e
-  opacity + translateY(6–8px); check/ícone com escala 0.9→1; sem shake; sem animar
-  height/width. Erro de campo entra em --motion-short.
-- Expansão/recolhimento: só transform/opacity (ícone + conteúdo); nunca animar height.
-  Listas longas (Estudo, Caderno de Erros) sem stagger nem animação de dezenas de nós.
-- Progresso e resultado: barras por transform: scaleX() com origem à esquerda; arcos,
-  checks e notas em SVG funcional podem usar stroke-dashoffset one-shot (--motion-draw,
-  300 ms). Contagem animada de nota/resultado é opcional aprovada, limitada a 300 ms
-  (--motion-long), sem atrasar ação nem esconder o valor final de leitor de tela.
-- Skeletons: unificar todo pulso no --motion-skeleton (1400 ms, opacity 0.4↔0.8,
-  ease-in-out); shimmer linear só para progresso indeterminado, não como segundo padrão.
-  Troca skeleton → conteúdo imediata (sem animar layout); em bloco simples, opacity em
-  --motion-fast. Verificar estados de carregamento existentes.
-- Movimento reduzido: fallback explícito por componente (estado final imediato ou só
-  opacidade/cor que ajude a compreensão), sem deslocamento, escala, contagem ou loop;
-  nunca esconder conteúdo esperando animação. A regra global de index.css é rede de
-  segurança, não substitui o fallback. Aplicar também a Toast, overlays e contagem.
-- Limites: só transform/opacity + cor/contorno/outline existentes, com a exceção única
-  de stroke-dashoffset em SVG funcional one-shot; nunca animar width/height/top/left/
-  box-shadow; sem transition: all, ease-in ou scale(0); sem nova biblioteca, Lottie,
-  confete/partículas/3D, will-change permanente ou stagger em listas longas. Não
-  reintroduzir screen__enter nem fade/opacidade na BottomNav ou troca de aba (decisão do
-  dono, 2026-12-10); na barra só cor/contorno (120–160 ms). Sem mudar escopo, contrato do
-  repositório, dados ou regras de negócio; sem Haptics (fica na 2.4b). Alvos >=48 dp,
-  aria-* e foco preservados.
-- Se o prompt ficar grande demais para uma rodada, a 2.4a pode ser executada em até 2
-  lotes por abas dentro da mesma etapa (não é fase nova), mantendo inventário, catálogo,
-  limites e verificação finais.
+(2.3a a 2.3g, incluindo o Início atual). Executar em 4 partes na mesma etapa:
+Etapa 0 (contrato e inventário), Lote 1, Lote 2 e Etapa final (auditoria).
+Cada parte termina com relatório curto; a etapa só fecha na Etapa final.
 
-Verificação obrigatória (mudança de UI): APK de debug no aparelho; reproduzir pelo menos
-um estado animado de cada tela/componente tocado; para transições e loops, capturar dois
-tempos ou um screenrecord curto (adb shell screenrecord --time-limit 5
-/sdcard/anim.mp4 + adb pull /sdcard/anim.mp4) e conferir quadros, além de
-adb exec-out screencap -p e LER as imagens; corrigir o que aparecer. Conferir fechamento
-de overlay por keyevent 4/Escape/toque fora antes de desmontar; conferir movimento
-reduzido com adb shell settings put global animator_duration_scale 0, reabrir o app
-(matchMedia('(prefers-reduced-motion: reduce)') true) e restaurar para 1; keyevent 4;
-adb logcat sem erros; npx tsc -b, npm run lint e npm run android:debug limpos.
+Etapa 0 — Contrato de movimento e inventário (sem editar telas):
+- Conferir DESIGN.md (Motion & Micro-interactions) e docs/componentes-base.md
+  (§10) contra este bloco. Tokens e catálogo já existem: só completar lacuna
+  real, sem duplicar nem sobrescrever decisão.
+- Implementar em app/src/index.css os tokens de duração de DESIGN.md
+  (--motion-press, --motion-fast, --motion-short, --motion-medium,
+  --motion-long, --motion-skeleton, --motion-draw) reutilizando --ease-out,
+  --ease-in-out e --ease-drawer. Sem novo easing.
+- Inventário por tela/componente lendo o código atual: o que existe e o que
+  falta — feedback de toque (:active), transições de estado por cor/contorno,
+  abertura e fechamento de folhas/sheets/diálogos/lightbox/menus/toast via
+  data-state, expansão/recolhimento, seleção de chips/alternativas/segmentos/
+  toggles, barras de progresso, arcos/checks SVG funcionais e pulso de
+  skeletons. Entregar o antes/depois e a cobertura contra a §10; não inventar
+  padrões nem tokens.
+- Não alterar telas nem componentes nesta parte.
 
-Ao final: relatório com skills aplicadas, inventário antes/depois e matriz por
-tela/componente, arquivos alterados, regras checadas e pendências; atualize
-docs/estado-atual.md e docs/registro-telas.md (só armadilha nova, se houver). Não faça
-commit.
+Lote 1 — Casca/componentes base, Configurações, Início e Estudo (sessão
+isolada; base obrigatória + este bloco + tokens de DESIGN.md + §10 +
+docs/movimento-2.4a.md, Lote 1 + arquivos do grupo):
+- Aplicar às telas/componentes do grupo: feedback de toque por
+  transform/opacity em <100 ms (--motion-press, 90 ms); seleção/estado por
+  cor/contorno em 120–160 ms; pílula do controle segmentado só por transform
+  (translateX) em --motion-short; toggle/alavanca por transform; entrada e
+  saída dos overlays do grupo via data-state; pulso de skeletons no
+  --motion-skeleton.
+- Gráficos funcionais do grupo (EvolucaoSemanal): traço one-shot por
+  stroke-dashoffset (--motion-draw) e área/pontos/rótulos por opacity;
+  one-shot ao abrir a tela, sem loop nem reanimar a cada atualização.
+- Fallback explícito de prefers-reduced-motion em cada componente tocado.
+- BottomNav sem screen__enter e sem fade (só cor/contorno).
+
+Lote 2 — Prova Inteira, Caderno de Erros e Redação (sessão isolada; base
+obrigatória + este bloco + tokens de DESIGN.md + §10 +
+docs/movimento-2.4a.md, Lote 2 + arquivos do grupo):
+- Aplicar os mesmos padrões às telas/componentes do grupo.
+- Implementar expansão/recolhimento (só ícone + conteúdo, nunca height) e
+  barras de progresso por transform: scaleX() com origem à esquerda.
+- Exceção one-shot de stroke-dashoffset (--motion-draw, 300 ms) só em arcos e
+  checks SVG funcionais e nos gráficos funcionais do grupo (Radar: polígono e
+  evolução de notas), com área/pontos/rótulos por opacity e barras do radar
+  por scaleX; one-shot ao abrir, sem loop.
+- Contagem animada de nota/resultado opcional, limitada a --motion-long
+  (300 ms), sem atrasar ação nem esconder o valor final de leitor de tela.
+- Fallback explícito de prefers-reduced-motion em cada componente tocado.
+
+Regras técnicas (valem para os dois lotes):
+- Controles: não animar ação por teclado; foco por teclado é imediato; hover
+  só em @media (hover: hover) and (pointer: fine).
+- Overlays: entrada e saída por transform/opacity via data-state, nunca
+  keyframe só de entrada; fechamento por X, toque fora, Escape/voltar e
+  arrasto usa a saída animada antes de desmontar. Cobrir as camadas atuais
+  (Sheet, ConfirmDialog, topics-sheet, caderno-sheet, ColaDeBolsoSheet/
+  cola-modal, PropostaPrevia/lightbox, pause-overlay/pause-modal, menus de
+  Estudo/Prova Inteira e RedacaoEditor, VerPropostaModal e Toast). Backdrop
+  só opacity; painel com translate/scale(>=0.95); arrasto segue o dedo 1:1;
+  entrada 300 ms/saída 220 ms em folhas/diálogos/lightbox, menus pequenos
+  160/120 ms, toast 220/160 ms. Em movimento reduzido, sem deslocamento/
+  escala e desmonte imediato.
+- Feedback de questão e campo: alternativa/faixa de acerto/erro com
+  cor/contorno e opacity + translateY(6–8px); check/ícone com escala 0.9→1;
+  sem shake; sem animar height/width. Erro de campo entra em --motion-short.
+- Expansão/recolhimento: só transform/opacity (ícone + conteúdo); nunca
+  animar height. Listas longas (Estudo, Caderno de Erros) sem stagger nem
+  animação de dezenas de nós.
+- Skeletons: unificar todo pulso no --motion-skeleton (1400 ms, opacity
+  0.4↔0.8, ease-in-out); shimmer linear só para progresso indeterminado,
+  não como segundo padrão. Troca skeleton → conteúdo imediata (sem animar
+  layout); em bloco simples, opacity em --motion-fast. Verificar estados de
+  carregamento existentes.
+- Movimento reduzido: fallback explícito por componente (estado final imediato
+  ou só opacidade/cor que ajude a compreensão), sem deslocamento, escala,
+  contagem ou loop; nunca esconder conteúdo esperando animação. A regra global
+  de index.css é rede de segurança, não substitui o fallback. Aplicar também
+  a Toast, overlays e contagem.
+- Limites: só transform/opacity + cor/contorno/outline existentes, com a
+  exceção única de stroke-dashoffset em SVG funcional one-shot; nunca animar
+  width/height/top/left/box-shadow; sem transition: all, ease-in ou scale(0);
+  sem nova biblioteca, Lottie, confete/partículas/3D, will-change permanente
+  ou stagger em listas longas. Não reintroduzir screen__enter nem
+  fade/opacidade na BottomNav ou troca de aba (decisão do dono, 2026-12-10);
+  na barra só cor/contorno (120–160 ms). Sem mudar escopo, contrato do
+  repositório, dados ou regras de negócio; sem Haptics (fica na 2.4b).
+  Alvos >=48 dp, aria-* e foco preservados. Refinamentos do dono de
+  2026-12-27 (em DESIGN.md e na §10, que prevalecem sobre qualquer trecho
+  anterior deste bloco): revelação em tela com --ease-in-out disparada ao
+  entrar na viewport; cascata curta em grupos de até 6 itens; grid-template-rows
+  em disclosures pequenos; scale mínimo 0.9 em modal/popover expansivo; backdrop
+  interceptando toques até desmontar (sem pointer-events:none na saída).
+
+Etapa final — Auditoria e fechamento:
+- Propriedades: confirmar uso exclusivo de transform/opacity e cor/contorno
+  existentes, sem width/height/top/left/box-shadow animados.
+- Exceções e proibições: stroke-dashoffset só one-shot em SVG funcional;
+  ausência de screen__enter/fade na BottomNav e na troca de aba.
+- Acessibilidade: todo componente animado tem fallback explícito em
+  prefers-reduced-motion.
+- Docs: DESIGN.md (tokens) e §10 de docs/componentes-base.md batem com o
+  código; atualizar docs/estado-atual.md e docs/registro-telas.md (só
+  armadilha nova, se houver); arquivar docs/movimento-2.4a.md em
+  docs/historico/ e tirá-lo do índice de documentacao.md; conferir
+  git diff -- docs/ e reportar qualquer decisão restaurada ou sobrescrita.
+- Verificação final consolidada (abaixo) e relatório completo.
+
+Verificação obrigatória (mudança de UI), em cada lote para as telas do grupo e
+repetida de forma consolidada na Etapa final: APK de debug no aparelho;
+reproduzir pelo menos um estado animado de cada tela/componente tocado; para
+transições e loops, capturar dois tempos ou um screenrecord curto
+(adb shell screenrecord --time-limit 5 /sdcard/anim.mp4 + adb pull
+/sdcard/anim.mp4) e conferir quadros, além de adb exec-out screencap -p e LER as
+imagens; corrigir o que aparecer. Conferir fechamento de overlay por keyevent
+4/Escape/toque fora antes de desmontar; conferir movimento reduzido com
+adb shell settings put global animator_duration_scale 0, reabrir o app
+(matchMedia('(prefers-reduced-motion: reduce)') true) e restaurar para 1;
+keyevent 4; adb logcat sem erros; npx tsc -b, npm run lint e npm run
+android:debug limpos.
+
+Ao final de cada parte: relatório curto com o que foi feito e pendências. Na
+Etapa final: relatório completo com skills aplicadas, inventário antes/depois e
+matriz por tela/componente, arquivos alterados, regras checadas e pendências;
+atualize docs/estado-atual.md e docs/registro-telas.md (só armadilha nova, se
+houver). Não faça commit.
 ```
 
 ---

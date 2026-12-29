@@ -86,10 +86,12 @@
 
 .prova-hub__progress span {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--color-primary);
-  transition: width 180ms var(--ease-out);
+  transform-origin: left center;
+  transition: transform var(--motion-long) var(--ease-in-out);
 }
 
 .prova-hub__remaining {
@@ -132,13 +134,13 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    opacity 120ms var(--ease-out),
-    background-color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .prova-hub__new:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .prova-hub__new:disabled {
@@ -196,8 +198,10 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 120ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 /* Alvo de toque de 48 px para a pílula visual de 40 px, sem invadir os
@@ -229,13 +233,17 @@
   min-width: 0;
 }
 
+/* Exceção pontual aprovada pelo dono (2026-12-28): `width` anima só nesta
+   pílula de timer, 160 ms, sem deslocar o botão ⋯ (que não participa da ação). */
 .prova__timer {
+  width: 120px;
   padding-right: 7px;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+    width var(--motion-short) var(--ease-out),
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    border-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .prova__timer--oculto {
@@ -243,10 +251,11 @@
   padding: 0;
   color: var(--color-text-muted);
   transition:
-    transform 90ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+    width var(--motion-short) var(--ease-out),
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    border-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 /* Botão compacto de 40 px com alvo de 48 px; o menu ⋯ ao lado também
@@ -272,6 +281,26 @@
   height: 16px;
   flex: none;
   color: var(--color-text-muted);
+}
+
+/* Troca de conteúdo ao ocultar/mostrar: só opacity + transform (sem animar width). */
+.prova__timer-entrada {
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .prova__timer-entrada {
+      opacity: 0;
+      transform: translateX(-6px) scale(0.94);
+    }
+
+    .prova__timer-off-icon.prova__timer-entrada {
+      transform: scale(0.9);
+    }
+  }
 }
 
 .prova__more {
@@ -332,21 +361,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .prova__pill,
-  .prova__timer,
-  .prova__timer--oculto {
-    transition: none;
-  }
-
-  .prova__pill:active {
-    transform: none;
-  }
-}
-
 /* ------------------------ Controle segmentado (comum) -------------------- */
 
 .prova-seg {
+  position: relative;
   display: grid;
   width: 100%;
   padding: 3px;
@@ -362,10 +380,32 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* Pílula única deslizando só por translateX (§10). */
+.prova-seg__pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  transition: transform var(--motion-short) var(--ease-out);
+  pointer-events: none;
+}
+
+.prova-seg--2 .prova-seg__pill {
+  width: calc(50% - 3px);
+}
+
+.prova-seg--3 .prova-seg__pill {
+  width: calc(33.333333% - 2px);
+}
+
 /* Alvo de 48 px com a célula visual de 42 px (48 − 2×3 do padding da trilha):
    a margem negativa compensa o padding sem espremer a pílula visível. */
 .prova-seg__btn {
   position: relative;
+  z-index: 1;
   display: flex;
   min-height: 48px;
   margin-block: -3px;
@@ -383,45 +423,31 @@
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 .prova-seg__btn:focus-visible {
-  outline: none;
-}
-
-.prova-seg__btn:focus-visible .prova-seg__pill {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
-.prova-seg__pill {
-  display: inline-flex;
-  width: 100%;
-  height: 42px;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.prova-seg__btn:active .prova-seg__pill {
+.prova-seg__btn:active {
   transform: scale(0.97);
 }
 
-.prova-seg__btn[aria-pressed='true'] .prova-seg__pill {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+.prova-seg__btn[aria-pressed='true'] {
   color: var(--color-primary);
   font-weight: 700;
 }
 
-.prova-seg--accent .prova-seg__btn[aria-pressed='true'] .prova-seg__pill {
+.prova-seg--accent .prova-seg__pill {
   background: var(--color-accent);
   box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.prova-seg--accent .prova-seg__btn[aria-pressed='true'] {
   color: var(--color-on-accent);
 }
 
@@ -492,7 +518,9 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out);
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
 
 .prova-hub__done-item:first-child .prova-hub__done-main {
@@ -509,6 +537,7 @@
 
 .prova-hub__done-main:active {
   background: var(--color-surface-alt);
+  transform: scale(0.99);
 }
 
 .prova-hub__item-info {
@@ -599,7 +628,7 @@
   border-radius: var(--radius-md);
   corner-shape: superellipse(1.3);
   background: var(--color-surface-alt);
-  animation: prova-hub-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: prova-hub-skeleton-pulse var(--motion-skeleton) ease-in-out infinite;
 }
 
 .prova-hub__skeleton--title {
@@ -697,9 +726,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    transform 90ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-short) var(--ease-out),
+    color var(--motion-short) var(--ease-out);
 }
 
 /* Área expansiva invisível: 42 px visuais, 48 px de alvo de toque. */
@@ -738,10 +767,14 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .nova-prova__editions-toggle:active {
-  opacity: 0.7;
+  opacity: 0.8;
+  transform: scale(0.98);
 }
 
 .nova-prova__editions-arrow {
@@ -749,7 +782,41 @@
   height: 18px;
   flex: none;
   transform: rotate(90deg);
-  transition: transform 160ms var(--ease-out);
+  transition: transform var(--motion-short) var(--ease-out);
+}
+
+/* Disclosure pequeno de edições anteriores: grid-template-rows 0fr↔1fr (§10). */
+.nova-prova__edicoes-extra {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-short) var(--ease-standard);
+}
+
+.nova-prova__edicoes-extra--aberta {
+  grid-template-rows: 1fr;
+  transition-duration: var(--motion-medium);
+}
+
+.nova-prova__edicoes-extra-interno {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nova-prova__edicoes-extra-interno > .nova-prova__edicoes-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--motion-short) var(--ease-out),
+    transform var(--motion-short) var(--ease-out);
+}
+
+.nova-prova__edicoes-extra--aberta .nova-prova__edicoes-extra-interno > .nova-prova__edicoes-extra-grid {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .nova-prova__editions-arrow--open {
@@ -825,5 +892,43 @@
 
   .nova-prova__edition:hover:not([aria-pressed='true']) {
     background: color-mix(in srgb, var(--color-surface-alt) 82%, var(--color-border));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prova-hub__progress span,
+  .prova-hub__new,
+  .prova-hub__done-main,
+  .prova__pill,
+  .prova__timer,
+  .prova__timer--oculto,
+  .prova__timer-entrada,
+  .prova-seg__pill,
+  .prova-seg__btn,
+  .nova-prova__edition,
+  .nova-prova__editions-toggle,
+  .nova-prova__editions-arrow,
+  .nova-prova__edicoes-extra,
+  .nova-prova__edicoes-extra-interno > .nova-prova__edicoes-extra-grid {
+    transition: none;
+  }
+
+  .prova-hub__new:active:not(:disabled),
+  .prova-hub__done-main:active,
+  .prova__pill:active,
+  .prova-seg__btn:active,
+  .nova-prova__edition:active,
+  .nova-prova__editions-toggle:active {
+    transform: none;
+  }
+
+  .nova-prova__edicoes-extra-interno > .nova-prova__edicoes-extra-grid {
+    opacity: 1;
+    transform: none;
+  }
+
+  .prova-hub__skeleton {
+    animation: none;
+    opacity: 0.6;
   }
 }

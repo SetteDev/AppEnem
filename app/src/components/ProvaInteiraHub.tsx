@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { LIMITE_SESSOES_ABERTAS } from '../data'
 import type { Sessao } from '../data'
+import { BarraProgresso } from './BarraProgresso'
 import { Button } from './Button'
+import { Contador } from './Contador'
 import { ChevronIcon, PlusIcon } from './icons'
 import { formatarData } from './estudoHubFormat'
 import {
@@ -50,14 +52,31 @@ type Props = {
 }
 
 /**
- * Tempo restante exibido no hub: estático, sem relógio rodando. O tempo só
- * corre dentro da tela de resolução da prova; aqui nada foi consumido, então
- * mostra o limite integral da edição/dia.
+ * Tempo restante travado da prova aberta: limite menos o tempo decorrido até
+ * `atualizado_em` (momento em que a prova foi fechada). Não há relógio rodando
+ * fora da prova; ao retomar, `inicio` é deslocado pelo tempo passado no hub.
  */
-function TempoRestante({ limiteMin }: { limiteMin: number }) {
+function TempoRestante({
+  limiteMin,
+  inicio,
+  atualizadoEm,
+}: {
+  limiteMin: number
+  inicio: string
+  atualizadoEm: string
+}) {
+  const inicioMs = Date.parse(inicio)
+  const fimMs = Date.parse(atualizadoEm)
+  const limiteSeg = limiteMin * 60
+  const decorridoSeg =
+    Number.isFinite(inicioMs) && Number.isFinite(fimMs)
+      ? Math.floor(Math.max(0, fimMs - inicioMs) / 1000)
+      : 0
+  const restanteSeg = Math.max(0, limiteSeg - decorridoSeg)
+
   return (
     <p className="prova-hub__remaining">
-      Tempo restante: {formatarRelogio(limiteMin * 60)}
+      Tempo restante: {formatarRelogio(restanteSeg)}
     </p>
   )
 }
@@ -121,29 +140,21 @@ export function ProvaInteiraHub({
                 <TituloProva ano={aberta.ano} dia={aberta.dia} />
               </span>
               <span className="prova-hub__counter">
-                {aberta.respondidas}/{aberta.total}
+                <Contador valor={aberta.respondidas} duracao="curta" />/{aberta.total}
               </span>
             </div>
-            <div
+            <BarraProgresso
+              valor={
+                aberta.total > 0 ? (aberta.respondidas / aberta.total) * 100 : 0
+              }
+              chave={aberta.sessao.id}
               className="prova-hub__progress"
-              role="progressbar"
-              aria-label="Progresso da prova"
-              aria-valuemin={0}
-              aria-valuemax={aberta.total}
-              aria-valuenow={aberta.respondidas}
-            >
-              <span
-                style={{
-                  width: `${
-                    aberta.total > 0
-                      ? Math.min(100, (aberta.respondidas / aberta.total) * 100)
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
+              ariaLabel="Progresso da prova"
+            />
             <TempoRestante
               limiteMin={tempoLimiteDaSessao(aberta.sessao, aberta.ano, aberta.dia)}
+              inicio={aberta.sessao.inicio}
+              atualizadoEm={aberta.sessao.atualizado_em}
             />
             <Button
               className="prova-hub__resume"
@@ -191,6 +202,13 @@ export function ProvaInteiraHub({
           role="group"
           aria-label="Filtrar provas concluídas por dia"
         >
+          <span
+            className="prova-seg__pill"
+            style={{
+              transform: `translateX(${Math.max(0, FILTROS_DIA.indexOf(filtroDia)) * 100}%)`,
+            }}
+            aria-hidden="true"
+          />
           {FILTROS_DIA.map((filtro) => (
             <button
               key={filtro}
@@ -199,9 +217,7 @@ export function ProvaInteiraHub({
               aria-pressed={filtroDia === filtro}
               onClick={() => setFiltroDia(filtro)}
             >
-              <span className="prova-seg__pill">
-                {filtro === 'todas' ? 'Todas' : <DiaLabel dia={filtro} />}
-              </span>
+              {filtro === 'todas' ? 'Todas' : <DiaLabel dia={filtro} />}
             </button>
           ))}
         </div>
@@ -241,7 +257,7 @@ export function ProvaInteiraHub({
                       </span>
                     </span>
                     <span className="prova-hub__done-score">
-                      {item.acertos}/{item.total}
+                      <Contador valor={item.acertos} duracao="curta" />/{item.total}
                     </span>
                     <ChevronIcon className="prova-hub__chevron" />
                   </button>
